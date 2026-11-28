@@ -345,136 +345,136 @@ import svg342 from '@fluentui/svg-icons/icons/tag_24_regular.svg?raw';
 import svg343 from '@fluentui/svg-icons/icons/tag_24_filled.svg?raw';
 import svg344 from '@fluentui/svg-icons/icons/tag_20_regular.svg?raw';
 import svg345 from '@fluentui/svg-icons/icons/tag_20_filled.svg?raw';
-import svg346 from '@fluentui/svg-icons/icons/shield_error_24_regular.svg?raw';
-import svg347 from '@fluentui/svg-icons/icons/shield_error_24_filled.svg?raw';
-import svg348 from '@fluentui/svg-icons/icons/shield_error_20_regular.svg?raw';
-import svg349 from '@fluentui/svg-icons/icons/shield_error_20_filled.svg?raw';
-import svg350 from '@fluentui/svg-icons/icons/warning_24_regular.svg?raw';
-import svg351 from '@fluentui/svg-icons/icons/warning_24_filled.svg?raw';
-import svg352 from '@fluentui/svg-icons/icons/warning_20_regular.svg?raw';
-import svg353 from '@fluentui/svg-icons/icons/warning_20_filled.svg?raw';
-import svg354 from '@fluentui/svg-icons/icons/people_team_24_regular.svg?raw';
-import svg355 from '@fluentui/svg-icons/icons/people_team_24_filled.svg?raw';
-import svg356 from '@fluentui/svg-icons/icons/people_team_20_regular.svg?raw';
-import svg357 from '@fluentui/svg-icons/icons/people_team_20_filled.svg?raw';
-import svg358 from '@fluentui/svg-icons/icons/shield_settings_24_regular.svg?raw';
-import svg359 from '@fluentui/svg-icons/icons/shield_settings_24_filled.svg?raw';
-import svg360 from '@fluentui/svg-icons/icons/shield_settings_20_regular.svg?raw';
-import svg361 from '@fluentui/svg-icons/icons/shield_settings_20_filled.svg?raw';
-import svg362 from '@fluentui/svg-icons/icons/document_text_24_regular.svg?raw';
-import svg363 from '@fluentui/svg-icons/icons/document_text_24_filled.svg?raw';
-import svg364 from '@fluentui/svg-icons/icons/document_text_20_regular.svg?raw';
-import svg365 from '@fluentui/svg-icons/icons/document_text_20_filled.svg?raw';
-import svg366 from '@fluentui/svg-icons/icons/people_24_regular.svg?raw';
-import svg367 from '@fluentui/svg-icons/icons/people_24_filled.svg?raw';
-import svg368 from '@fluentui/svg-icons/icons/people_20_regular.svg?raw';
-import svg369 from '@fluentui/svg-icons/icons/people_20_filled.svg?raw';
-import svg370 from '@fluentui/svg-icons/icons/people_add_24_regular.svg?raw';
-import svg371 from '@fluentui/svg-icons/icons/people_add_24_filled.svg?raw';
-import svg372 from '@fluentui/svg-icons/icons/people_add_20_regular.svg?raw';
-import svg373 from '@fluentui/svg-icons/icons/people_add_20_filled.svg?raw';
-import svg374 from '@fluentui/svg-icons/icons/person_24_regular.svg?raw';
-import svg375 from '@fluentui/svg-icons/icons/person_24_filled.svg?raw';
-import svg376 from '@fluentui/svg-icons/icons/person_20_regular.svg?raw';
-import svg377 from '@fluentui/svg-icons/icons/person_20_filled.svg?raw';
-import svg378 from '@fluentui/svg-icons/icons/prohibited_24_regular.svg?raw';
-import svg379 from '@fluentui/svg-icons/icons/prohibited_24_filled.svg?raw';
-import svg380 from '@fluentui/svg-icons/icons/prohibited_20_regular.svg?raw';
-import svg381 from '@fluentui/svg-icons/icons/prohibited_20_filled.svg?raw';
-import svg382 from '@fluentui/svg-icons/icons/eye_24_regular.svg?raw';
-import svg383 from '@fluentui/svg-icons/icons/eye_24_filled.svg?raw';
-import svg384 from '@fluentui/svg-icons/icons/eye_20_regular.svg?raw';
-import svg385 from '@fluentui/svg-icons/icons/eye_20_filled.svg?raw';
-import svg386 from '@fluentui/svg-icons/icons/edit_24_regular.svg?raw';
-import svg387 from '@fluentui/svg-icons/icons/edit_24_filled.svg?raw';
-import svg388 from '@fluentui/svg-icons/icons/edit_20_regular.svg?raw';
-import svg389 from '@fluentui/svg-icons/icons/edit_20_filled.svg?raw';
-import svg390 from '@fluentui/svg-icons/icons/calendar_24_regular.svg?raw';
-import svg391 from '@fluentui/svg-icons/icons/calendar_24_filled.svg?raw';
-import svg392 from '@fluentui/svg-icons/icons/calendar_20_regular.svg?raw';
-import svg393 from '@fluentui/svg-icons/icons/calendar_20_filled.svg?raw';
-import svg394 from '@fluentui/svg-icons/icons/chevron_right_24_regular.svg?raw';
-import svg395 from '@fluentui/svg-icons/icons/chevron_right_24_filled.svg?raw';
-import svg396 from '@fluentui/svg-icons/icons/chevron_right_20_regular.svg?raw';
-import svg397 from '@fluentui/svg-icons/icons/chevron_right_20_filled.svg?raw';
-import svg398 from '@fluentui/svg-icons/icons/text_bullet_list_ltr_24_regular.svg?raw';
-import svg399 from '@fluentui/svg-icons/icons/text_bullet_list_ltr_24_filled.svg?raw';
-import svg400 from '@fluentui/svg-icons/icons/text_bullet_list_ltr_20_regular.svg?raw';
-import svg401 from '@fluentui/svg-icons/icons/text_bullet_list_ltr_20_filled.svg?raw';
-import svg402 from '@fluentui/svg-icons/icons/people_subtract_24_regular.svg?raw';
-import svg403 from '@fluentui/svg-icons/icons/people_subtract_24_filled.svg?raw';
-import svg404 from '@fluentui/svg-icons/icons/people_subtract_20_regular.svg?raw';
-import svg405 from '@fluentui/svg-icons/icons/people_subtract_20_filled.svg?raw';
-import svg406 from '@fluentui/svg-icons/icons/local_language_globe_20_regular.svg?raw';
-import svg407 from '@fluentui/svg-icons/icons/local_language_globe_20_filled.svg?raw';
-import svg408 from '@fluentui/svg-icons/icons/color_24_regular.svg?raw';
-import svg409 from '@fluentui/svg-icons/icons/color_24_filled.svg?raw';
-import svg410 from '@fluentui/svg-icons/icons/color_20_regular.svg?raw';
-import svg411 from '@fluentui/svg-icons/icons/color_20_filled.svg?raw';
-import svg412 from '@fluentui/svg-icons/icons/weather_sunny_24_regular.svg?raw';
-import svg413 from '@fluentui/svg-icons/icons/weather_sunny_24_filled.svg?raw';
-import svg414 from '@fluentui/svg-icons/icons/weather_sunny_20_regular.svg?raw';
-import svg415 from '@fluentui/svg-icons/icons/weather_sunny_20_filled.svg?raw';
-import svg416 from '@fluentui/svg-icons/icons/weather_moon_24_regular.svg?raw';
-import svg417 from '@fluentui/svg-icons/icons/weather_moon_24_filled.svg?raw';
-import svg418 from '@fluentui/svg-icons/icons/weather_moon_20_regular.svg?raw';
-import svg419 from '@fluentui/svg-icons/icons/weather_moon_20_filled.svg?raw';
-import svg420 from '@fluentui/svg-icons/icons/desktop_24_regular.svg?raw';
-import svg421 from '@fluentui/svg-icons/icons/desktop_24_filled.svg?raw';
-import svg422 from '@fluentui/svg-icons/icons/desktop_20_regular.svg?raw';
-import svg423 from '@fluentui/svg-icons/icons/desktop_20_filled.svg?raw';
-import svg424 from '@fluentui/svg-icons/icons/slide_transition_24_regular.svg?raw';
-import svg425 from '@fluentui/svg-icons/icons/slide_transition_24_filled.svg?raw';
-import svg426 from '@fluentui/svg-icons/icons/slide_transition_20_regular.svg?raw';
-import svg427 from '@fluentui/svg-icons/icons/slide_transition_20_filled.svg?raw';
-import svg428 from '@fluentui/svg-icons/icons/accessibility_24_regular.svg?raw';
-import svg429 from '@fluentui/svg-icons/icons/accessibility_24_filled.svg?raw';
-import svg430 from '@fluentui/svg-icons/icons/accessibility_20_regular.svg?raw';
-import svg431 from '@fluentui/svg-icons/icons/accessibility_20_filled.svg?raw';
-import svg432 from '@fluentui/svg-icons/icons/database_24_regular.svg?raw';
-import svg433 from '@fluentui/svg-icons/icons/database_24_filled.svg?raw';
-import svg434 from '@fluentui/svg-icons/icons/database_20_regular.svg?raw';
-import svg435 from '@fluentui/svg-icons/icons/database_20_filled.svg?raw';
-import svg436 from '@fluentui/svg-icons/icons/shield_lock_24_regular.svg?raw';
-import svg437 from '@fluentui/svg-icons/icons/shield_lock_24_filled.svg?raw';
-import svg438 from '@fluentui/svg-icons/icons/shield_lock_20_regular.svg?raw';
-import svg439 from '@fluentui/svg-icons/icons/shield_lock_20_filled.svg?raw';
-import svg440 from '@fluentui/svg-icons/icons/person_square_checkmark_24_regular.svg?raw';
-import svg441 from '@fluentui/svg-icons/icons/person_square_checkmark_24_filled.svg?raw';
-import svg442 from '@fluentui/svg-icons/icons/person_square_checkmark_20_regular.svg?raw';
-import svg443 from '@fluentui/svg-icons/icons/person_square_checkmark_20_filled.svg?raw';
-import svg444 from '@fluentui/svg-icons/icons/person_arrow_right_24_regular.svg?raw';
-import svg445 from '@fluentui/svg-icons/icons/person_arrow_right_24_filled.svg?raw';
-import svg446 from '@fluentui/svg-icons/icons/person_arrow_right_20_regular.svg?raw';
-import svg447 from '@fluentui/svg-icons/icons/person_arrow_right_20_filled.svg?raw';
-import svg448 from '@fluentui/svg-icons/icons/window_arrow_up_24_regular.svg?raw';
-import svg449 from '@fluentui/svg-icons/icons/window_arrow_up_24_filled.svg?raw';
-import svg450 from '@fluentui/svg-icons/icons/window_arrow_up_20_regular.svg?raw';
-import svg451 from '@fluentui/svg-icons/icons/window_arrow_up_20_filled.svg?raw';
-import svg452 from '@fluentui/svg-icons/icons/puzzle_piece_24_regular.svg?raw';
-import svg453 from '@fluentui/svg-icons/icons/puzzle_piece_24_filled.svg?raw';
-import svg454 from '@fluentui/svg-icons/icons/puzzle_piece_20_regular.svg?raw';
-import svg455 from '@fluentui/svg-icons/icons/puzzle_piece_20_filled.svg?raw';
-import svg456 from '@fluentui/svg-icons/icons/hand_draw_24_regular.svg?raw';
-import svg457 from '@fluentui/svg-icons/icons/hand_draw_24_filled.svg?raw';
-import svg458 from '@fluentui/svg-icons/icons/hand_draw_20_regular.svg?raw';
-import svg459 from '@fluentui/svg-icons/icons/hand_draw_20_filled.svg?raw';
-import svg460 from '@fluentui/svg-icons/icons/shield_24_regular.svg?raw';
-import svg461 from '@fluentui/svg-icons/icons/shield_24_filled.svg?raw';
-import svg462 from '@fluentui/svg-icons/icons/shield_20_regular.svg?raw';
-import svg463 from '@fluentui/svg-icons/icons/shield_20_filled.svg?raw';
-import svg464 from '@fluentui/svg-icons/icons/panel_left_24_regular.svg?raw';
-import svg465 from '@fluentui/svg-icons/icons/panel_left_24_filled.svg?raw';
-import svg466 from '@fluentui/svg-icons/icons/panel_left_20_regular.svg?raw';
-import svg467 from '@fluentui/svg-icons/icons/panel_left_20_filled.svg?raw';
-import svg468 from '@fluentui/svg-icons/icons/chevron_down_24_regular.svg?raw';
-import svg469 from '@fluentui/svg-icons/icons/chevron_down_24_filled.svg?raw';
-import svg470 from '@fluentui/svg-icons/icons/chevron_down_20_regular.svg?raw';
-import svg471 from '@fluentui/svg-icons/icons/chevron_down_20_filled.svg?raw';
-import svg472 from '@fluentui/svg-icons/icons/chevron_up_24_regular.svg?raw';
-import svg473 from '@fluentui/svg-icons/icons/chevron_up_24_filled.svg?raw';
-import svg474 from '@fluentui/svg-icons/icons/chevron_up_20_regular.svg?raw';
-import svg475 from '@fluentui/svg-icons/icons/chevron_up_20_filled.svg?raw';
+import svg346 from '@fluentui/svg-icons/icons/warning_24_regular.svg?raw';
+import svg347 from '@fluentui/svg-icons/icons/warning_24_filled.svg?raw';
+import svg348 from '@fluentui/svg-icons/icons/warning_20_regular.svg?raw';
+import svg349 from '@fluentui/svg-icons/icons/warning_20_filled.svg?raw';
+import svg350 from '@fluentui/svg-icons/icons/people_team_24_regular.svg?raw';
+import svg351 from '@fluentui/svg-icons/icons/people_team_24_filled.svg?raw';
+import svg352 from '@fluentui/svg-icons/icons/people_team_20_regular.svg?raw';
+import svg353 from '@fluentui/svg-icons/icons/people_team_20_filled.svg?raw';
+import svg354 from '@fluentui/svg-icons/icons/shield_settings_24_regular.svg?raw';
+import svg355 from '@fluentui/svg-icons/icons/shield_settings_24_filled.svg?raw';
+import svg356 from '@fluentui/svg-icons/icons/shield_settings_20_regular.svg?raw';
+import svg357 from '@fluentui/svg-icons/icons/shield_settings_20_filled.svg?raw';
+import svg358 from '@fluentui/svg-icons/icons/document_text_24_regular.svg?raw';
+import svg359 from '@fluentui/svg-icons/icons/document_text_24_filled.svg?raw';
+import svg360 from '@fluentui/svg-icons/icons/document_text_20_regular.svg?raw';
+import svg361 from '@fluentui/svg-icons/icons/document_text_20_filled.svg?raw';
+import svg362 from '@fluentui/svg-icons/icons/people_24_regular.svg?raw';
+import svg363 from '@fluentui/svg-icons/icons/people_24_filled.svg?raw';
+import svg364 from '@fluentui/svg-icons/icons/people_20_regular.svg?raw';
+import svg365 from '@fluentui/svg-icons/icons/people_20_filled.svg?raw';
+import svg366 from '@fluentui/svg-icons/icons/people_add_24_regular.svg?raw';
+import svg367 from '@fluentui/svg-icons/icons/people_add_24_filled.svg?raw';
+import svg368 from '@fluentui/svg-icons/icons/people_add_20_regular.svg?raw';
+import svg369 from '@fluentui/svg-icons/icons/people_add_20_filled.svg?raw';
+import svg370 from '@fluentui/svg-icons/icons/person_24_regular.svg?raw';
+import svg371 from '@fluentui/svg-icons/icons/person_24_filled.svg?raw';
+import svg372 from '@fluentui/svg-icons/icons/person_20_regular.svg?raw';
+import svg373 from '@fluentui/svg-icons/icons/person_20_filled.svg?raw';
+import svg374 from '@fluentui/svg-icons/icons/prohibited_24_regular.svg?raw';
+import svg375 from '@fluentui/svg-icons/icons/prohibited_24_filled.svg?raw';
+import svg376 from '@fluentui/svg-icons/icons/prohibited_20_regular.svg?raw';
+import svg377 from '@fluentui/svg-icons/icons/prohibited_20_filled.svg?raw';
+import svg378 from '@fluentui/svg-icons/icons/eye_24_regular.svg?raw';
+import svg379 from '@fluentui/svg-icons/icons/eye_24_filled.svg?raw';
+import svg380 from '@fluentui/svg-icons/icons/eye_20_regular.svg?raw';
+import svg381 from '@fluentui/svg-icons/icons/eye_20_filled.svg?raw';
+import svg382 from '@fluentui/svg-icons/icons/edit_24_regular.svg?raw';
+import svg383 from '@fluentui/svg-icons/icons/edit_24_filled.svg?raw';
+import svg384 from '@fluentui/svg-icons/icons/edit_20_regular.svg?raw';
+import svg385 from '@fluentui/svg-icons/icons/edit_20_filled.svg?raw';
+import svg386 from '@fluentui/svg-icons/icons/calendar_24_regular.svg?raw';
+import svg387 from '@fluentui/svg-icons/icons/calendar_24_filled.svg?raw';
+import svg388 from '@fluentui/svg-icons/icons/calendar_20_regular.svg?raw';
+import svg389 from '@fluentui/svg-icons/icons/calendar_20_filled.svg?raw';
+import svg390 from '@fluentui/svg-icons/icons/chevron_right_24_regular.svg?raw';
+import svg391 from '@fluentui/svg-icons/icons/chevron_right_24_filled.svg?raw';
+import svg392 from '@fluentui/svg-icons/icons/chevron_right_20_regular.svg?raw';
+import svg393 from '@fluentui/svg-icons/icons/chevron_right_20_filled.svg?raw';
+import svg394 from '@fluentui/svg-icons/icons/text_bullet_list_ltr_24_regular.svg?raw';
+import svg395 from '@fluentui/svg-icons/icons/text_bullet_list_ltr_24_filled.svg?raw';
+import svg396 from '@fluentui/svg-icons/icons/text_bullet_list_ltr_20_regular.svg?raw';
+import svg397 from '@fluentui/svg-icons/icons/text_bullet_list_ltr_20_filled.svg?raw';
+import svg398 from '@fluentui/svg-icons/icons/people_subtract_24_regular.svg?raw';
+import svg399 from '@fluentui/svg-icons/icons/people_subtract_24_filled.svg?raw';
+import svg400 from '@fluentui/svg-icons/icons/people_subtract_20_regular.svg?raw';
+import svg401 from '@fluentui/svg-icons/icons/people_subtract_20_filled.svg?raw';
+import svg402 from '@fluentui/svg-icons/icons/local_language_globe_20_regular.svg?raw';
+import svg403 from '@fluentui/svg-icons/icons/local_language_globe_20_filled.svg?raw';
+import svg404 from '@fluentui/svg-icons/icons/color_24_regular.svg?raw';
+import svg405 from '@fluentui/svg-icons/icons/color_24_filled.svg?raw';
+import svg406 from '@fluentui/svg-icons/icons/color_20_regular.svg?raw';
+import svg407 from '@fluentui/svg-icons/icons/color_20_filled.svg?raw';
+import svg408 from '@fluentui/svg-icons/icons/weather_sunny_24_regular.svg?raw';
+import svg409 from '@fluentui/svg-icons/icons/weather_sunny_24_filled.svg?raw';
+import svg410 from '@fluentui/svg-icons/icons/weather_sunny_20_regular.svg?raw';
+import svg411 from '@fluentui/svg-icons/icons/weather_sunny_20_filled.svg?raw';
+import svg412 from '@fluentui/svg-icons/icons/weather_moon_24_regular.svg?raw';
+import svg413 from '@fluentui/svg-icons/icons/weather_moon_24_filled.svg?raw';
+import svg414 from '@fluentui/svg-icons/icons/weather_moon_20_regular.svg?raw';
+import svg415 from '@fluentui/svg-icons/icons/weather_moon_20_filled.svg?raw';
+import svg416 from '@fluentui/svg-icons/icons/desktop_24_regular.svg?raw';
+import svg417 from '@fluentui/svg-icons/icons/desktop_24_filled.svg?raw';
+import svg418 from '@fluentui/svg-icons/icons/desktop_20_regular.svg?raw';
+import svg419 from '@fluentui/svg-icons/icons/desktop_20_filled.svg?raw';
+import svg420 from '@fluentui/svg-icons/icons/slide_transition_24_regular.svg?raw';
+import svg421 from '@fluentui/svg-icons/icons/slide_transition_24_filled.svg?raw';
+import svg422 from '@fluentui/svg-icons/icons/slide_transition_20_regular.svg?raw';
+import svg423 from '@fluentui/svg-icons/icons/slide_transition_20_filled.svg?raw';
+import svg424 from '@fluentui/svg-icons/icons/accessibility_24_regular.svg?raw';
+import svg425 from '@fluentui/svg-icons/icons/accessibility_24_filled.svg?raw';
+import svg426 from '@fluentui/svg-icons/icons/accessibility_20_regular.svg?raw';
+import svg427 from '@fluentui/svg-icons/icons/accessibility_20_filled.svg?raw';
+import svg428 from '@fluentui/svg-icons/icons/database_24_regular.svg?raw';
+import svg429 from '@fluentui/svg-icons/icons/database_24_filled.svg?raw';
+import svg430 from '@fluentui/svg-icons/icons/database_20_regular.svg?raw';
+import svg431 from '@fluentui/svg-icons/icons/database_20_filled.svg?raw';
+import svg432 from '@fluentui/svg-icons/icons/shield_lock_24_regular.svg?raw';
+import svg433 from '@fluentui/svg-icons/icons/shield_lock_24_filled.svg?raw';
+import svg434 from '@fluentui/svg-icons/icons/shield_lock_20_regular.svg?raw';
+import svg435 from '@fluentui/svg-icons/icons/shield_lock_20_filled.svg?raw';
+import svg436 from '@fluentui/svg-icons/icons/person_square_checkmark_24_regular.svg?raw';
+import svg437 from '@fluentui/svg-icons/icons/person_square_checkmark_24_filled.svg?raw';
+import svg438 from '@fluentui/svg-icons/icons/person_square_checkmark_20_regular.svg?raw';
+import svg439 from '@fluentui/svg-icons/icons/person_square_checkmark_20_filled.svg?raw';
+import svg440 from '@fluentui/svg-icons/icons/person_arrow_right_24_regular.svg?raw';
+import svg441 from '@fluentui/svg-icons/icons/person_arrow_right_24_filled.svg?raw';
+import svg442 from '@fluentui/svg-icons/icons/person_arrow_right_20_regular.svg?raw';
+import svg443 from '@fluentui/svg-icons/icons/person_arrow_right_20_filled.svg?raw';
+import svg444 from '@fluentui/svg-icons/icons/window_arrow_up_24_regular.svg?raw';
+import svg445 from '@fluentui/svg-icons/icons/window_arrow_up_24_filled.svg?raw';
+import svg446 from '@fluentui/svg-icons/icons/window_arrow_up_20_regular.svg?raw';
+import svg447 from '@fluentui/svg-icons/icons/window_arrow_up_20_filled.svg?raw';
+import svg448 from '@fluentui/svg-icons/icons/puzzle_piece_24_regular.svg?raw';
+import svg449 from '@fluentui/svg-icons/icons/puzzle_piece_24_filled.svg?raw';
+import svg450 from '@fluentui/svg-icons/icons/puzzle_piece_20_regular.svg?raw';
+import svg451 from '@fluentui/svg-icons/icons/puzzle_piece_20_filled.svg?raw';
+import svg452 from '@fluentui/svg-icons/icons/hand_draw_24_regular.svg?raw';
+import svg453 from '@fluentui/svg-icons/icons/hand_draw_24_filled.svg?raw';
+import svg454 from '@fluentui/svg-icons/icons/hand_draw_20_regular.svg?raw';
+import svg455 from '@fluentui/svg-icons/icons/hand_draw_20_filled.svg?raw';
+import svg456 from '@fluentui/svg-icons/icons/shield_24_regular.svg?raw';
+import svg457 from '@fluentui/svg-icons/icons/shield_24_filled.svg?raw';
+import svg458 from '@fluentui/svg-icons/icons/shield_20_regular.svg?raw';
+import svg459 from '@fluentui/svg-icons/icons/shield_20_filled.svg?raw';
+import svg460 from '@fluentui/svg-icons/icons/panel_left_24_regular.svg?raw';
+import svg461 from '@fluentui/svg-icons/icons/panel_left_24_filled.svg?raw';
+import svg462 from '@fluentui/svg-icons/icons/panel_left_20_regular.svg?raw';
+import svg463 from '@fluentui/svg-icons/icons/panel_left_20_filled.svg?raw';
+import svg464 from '@fluentui/svg-icons/icons/chevron_down_24_regular.svg?raw';
+import svg465 from '@fluentui/svg-icons/icons/chevron_down_24_filled.svg?raw';
+import svg466 from '@fluentui/svg-icons/icons/chevron_down_20_regular.svg?raw';
+import svg467 from '@fluentui/svg-icons/icons/chevron_down_20_filled.svg?raw';
+import svg468 from '@fluentui/svg-icons/icons/chevron_up_24_regular.svg?raw';
+import svg469 from '@fluentui/svg-icons/icons/chevron_up_24_filled.svg?raw';
+import svg470 from '@fluentui/svg-icons/icons/chevron_up_20_regular.svg?raw';
+import svg471 from '@fluentui/svg-icons/icons/chevron_up_20_filled.svg?raw';
+import svg472 from '@fluentui/svg-icons/icons/data_pie_24_regular.svg?raw';
+import svg473 from '@fluentui/svg-icons/icons/data_pie_24_filled.svg?raw';
+import svg474 from '@fluentui/svg-icons/icons/data_pie_20_regular.svg?raw';
+import svg475 from '@fluentui/svg-icons/icons/data_pie_20_filled.svg?raw';
 import svg476 from '@fluentui/svg-icons/icons/arrow_right_24_regular.svg?raw';
 import svg477 from '@fluentui/svg-icons/icons/arrow_right_24_filled.svg?raw';
 import svg478 from '@fluentui/svg-icons/icons/arrow_right_20_regular.svg?raw';
@@ -557,6 +557,22 @@ import svg554 from '@fluentui/svg-icons/icons/cellular_data_1_24_regular.svg?raw
 import svg555 from '@fluentui/svg-icons/icons/cellular_data_1_24_filled.svg?raw';
 import svg556 from '@fluentui/svg-icons/icons/cellular_data_1_20_regular.svg?raw';
 import svg557 from '@fluentui/svg-icons/icons/cellular_data_1_20_filled.svg?raw';
+import svg558 from '@fluentui/svg-icons/icons/connected_24_regular.svg?raw';
+import svg559 from '@fluentui/svg-icons/icons/connected_24_filled.svg?raw';
+import svg560 from '@fluentui/svg-icons/icons/connected_20_regular.svg?raw';
+import svg561 from '@fluentui/svg-icons/icons/connected_20_filled.svg?raw';
+import svg562 from '@fluentui/svg-icons/icons/book_database_24_regular.svg?raw';
+import svg563 from '@fluentui/svg-icons/icons/book_database_24_filled.svg?raw';
+import svg564 from '@fluentui/svg-icons/icons/book_database_20_regular.svg?raw';
+import svg565 from '@fluentui/svg-icons/icons/book_database_20_filled.svg?raw';
+import svg566 from '@fluentui/svg-icons/icons/inprivate_account_24_regular.svg?raw';
+import svg567 from '@fluentui/svg-icons/icons/inprivate_account_24_filled.svg?raw';
+import svg568 from '@fluentui/svg-icons/icons/inprivate_account_20_regular.svg?raw';
+import svg569 from '@fluentui/svg-icons/icons/inprivate_account_20_filled.svg?raw';
+import svg570 from '@fluentui/svg-icons/icons/plug_disconnected_24_regular.svg?raw';
+import svg571 from '@fluentui/svg-icons/icons/plug_disconnected_24_filled.svg?raw';
+import svg572 from '@fluentui/svg-icons/icons/plug_disconnected_20_regular.svg?raw';
+import svg573 from '@fluentui/svg-icons/icons/plug_disconnected_20_filled.svg?raw';
 import duotone0 from './assets/duotone/person_circle_24.svg?raw';
 import duotone1 from './assets/duotone/person_circle_20.svg?raw';
 import duotone2 from './assets/duotone/folder_add_24.svg?raw';
@@ -670,44 +686,44 @@ export const ICON_VARIANTS = {
   history: { regular: svg334, filled: svg335, small: svg336, smallFilled: svg337 },
   uploadFile: { regular: svg338, filled: svg339, small: svg340, smallFilled: svg341 },
   label: { regular: svg342, filled: svg343, small: svg344, smallFilled: svg345 },
-  emergencyHome: { regular: svg346, filled: svg347, small: svg348, smallFilled: svg349 },
-  warning: { regular: svg350, filled: svg351, small: svg352, smallFilled: svg353 },
-  supervisorAccount: { regular: svg354, filled: svg355, small: svg356, smallFilled: svg357 },
-  adminPanelSettings: { regular: svg358, filled: svg359, small: svg360, smallFilled: svg361, duotone: duotone8, smallDuotone: duotone9, primaryTone: 'neutral' },
-  article: { regular: svg362, filled: svg363, small: svg364, smallFilled: svg365 },
-  groups: { regular: svg366, filled: svg367, small: svg368, smallFilled: svg369 },
-  groupAdd: { regular: svg370, filled: svg371, small: svg372, smallFilled: svg373 },
-  manageAccounts: { regular: svg374, filled: svg375, small: svg376, smallFilled: svg377 },
-  block: { regular: svg378, filled: svg379, small: svg380, smallFilled: svg381 },
-  visibility: { regular: svg382, filled: svg383, small: svg384, smallFilled: svg385 },
-  edit: { regular: svg386, filled: svg387, small: svg388, smallFilled: svg389 },
-  calendarToday: { regular: svg390, filled: svg391, small: svg392, smallFilled: svg393 },
+  emergencyHome: { regular: svg326, filled: svg327, small: svg328, smallFilled: svg329 },
+  warning: { regular: svg346, filled: svg347, small: svg348, smallFilled: svg349 },
+  supervisorAccount: { regular: svg350, filled: svg351, small: svg352, smallFilled: svg353 },
+  adminPanelSettings: { regular: svg354, filled: svg355, small: svg356, smallFilled: svg357, duotone: duotone8, smallDuotone: duotone9, primaryTone: 'neutral' },
+  article: { regular: svg358, filled: svg359, small: svg360, smallFilled: svg361 },
+  groups: { regular: svg362, filled: svg363, small: svg364, smallFilled: svg365 },
+  groupAdd: { regular: svg366, filled: svg367, small: svg368, smallFilled: svg369 },
+  manageAccounts: { regular: svg370, filled: svg371, small: svg372, smallFilled: svg373 },
+  block: { regular: svg374, filled: svg375, small: svg376, smallFilled: svg377 },
+  visibility: { regular: svg378, filled: svg379, small: svg380, smallFilled: svg381 },
+  edit: { regular: svg382, filled: svg383, small: svg384, smallFilled: svg385 },
+  calendarToday: { regular: svg386, filled: svg387, small: svg388, smallFilled: svg389 },
   navigateBefore: { regular: svg38, filled: svg39, small: svg40, smallFilled: svg41 },
-  navigateNext: { regular: svg394, filled: svg395, small: svg396, smallFilled: svg397 },
-  formatListBulleted: { regular: svg398, filled: svg399, small: svg400, smallFilled: svg401 },
-  groupRemove: { regular: svg402, filled: svg403, small: svg404, smallFilled: svg405 },
-  language: { regular: svg406, filled: svg407, small: svg406, smallFilled: svg407 },
-  appearance: { regular: svg408, filled: svg409, small: svg410, smallFilled: svg411 },
-  lightMode: { regular: svg412, filled: svg413, small: svg414, smallFilled: svg415 },
-  darkMode: { regular: svg416, filled: svg417, small: svg418, smallFilled: svg419 },
-  systemTheme: { regular: svg420, filled: svg421, small: svg422, smallFilled: svg423 },
-  motion: { regular: svg424, filled: svg425, small: svg426, smallFilled: svg427 },
-  motionOff: { regular: svg428, filled: svg429, small: svg430, smallFilled: svg431 },
-  storage: { regular: svg432, filled: svg433, small: svg434, smallFilled: svg435 },
-  security: { regular: svg436, filled: svg437, small: svg438, smallFilled: svg439 },
-  verifiedUser: { regular: svg440, filled: svg441, small: svg442, smallFilled: svg443 },
-  approvalDelegation: { regular: svg444, filled: svg445, small: svg446, smallFilled: svg447 },
-  browserUpdated: { regular: svg448, filled: svg449, small: svg450, smallFilled: svg451 },
-  extensions: { regular: svg452, filled: svg453, small: svg454, smallFilled: svg455 },
-  touchApp: { regular: svg456, filled: svg457, small: svg458, smallFilled: svg459 },
-  privacy: { regular: svg460, filled: svg461, small: svg462, smallFilled: svg463 },
-  sidebarToggle: { regular: svg464, filled: svg465, small: svg466, smallFilled: svg467 },
-  breadcrumbSep: { regular: svg394, filled: svg395, small: svg396, smallFilled: svg397 },
-  expandMore: { regular: svg468, filled: svg469, small: svg470, smallFilled: svg471 },
-  expandLess: { regular: svg472, filled: svg473, small: svg474, smallFilled: svg475 },
-  warningAmber: { regular: svg350, filled: svg351, small: svg352, smallFilled: svg353 },
+  navigateNext: { regular: svg390, filled: svg391, small: svg392, smallFilled: svg393 },
+  formatListBulleted: { regular: svg394, filled: svg395, small: svg396, smallFilled: svg397 },
+  groupRemove: { regular: svg398, filled: svg399, small: svg400, smallFilled: svg401 },
+  language: { regular: svg402, filled: svg403, small: svg402, smallFilled: svg403 },
+  appearance: { regular: svg404, filled: svg405, small: svg406, smallFilled: svg407 },
+  lightMode: { regular: svg408, filled: svg409, small: svg410, smallFilled: svg411 },
+  darkMode: { regular: svg412, filled: svg413, small: svg414, smallFilled: svg415 },
+  systemTheme: { regular: svg416, filled: svg417, small: svg418, smallFilled: svg419 },
+  motion: { regular: svg420, filled: svg421, small: svg422, smallFilled: svg423 },
+  motionOff: { regular: svg424, filled: svg425, small: svg426, smallFilled: svg427 },
+  storage: { regular: svg428, filled: svg429, small: svg430, smallFilled: svg431 },
+  security: { regular: svg432, filled: svg433, small: svg434, smallFilled: svg435 },
+  verifiedUser: { regular: svg436, filled: svg437, small: svg438, smallFilled: svg439 },
+  approvalDelegation: { regular: svg440, filled: svg441, small: svg442, smallFilled: svg443 },
+  browserUpdated: { regular: svg444, filled: svg445, small: svg446, smallFilled: svg447 },
+  extensions: { regular: svg448, filled: svg449, small: svg450, smallFilled: svg451 },
+  touchApp: { regular: svg452, filled: svg453, small: svg454, smallFilled: svg455 },
+  privacy: { regular: svg456, filled: svg457, small: svg458, smallFilled: svg459 },
+  sidebarToggle: { regular: svg460, filled: svg461, small: svg462, smallFilled: svg463 },
+  breadcrumbSep: { regular: svg390, filled: svg391, small: svg392, smallFilled: svg393 },
+  expandMore: { regular: svg464, filled: svg465, small: svg466, smallFilled: svg467 },
+  expandLess: { regular: svg468, filled: svg469, small: svg470, smallFilled: svg471 },
+  warningAmber: { regular: svg346, filled: svg347, small: svg348, smallFilled: svg349 },
   ifl: { regular: svg182, filled: svg183, small: svg184, smallFilled: svg185 },
-  api: { regular: svg0, filled: svg1, small: svg2, smallFilled: svg3 },
+  api: { regular: svg472, filled: svg473, small: svg474, smallFilled: svg475 },
   arrowForward: { regular: svg476, filled: svg477, small: svg478, smallFilled: svg479 },
   contentCopy: { regular: svg480, filled: svg481, small: svg482, smallFilled: svg483, duotone: duotone10, smallDuotone: duotone11, primaryTone: 'brand' },
   personPasskey: { regular: svg484, filled: svg485, small: svg486, smallFilled: svg487 },
@@ -732,4 +748,8 @@ export const ICON_VARIANTS = {
   scanPerson: { regular: svg546, filled: svg547, small: svg548, smallFilled: svg549 },
   cellularOff: { regular: svg550, filled: svg551, small: svg552, smallFilled: svg553 },
   cellularData1: { regular: svg554, filled: svg555, small: svg556, smallFilled: svg557 },
+  connected: { regular: svg558, filled: svg559, small: svg560, smallFilled: svg561 },
+  bookDatabase: { regular: svg562, filled: svg563, small: svg564, smallFilled: svg565 },
+  inPrivateAccount: { regular: svg566, filled: svg567, small: svg568, smallFilled: svg569 },
+  plugDisconnected: { regular: svg570, filled: svg571, small: svg572, smallFilled: svg573 },
 } as const;

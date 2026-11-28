@@ -63,7 +63,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
     <SettingsPageHeader
       title={$t('settings.privacy.title')}
       description={$t('settings.privacy.description')}
-      icon="privacy"
+      icon="inPrivateAccount"
       resetDisabled={loading}
       onReset={resetPrivacyPreference}
     />

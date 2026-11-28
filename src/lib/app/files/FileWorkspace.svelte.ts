@@ -3387,7 +3387,7 @@ export function createFileWorkspace() {
 
   function sortIcon(field: SortField): IconName {
     if (sortField !== field) return 'swapVert';
-    return sortDirection === 'asc' ? 'arrowUpward' : 'arrowDownward';
+    return sortDirection === 'asc' ? 'arrowSortUp' : 'arrowSortDown';
   }
 
   function applyMarqueeSelection(

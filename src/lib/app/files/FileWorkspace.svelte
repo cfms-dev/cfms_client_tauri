@@ -222,7 +222,7 @@
           <Icon name={workspace.sortFieldIcon(field)} size="17px" />
           {#if workspace.sortField === field}
             <span class="files-sort-direction" aria-hidden="true">
-              <Icon name={workspace.sortDirection === 'asc' ? 'arrowUpward' : 'arrowDownward'} size="10px" />
+              <Icon name={workspace.sortDirection === 'asc' ? 'arrowSortUp' : 'arrowSortDown'} size="10px" />
             </span>
           {/if}
         </FluentButton>

@@ -481,7 +481,7 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
               <Icon name="logout" size="18px" /><span>{$t('lockdown.logout')}</span>
             </button>
             <button data-menu-item role="menuitem" tabindex="-1" disabled={accountActionBusy} onclick={handleDisconnect}>
-              <Icon name="connect" size="18px" /><span>{$t('lockdown.disconnect')}</span>
+              <Icon name="plugDisconnected" size="18px" /><span>{$t('lockdown.disconnect')}</span>
             </button>
           </div>
         {/if}

@@ -161,7 +161,7 @@
 <div class="workspace-page settings-page-shell">
   <SettingsPageHeader
     title={$t('settings.connection.title')}
-    icon="connect"
+    icon="connected"
     resetDisabled={loading}
     onReset={resetConnection}
   />

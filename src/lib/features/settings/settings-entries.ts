@@ -69,7 +69,7 @@ export const SETTINGS_ENTRIES: readonly SettingsEntry[] = [
   {
     labelKey: 'settings.connection.title',
     descriptionKey: 'settings.connection.description',
-    icon: 'connect',
+    icon: 'connected',
     href: '/home/settings/connection',
     group: 'accessSecurity',
     scopeKey: 'settings.overview.scope.device',
@@ -95,7 +95,7 @@ export const SETTINGS_ENTRIES: readonly SettingsEntry[] = [
   {
     labelKey: 'settings.privacy.title',
     descriptionKey: 'settings.privacy.description',
-    icon: 'privacy',
+    icon: 'inPrivateAccount',
     href: '/home/settings/privacy',
     group: 'accessSecurity',
     scopeKey: 'settings.overview.scope.accountDevice',
@@ -137,7 +137,7 @@ export const SETTINGS_ENTRIES: readonly SettingsEntry[] = [
   {
     labelKey: 'settings.localData.title',
     descriptionKey: 'settings.localData.description',
-    icon: 'backup',
+    icon: 'bookDatabase',
     href: '/home/settings/data',
     group: 'maintenance',
     tone: 'danger',

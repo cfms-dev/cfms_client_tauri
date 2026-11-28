@@ -31,7 +31,7 @@
   <SettingsPageHeader
     title={$t('settings.localData.title')}
     description={$t('settings.localData.description')}
-    icon="backup"
+    icon="bookDatabase"
   />
 
   <div class="settings-section-list">
