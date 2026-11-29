@@ -21,12 +21,13 @@
     controlSize?: 'small' | 'medium' | 'large';
     start?: Snippet;
     end?: Snippet;
+    fieldEnd?: Snippet;
     oninput?: (value: string) => void;
     onkeydown?: (event: KeyboardEvent) => void;
   }
   let {
     id, label, value = $bindable(''), name, disabled = false, invalid = false,
-    describedBy, validationMessage, placeholder, autocomplete = 'off', type = 'text', controlSize = 'medium', start, end,
+    describedBy, validationMessage, placeholder, autocomplete = 'off', type = 'text', controlSize = 'medium', start, end, fieldEnd,
     oninput, onkeydown,
   }: Props = $props();
   let element: TextInput | undefined = $state();
@@ -78,7 +79,7 @@
   }
 </script>
 
-<MdOutlinedField inputId={id} {label} error={invalid} {disabled} {controlSize}>
+<MdOutlinedField inputId={id} {label} error={invalid} {disabled} {controlSize} end={fieldEnd}>
   <fluent-text-input
     bind:this={element}
     use:forwardKeydown

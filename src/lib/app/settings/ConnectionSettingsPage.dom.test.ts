@@ -6,19 +6,50 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { TextInput } from '@fluentui/web-components';
 import ConnectionSettings from '#lib/app/settings/ConnectionSettingsPage.svelte';
 import { serverStateStore } from '#lib/features/connection/connection-state.svelte.ts';
+import { notificationStore } from '#lib/shared/notifications/notifications.svelte.ts';
 import { stubInstantAnimations } from '../../../test/dom-fixtures';
 
-const mocks = vi.hoisted(() => ({ save: vi.fn(async () => {}) }));
+const mocks = vi.hoisted(() => ({
+  save: vi.fn(async () => {}),
+  load: vi.fn(async () => ({
+    enable_proxy: false,
+    follow_system_proxy: false,
+    custom_proxy: '',
+    force_ipv4: false,
+    client_cert_path: '',
+    client_key_path: '',
+    remember_connection_addresses: false,
+    recent_connection_addresses: [],
+    crl_allowed_hosts: [],
+  })),
+  pickFile: vi.fn(),
+  supportsDesktopFilePicker: vi.fn(() => true),
+}));
 vi.mock('#lib/api.ts', () => ({
-  getConnectionSettings: async () => ({ enable_proxy: false, follow_system_proxy: false, custom_proxy: '', force_ipv4: false,
-    client_cert_path: '', client_key_path: '', remember_connection_addresses: false, recent_connection_addresses: [], crl_allowed_hosts: [] }),
+  getConnectionSettings: mocks.load,
   getCaCertificateStatus: async () => ({ caDir: '/ca', certificateCount: 1, lastChecked: null }),
   setConnectionSettings: mocks.save,
   updateCaCertificates: vi.fn(),
 }));
+vi.mock('#lib/shared/platform/file-picker.ts', () => ({
+  pickFile: mocks.pickFile,
+  supportsDesktopFilePicker: mocks.supportsDesktopFilePicker,
+}));
 
-beforeEach(() => { stubInstantAnimations(); });
-afterEach(() => { cleanup(); mocks.save.mockClear(); serverStateStore.clear(); });
+beforeEach(() => {
+  stubInstantAnimations();
+  notificationStore.clear();
+  mocks.supportsDesktopFilePicker.mockReturnValue(true);
+});
+afterEach(() => {
+  cleanup();
+  mocks.save.mockClear();
+  mocks.load.mockClear();
+  mocks.pickFile.mockReset();
+  mocks.supportsDesktopFilePicker.mockReset();
+  notificationStore.clear();
+  serverStateStore.clear();
+});
 
 it.each(['checking', 'checked', 'unknown', 'revoked', 'skipped'] as const)(
   'shows %s connection status below the page title and outside all settings cards', async (state) => {
@@ -123,4 +154,107 @@ it('toggles Force IPv4 and Connection History and renders GitHub API as a compac
   expect(githubLink.getAttribute('href')).toBe('/home/settings/github-api');
   expect(githubLink.classList.contains('settings-text-link')).toBe(true);
   expect(document.querySelector('.settings-link-row')).toBeNull();
+});
+
+it('picks client certificate and key paths via trailing browse buttons on desktop', async () => {
+  locale.set('en');
+  mocks.load.mockResolvedValueOnce({
+    enable_proxy: false,
+    follow_system_proxy: false,
+    custom_proxy: '',
+    force_ipv4: false,
+    client_cert_path: 'C:\\existing\\cert.pem',
+    client_key_path: '',
+    remember_connection_addresses: false,
+    recent_connection_addresses: [],
+    crl_allowed_hosts: [],
+  });
+
+  render(ConnectionSettings);
+
+  const certButton = screen.getByRole('button', { name: 'Browse client certificate file' }) as HTMLElement & { disabled: boolean };
+  const keyButton = screen.getByRole('button', { name: 'Browse client private key file' }) as HTMLElement & { disabled: boolean };
+  expect(certButton.closest('.cfms-field__end')).not.toBeNull();
+  expect(keyButton.closest('.cfms-field__end')).not.toBeNull();
+
+  await waitFor(() => expect(certButton.disabled).toBe(false));
+  expect(keyButton.disabled).toBe(false);
+
+  mocks.pickFile.mockResolvedValueOnce('C:\\certs\\client.crt');
+  await fireEvent.click(certButton);
+
+  await waitFor(() => expect(mocks.pickFile).toHaveBeenCalledWith({
+    title: 'Browse client certificate file',
+    defaultPath: 'C:\\existing\\cert.pem',
+    filters: [
+      { name: 'Certificate files', extensions: ['pem', 'crt', 'cer'] },
+      { name: 'All files', extensions: ['*'] },
+    ],
+  }));
+  await waitFor(() => expect(mocks.save).toHaveBeenCalledWith(expect.objectContaining({
+    client_cert_path: 'C:\\certs\\client.crt',
+  })));
+  expect((document.getElementById('connection-client-cert-path') as TextInput).value).toBe('C:\\certs\\client.crt');
+
+  mocks.save.mockClear();
+  mocks.pickFile.mockResolvedValueOnce('C:\\certs\\client.key');
+  await fireEvent.click(keyButton);
+
+  await waitFor(() => expect(mocks.pickFile).toHaveBeenLastCalledWith({
+    title: 'Browse client private key file',
+    defaultPath: undefined,
+    filters: [
+      { name: 'Private key files', extensions: ['pem', 'key'] },
+      { name: 'All files', extensions: ['*'] },
+    ],
+  }));
+  await waitFor(() => expect(mocks.save).toHaveBeenCalledWith(expect.objectContaining({
+    client_cert_path: 'C:\\certs\\client.crt',
+    client_key_path: 'C:\\certs\\client.key',
+  })));
+  expect((document.getElementById('connection-client-key-path') as TextInput).value).toBe('C:\\certs\\client.key');
+});
+
+it('keeps existing paths on cancel and reports file picker errors without saving', async () => {
+  locale.set('en');
+  mocks.load.mockResolvedValueOnce({
+    enable_proxy: false,
+    follow_system_proxy: false,
+    custom_proxy: '',
+    force_ipv4: false,
+    client_cert_path: '/certs/current.pem',
+    client_key_path: '/certs/current.key',
+    remember_connection_addresses: false,
+    recent_connection_addresses: [],
+    crl_allowed_hosts: [],
+  });
+
+  render(ConnectionSettings);
+
+  const certButton = screen.getByRole('button', { name: 'Browse client certificate file' }) as HTMLElement & { disabled: boolean };
+  const keyButton = screen.getByRole('button', { name: 'Browse client private key file' }) as HTMLElement & { disabled: boolean };
+  await waitFor(() => expect(certButton.disabled).toBe(false));
+
+  mocks.pickFile.mockResolvedValueOnce(null);
+  await fireEvent.click(certButton);
+  await waitFor(() => expect(mocks.pickFile).toHaveBeenCalledOnce());
+  expect(mocks.save).not.toHaveBeenCalled();
+  expect((document.getElementById('connection-client-cert-path') as TextInput).value).toBe('/certs/current.pem');
+
+  mocks.pickFile.mockRejectedValueOnce(new Error('Dialog unavailable'));
+  await fireEvent.click(keyButton);
+  await waitFor(() => expect(notificationStore.entries).toHaveLength(1));
+  expect(notificationStore.entries[0]).toMatchObject({ type: 'error', text: 'Dialog unavailable' });
+  expect(mocks.save).not.toHaveBeenCalled();
+  expect((document.getElementById('connection-client-key-path') as TextInput).value).toBe('/certs/current.key');
+});
+
+it('omits client identity file picker buttons on mobile platforms', async () => {
+  locale.set('en');
+  mocks.supportsDesktopFilePicker.mockReturnValue(false);
+  render(ConnectionSettings);
+
+  await waitFor(() => expect(document.getElementById('connection-client-cert-path')!.hasAttribute('disabled')).toBe(false));
+  expect(screen.queryByRole('button', { name: 'Browse client certificate file' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Browse client private key file' })).toBeNull();
 });

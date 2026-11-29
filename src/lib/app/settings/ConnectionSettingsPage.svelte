@@ -20,12 +20,35 @@
   import { notificationStore } from "#lib/shared/notifications/notifications.svelte.ts";
   import Icon from '#lib/shared/ui/Icon.svelte';
   import MdSwitch from '#lib/shared/ui/MdSwitch.svelte';
+  import ProgressRing from '#lib/shared/ui/ProgressRing.svelte';
   import SettingsPageHeader from '#lib/shared/ui/SettingsPageHeader.svelte';
   import SettingsRadioGroup, { type SettingsRadioOption } from '#lib/shared/ui/SettingsRadioGroup.svelte';
   import FluentTextInput from '#lib/shared/ui/FluentTextInput.svelte';
+  import { pickFile, supportsDesktopFilePicker } from '#lib/shared/platform/file-picker.ts';
   import { inlineNotice } from '#lib/shared/motion/transitions.ts';
 
   type ProxyMode = 'direct' | 'system' | 'custom';
+  type IdentityFieldTarget = 'cert' | 'key';
+
+  const IDENTITY_PICKER_META: Record<IdentityFieldTarget, {
+    configKey: 'client_cert_path' | 'client_key_path';
+    titleKey: string;
+    filterKey: string;
+    extensions: string[];
+  }> = {
+    cert: {
+      configKey: 'client_cert_path',
+      titleKey: 'settings.connection.selectCertFile',
+      filterKey: 'settings.connection.certFileFilter',
+      extensions: ['pem', 'crt', 'cer'],
+    },
+    key: {
+      configKey: 'client_key_path',
+      titleKey: 'settings.connection.selectKeyFile',
+      filterKey: 'settings.connection.keyFileFilter',
+      extensions: ['pem', 'key'],
+    },
+  };
 
   const defaultConfig: ConnectionSettings = {
     crl_allowed_hosts: [],
@@ -39,6 +62,8 @@
     recent_connection_addresses: [],
   };
 
+  const canBrowsePaths = supportsDesktopFilePicker();
+
   let config = $state<ConnectionSettings>({ ...defaultConfig });
   let customProxyText = $state('');
   let crlHostsText = $state('');
@@ -46,6 +71,7 @@
   let caUpdating = $state(false);
   let caResult = $state<string | null>(null);
   let loading = $state(true);
+  let selectingIdentityField = $state<IdentityFieldTarget | null>(null);
   let status = $state<string | null>(null);
   let error = $state<string | null>(null);
   const autoSave = createAutoSave({
@@ -172,6 +198,30 @@
       remember_connection_addresses: enabled,
       recent_connection_addresses: enabled ? config.recent_connection_addresses : [],
     });
+  }
+
+  async function chooseIdentityFile(target: IdentityFieldTarget) {
+    if (!canBrowsePaths || loading || selectingIdentityField !== null) return;
+    const meta = IDENTITY_PICKER_META[target];
+    selectingIdentityField = target;
+    error = null;
+    try {
+      const selected = await pickFile({
+        title: $t(meta.titleKey),
+        defaultPath: config[meta.configKey].trim() || undefined,
+        filters: [
+          { name: $t(meta.filterKey), extensions: meta.extensions },
+          { name: $t('settings.connection.allFilesFilter'), extensions: ['*'] },
+        ],
+      });
+      if (selected) {
+        applyConnection({ ...config, [meta.configKey]: selected });
+      }
+    } catch (err) {
+      error = formatUserFacingError(err);
+    } finally {
+      selectingIdentityField = null;
+    }
   }
 
   function formatLastChecked(timestamp: number | null | undefined) {
@@ -315,6 +365,7 @@
           value={config.client_cert_path}
           oninput={(value) => applyConnection({ ...config, client_cert_path: value })}
           disabled={loading}
+          fieldEnd={canBrowsePaths ? certBrowseEnd : undefined}
         />
 
         <FluentTextInput
@@ -323,8 +374,30 @@
           value={config.client_key_path}
           oninput={(value) => applyConnection({ ...config, client_key_path: value })}
           disabled={loading}
+          fieldEnd={canBrowsePaths ? keyBrowseEnd : undefined}
         />
       </div>
+
+      {#snippet identityBrowseAction(target: IdentityFieldTarget)}
+        {@const actionLabel = $t(IDENTITY_PICKER_META[target].titleKey)}
+        <FluentButton
+          type="button"
+          appearance="subtle"
+          iconOnly
+          title={actionLabel}
+          aria-label={actionLabel}
+          disabled={loading || selectingIdentityField !== null}
+          onclick={() => chooseIdentityFile(target)}
+        >
+          {#if selectingIdentityField === target}
+            <ProgressRing size={16} label={$t('common.loading')} />
+          {:else}
+            <Icon name="folderOpen" size="18px" />
+          {/if}
+        </FluentButton>
+      {/snippet}
+      {#snippet certBrowseEnd()}{@render identityBrowseAction('cert')}{/snippet}
+      {#snippet keyBrowseEnd()}{@render identityBrowseAction('key')}{/snippet}
     </section>
 
     <section class="settings-section" aria-labelledby="connection-crl-heading">

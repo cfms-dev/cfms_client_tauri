@@ -184,4 +184,14 @@ describe('Svelte / Fluent interoperability', () => {
     await fireEvent.keyDown(input, { key: 'Enter' });
     expect(submit).toHaveBeenCalledOnce();
   });
+
+  it('forwards fieldEnd actions to the outlined field trailing slot', async () => {
+    const fieldEnd = createRawSnippet(() => ({ render: () => '<button type="button">Browse</button>' }));
+    const view = render(FluentTextInput, { id: 'cert-path', label: 'Certificate', fieldEnd });
+    const endSlot = view.container.querySelector('.cfms-field__end');
+    expect(endSlot).not.toBeNull();
+    expect(endSlot?.contains(screen.getByRole('button', { name: 'Browse' }))).toBe(true);
+    await view.rerender({ id: 'cert-path', label: 'Certificate', fieldEnd: undefined });
+    expect(view.container.querySelector('.cfms-field__end')).toBeNull();
+  });
 });
