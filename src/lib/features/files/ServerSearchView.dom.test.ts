@@ -310,4 +310,57 @@ describe('ServerSearchView', () => {
     await fireEvent.click(header);
     expect(onSelectParentDirectory).not.toHaveBeenCalled();
   });
+
+  it('invokes context menu callbacks for directory and document rows via pointer and keyboard, but not for parent directory headers', async () => {
+    const onDirectoryContextMenu = vi.fn();
+    const onDocumentContextMenu = vi.fn();
+    const results: SearchFilesResponse = {
+      items: [
+        { type: 'directory', id: 'dir-1', name: 'Design Docs', parent_id: 'parent-1', created_time: 100, effective_mask: 3 },
+        { type: 'document', id: 'doc-1', name: 'Spec.md', parent_id: 'parent-1', size: 512, last_modified: 200, effective_mask: 1040 },
+      ],
+      total_count: 2,
+      page_size: 128,
+      next_cursor: null,
+      has_more: false,
+    };
+
+    const { container } = render(ServerSearchView, {
+      props: baseProps({
+        results,
+        onDirectoryContextMenu,
+        onDocumentContextMenu,
+      }),
+    });
+
+    const header = container.querySelector<HTMLButtonElement>('[data-search-group-header="parent-1"]')!;
+    await fireEvent.contextMenu(header);
+    await fireEvent.keyDown(header, { key: 'F10', shiftKey: true });
+    await fireEvent.keyDown(header, { key: 'ContextMenu' });
+    expect(onDirectoryContextMenu).not.toHaveBeenCalled();
+    expect(onDocumentContextMenu).not.toHaveBeenCalled();
+
+    const dirRow = container.querySelector<HTMLButtonElement>('[data-search-result-kind="directory"]')!;
+    const docRow = container.querySelector<HTMLButtonElement>('[data-search-result-kind="document"]')!;
+
+    await fireEvent.contextMenu(dirRow);
+    expect(onDirectoryContextMenu).toHaveBeenCalledTimes(1);
+    expect(onDirectoryContextMenu).toHaveBeenLastCalledWith(
+      expect.any(MouseEvent),
+      expect.objectContaining({ id: 'dir-1', effective_mask: 3 }),
+    );
+
+    await fireEvent.keyDown(dirRow, { key: 'F10', shiftKey: true });
+    expect(onDirectoryContextMenu).toHaveBeenCalledTimes(2);
+
+    await fireEvent.contextMenu(docRow);
+    expect(onDocumentContextMenu).toHaveBeenCalledTimes(1);
+    expect(onDocumentContextMenu).toHaveBeenLastCalledWith(
+      expect.any(MouseEvent),
+      expect.objectContaining({ id: 'doc-1', effective_mask: 1040 }),
+    );
+
+    await fireEvent.keyDown(docRow, { key: 'ContextMenu' });
+    expect(onDocumentContextMenu).toHaveBeenCalledTimes(2);
+  });
 });

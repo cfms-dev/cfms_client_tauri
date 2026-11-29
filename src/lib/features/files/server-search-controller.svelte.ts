@@ -117,13 +117,11 @@ export function createServerSearchController(options: ServerSearchControllerOpti
     }
   }
 
-  async function runSearch() {
-    if (!options.canSearch()) return;
-    const trimmed = query.trim();
-    if (!trimmed) {
-      options.onEmptyQuery?.();
-      return;
-    }
+  async function executeSearch(
+    trimmed: string,
+    { preserveResults }: { preserveResults: boolean },
+  ): Promise<boolean> {
+    if (!options.canSearch() || !trimmed) return false;
 
     const activeRunId = ++runId;
     parentDirectoryResolver.cancelPending();
@@ -135,7 +133,9 @@ export function createServerSearchController(options: ServerSearchControllerOpti
 
     resultQuery = trimmed;
     loading = true;
-    results = null;
+    if (!preserveResults) {
+      results = null;
+    }
 
     try {
       while (true) {
@@ -147,12 +147,14 @@ export function createServerSearchController(options: ServerSearchControllerOpti
           searchDocuments,
           searchDirectories,
         });
-        if (activeRunId !== runId) return;
+        if (activeRunId !== runId) return false;
 
         parentDirectoryResolver.applyParentEffectiveMasks(page.parent_effective_masks);
         combined = mergeSearchResponses(combined, page);
-        results = combined;
-        loading = page.has_more;
+        if (!preserveResults) {
+          results = combined;
+          loading = page.has_more;
+        }
 
         if (!page.has_more) break;
         cursor = page.next_cursor;
@@ -161,19 +163,38 @@ export function createServerSearchController(options: ServerSearchControllerOpti
         }
       }
 
-      if (activeRunId !== runId) return;
+      if (activeRunId !== runId) return false;
       loading = false;
       results = combined;
+      return true;
     } catch (error) {
-      if (activeRunId !== runId) return;
+      if (activeRunId !== runId) return false;
       loading = false;
       if (serverErrorStatus(error) === 403) {
         closeSearch();
         options.onPermissionDenied?.();
-        return;
+        return false;
       }
       options.onError?.(error);
+      return false;
     }
+  }
+
+  async function runSearch() {
+    if (!options.canSearch()) return;
+    const trimmed = query.trim();
+    if (!trimmed) {
+      options.onEmptyQuery?.();
+      return;
+    }
+    await executeSearch(trimmed, { preserveResults: false });
+  }
+
+  async function refresh(): Promise<boolean> {
+    if (!open || !options.canSearch()) return false;
+    const activeQuery = (resultQuery || query).trim();
+    if (!activeQuery) return false;
+    return executeSearch(activeQuery, { preserveResults: results !== null });
   }
 
   return {
@@ -198,5 +219,6 @@ export function createServerSearchController(options: ServerSearchControllerOpti
     setFilter,
     selectSort,
     runSearch,
+    refresh,
   };
 }

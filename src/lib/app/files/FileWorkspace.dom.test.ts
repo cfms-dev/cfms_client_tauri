@@ -19,6 +19,8 @@ import { directoryPage } from '../../../test/directory-fixtures';
 
 const mocks = vi.hoisted(() => ({
   listDirectoryPage: vi.fn(), listDirectory: vi.fn(), getDocumentInfo: vi.fn(),
+  getDocument: vi.fn(), renameDocument: vi.fn(), deleteDocument: vi.fn(), moveDocument: vi.fn(),
+  renameDirectory: vi.fn(), deleteDirectory: vi.fn(), moveDirectory: vi.fn(),
   listRevisions: vi.fn(), getNodeDacl: vi.fn(), setNodeDacl: vi.fn(),
   searchFiles: vi.fn(), open: vi.fn(), pickDirectory: vi.fn(),
   classifyUploadPath: vi.fn(), inspectUploadDirectoryConflicts: vi.fn(), goto: vi.fn(),
@@ -43,6 +45,13 @@ vi.mock('#lib/api.ts', async (original) => ({
   ...await original<typeof import('#lib/api.ts')>(),
   listDirectoryPage: mocks.listDirectoryPage, listDirectory: mocks.listDirectory,
   getDocumentInfo: mocks.getDocumentInfo,
+  getDocument: mocks.getDocument,
+  renameDocument: mocks.renameDocument,
+  deleteDocument: mocks.deleteDocument,
+  moveDocument: mocks.moveDocument,
+  renameDirectory: mocks.renameDirectory,
+  deleteDirectory: mocks.deleteDirectory,
+  moveDirectory: mocks.moveDirectory,
   listRevisions: mocks.listRevisions,
   getNodeDacl: mocks.getNodeDacl,
   setNodeDacl: mocks.setNodeDacl,
@@ -91,6 +100,13 @@ beforeEach(() => {
   mocks.listDirectoryPage.mockReset().mockResolvedValue(page(['alpha', 'beta']));
   mocks.listDirectory.mockReset().mockResolvedValue({ folders: [], documents: [], parent_id: null });
   mocks.getDocumentInfo.mockReset();
+  mocks.getDocument.mockReset().mockResolvedValue({ task_id: 'dl-1', file_id: 'alpha', filename: 'alpha.txt', file_path: 'C:/dl/alpha.txt' });
+  mocks.renameDocument.mockReset().mockResolvedValue(true);
+  mocks.deleteDocument.mockReset().mockResolvedValue(true);
+  mocks.moveDocument.mockReset().mockResolvedValue(true);
+  mocks.renameDirectory.mockReset().mockResolvedValue(true);
+  mocks.deleteDirectory.mockReset().mockResolvedValue(true);
+  mocks.moveDirectory.mockReset().mockResolvedValue(true);
   mocks.listRevisions.mockReset().mockResolvedValue({ revisions: [] });
   mocks.getNodeDacl.mockReset().mockResolvedValue({
     dacl: 'inherit on;\n',
@@ -694,5 +710,341 @@ describe('effective_mask capability hiding', () => {
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
     expect(screen.getAllByRole('button', { name: 'Close' }).length).toBeGreaterThanOrEqual(2);
     expect(screen.getByRole('dialog').querySelector('.dacl-footer')?.textContent).toContain('Close');
+  });
+});
+
+describe('ServerSearchView context menu and effective_masks', () => {
+  beforeEach(() => {
+    authStore.apply({
+      user_id: 'self',
+      username: 'alice',
+      nickname: 'Alice',
+      has_token: true,
+      token_exp: 1_900_000_000,
+      permissions: ['search'],
+      groups: [],
+    });
+  });
+
+  it('shows context menu on search results gated by effective_mask, but not on search preview or parent directory headers', async () => {
+    mocks.searchFiles.mockResolvedValue({
+      items: [
+        {
+          type: 'directory',
+          id: 'dir-locked',
+          name: 'LockedSearchFolder',
+          parent_id: 'parent-1',
+          created_time: 100,
+          effective_mask: 0,
+        },
+        {
+          type: 'document',
+          id: 'doc-search',
+          name: 'Plan.md',
+          parent_id: 'parent-1',
+          size: 512,
+          last_modified: 200,
+          effective_mask:
+            EFFECTIVE_OP.READ_CONTENT
+            | EFFECTIVE_OP.RENAME
+            | EFFECTIVE_OP.REPARENT
+            | EFFECTIVE_OP.DELETE
+            | EFFECTIVE_OP.READ_DACL,
+        },
+      ],
+      total_count: 2,
+      page_size: 24,
+      next_cursor: null,
+      has_more: false,
+    });
+
+    const { container } = await openFiles();
+    const input = screen.getByRole('combobox') as HTMLInputElement;
+    input.focus();
+    await fireEvent.input(input, { target: { value: 'Plan' } });
+    await vi.waitFor(() => expect(container.querySelector('#files-search-preview-panel')).not.toBeNull());
+
+    // Search preview items do not open a context menu
+    const previewItem = container.querySelector('#files-search-preview-option-1')!;
+    await fireEvent.contextMenu(previewItem);
+    await tick();
+    expect(screen.queryByRole('menu')).toBeNull();
+
+    // Open full ServerSearchView
+    await fireEvent.keyDown(input, { key: 'Escape' });
+    await fireEvent.keyDown(input, { key: 'Enter' });
+    await vi.waitFor(() => expect(container.querySelector('[data-search-back]')).not.toBeNull());
+    await vi.waitFor(() => expect(screen.getByText('Plan.md')).toBeTruthy());
+
+    // Parent directory header area does not open a context menu
+    const parentHeader = container.querySelector<HTMLElement>('[data-search-group-header="parent-1"]')!;
+    await fireEvent.contextMenu(parentHeader);
+    await tick();
+    expect(screen.queryByRole('menu')).toBeNull();
+
+    // Directory search result with effective_mask: 0 hides all permission-gated operations
+    const dirRow = container.querySelector<HTMLElement>('[data-search-result-kind="directory"]')!;
+    await fireEvent.contextMenu(dirRow);
+    await tick();
+    expect(screen.getByRole('menu')).toBeTruthy();
+    expect(screen.queryByRole('menuitem', { name: /^Open\b/ })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: /^Download\b/ })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: /^Rename\b/ })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Move' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: /^Delete\b/ })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Access rules' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Properties' })).toBeNull();
+    expect(screen.getByRole('menuitem', { name: 'Add to favorites' })).toBeTruthy();
+
+    // Document search result exposes "Go to containing folder" at the top (with skipForwardTab) plus effective_mask-gated items
+    const docRow = container.querySelector<HTMLElement>('[data-search-result-kind="document"]')!;
+    await fireEvent.contextMenu(docRow);
+    await tick();
+    const docMenuItems = screen.getAllByRole('menuitem');
+    expect(docMenuItems[0].textContent).toContain('Go to containing folder');
+    expect(docMenuItems[0].querySelector('[data-icon="skipForwardTab"]')).not.toBeNull();
+    expect(screen.getByRole('menuitem', { name: /^Download\b/ })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: /^Rename\b/ })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'Move' })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: /^Delete\b/ })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'Access rules' })).toBeTruthy();
+    expect(screen.queryByRole('menuitem', { name: 'Edit tags' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Upload new version' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'View revisions' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Properties' })).toBeNull();
+  });
+
+  it('hides Go to containing folder when parent directory lacks LIST_DIRECTORY, and navigates when allowed', async () => {
+    mocks.searchFiles.mockResolvedValue({
+      items: [
+        {
+          type: 'document',
+          id: 'doc-denied-parent',
+          name: 'Secret.md',
+          parent_id: 'parent-denied',
+          size: 64,
+          last_modified: 100,
+          effective_mask: EFFECTIVE_OP.READ_CONTENT,
+        },
+        {
+          type: 'document',
+          id: 'doc-allowed-parent',
+          name: 'Public.md',
+          parent_id: 'parent-allowed',
+          size: 64,
+          last_modified: 100,
+          effective_mask: EFFECTIVE_OP.READ_CONTENT,
+        },
+      ],
+      parent_effective_masks: {
+        'parent-denied': EFFECTIVE_OP.TRAVERSE,
+        'parent-allowed': EFFECTIVE_OP.TRAVERSE | EFFECTIVE_OP.LIST_DIRECTORY,
+      },
+      total_count: 2,
+      page_size: 128,
+      next_cursor: null,
+      has_more: false,
+    });
+
+    const { container } = await openFiles();
+    // Normal FileTable document context menu does NOT include Go to containing folder
+    const tableDocRow = screen.getByText('alpha.txt').closest<HTMLElement>('[data-file-row-index]')!;
+    await fireEvent.contextMenu(tableDocRow);
+    await tick();
+    expect(screen.queryByRole('menuitem', { name: 'Go to containing folder' })).toBeNull();
+
+    const input = screen.getByRole('combobox') as HTMLInputElement;
+    input.focus();
+    await fireEvent.input(input, { target: { value: 'md' } });
+    await fireEvent.submit(input.closest('form')!);
+    await vi.waitFor(() => expect(screen.getByText('Secret.md')).toBeTruthy());
+
+    // Parent lacking LIST_DIRECTORY hides Go to containing folder
+    const deniedRow = container.querySelector<HTMLElement>('[data-search-result-id="doc-denied-parent"]')!;
+    await fireEvent.contextMenu(deniedRow);
+    await tick();
+    expect(screen.queryByRole('menuitem', { name: 'Go to containing folder' })).toBeNull();
+    expect(screen.getByRole('menuitem', { name: 'Download' })).toBeTruthy();
+
+    // Parent granting LIST_DIRECTORY shows Go to containing folder at the top and navigates on click
+    const allowedRow = container.querySelector<HTMLElement>('[data-search-result-id="doc-allowed-parent"]')!;
+    await fireEvent.contextMenu(allowedRow);
+    await tick();
+    const goToParentItem = screen.getByRole('menuitem', { name: 'Go to containing folder' });
+    expect(screen.getAllByRole('menuitem')[0]).toBe(goToParentItem);
+
+    mocks.listDirectoryPage.mockResolvedValueOnce(page(['sibling']));
+    await fireEvent.click(goToParentItem);
+    await vi.waitFor(() =>
+      expect(mocks.listDirectoryPage).toHaveBeenCalledWith('parent-allowed', null, expect.any(Number)),
+    );
+    await vi.waitFor(() => expect(screen.getByText('sibling.txt')).toBeTruthy());
+    expect(container.querySelector('[data-search-back]')).toBeNull();
+  });
+
+  it('executes rename, move (using result parent_id), and delete from search results and refreshes search', async () => {
+    let searchItems = [
+      {
+        type: 'document' as const,
+        id: 'doc-search',
+        name: 'Draft.md',
+        parent_id: 'other-parent' as string | null,
+        size: 128,
+        last_modified: 200,
+        effective_mask: EFFECTIVE_OP.RENAME | EFFECTIVE_OP.REPARENT | EFFECTIVE_OP.DELETE,
+      },
+    ];
+    mocks.searchFiles.mockImplementation(async () => ({
+      items: searchItems.map((item) => ({ ...item })),
+      total_count: searchItems.length,
+      page_size: 128,
+      next_cursor: null,
+      has_more: false,
+    }));
+    mocks.renameDocument.mockImplementation(async (_id: string, nextTitle: string) => {
+      searchItems = searchItems.map((item) => ({ ...item, name: nextTitle }));
+      return true;
+    });
+    mocks.moveDocument.mockImplementation(async (_id: string, targetParentId: string | null) => {
+      searchItems = searchItems.map((item) => ({ ...item, parent_id: targetParentId }));
+      return true;
+    });
+    mocks.deleteDocument.mockImplementation(async (id: string) => {
+      searchItems = searchItems.filter((item) => item.id !== id);
+      return true;
+    });
+
+    const { container } = await openFiles();
+    const input = screen.getByRole('combobox') as HTMLInputElement;
+    input.focus();
+    await fireEvent.input(input, { target: { value: 'Draft' } });
+    await fireEvent.submit(input.closest('form')!);
+    await vi.waitFor(() => expect(screen.getByText('Draft.md')).toBeTruthy());
+
+    // Rename from search context menu
+    vi.spyOn(dialogStore, 'prompt').mockResolvedValueOnce('Final.md');
+    await fireEvent.contextMenu(container.querySelector<HTMLElement>('[data-search-result-kind="document"]')!);
+    await tick();
+    await fireEvent.click(screen.getByRole('menuitem', { name: 'Rename' }));
+    await vi.waitFor(() => expect(mocks.renameDocument).toHaveBeenCalledWith('doc-search', 'Final.md'));
+    await vi.waitFor(() => expect(screen.getByText('Final.md')).toBeTruthy());
+
+    // Move from search context menu: root (currentFolderId) is allowed because item's parent_id is 'other-parent'
+    mocks.listDirectory.mockResolvedValueOnce({
+      folders: [],
+      documents: [],
+      parent_id: null,
+      effective_mask: EFFECTIVE_OP.CREATE_DOCUMENT | EFFECTIVE_OP.CREATE_DIRECTORY,
+    });
+    await fireEvent.contextMenu(container.querySelector<HTMLElement>('[data-search-result-kind="document"]')!);
+    await tick();
+    await fireEvent.click(screen.getByRole('menuitem', { name: 'Move' }));
+    const moveHereBtn = await screen.findByRole('button', { name: 'Move Here' });
+    await vi.waitFor(() => expect((moveHereBtn as HTMLButtonElement).disabled).toBe(false));
+    await fireEvent.click(moveHereBtn);
+    await vi.waitFor(() => expect(mocks.moveDocument).toHaveBeenCalledWith('doc-search', null));
+    await vi.waitFor(() =>
+      expect(container.querySelector('[data-search-group-header]')?.getAttribute('data-search-group-header')).toBe('/'),
+    );
+
+    // Delete from search context menu
+    await fireEvent.contextMenu(container.querySelector<HTMLElement>('[data-search-result-kind="document"]')!);
+    await tick();
+    await fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+    await vi.waitFor(() => expect(mocks.deleteDocument).toHaveBeenCalledWith('doc-search'));
+    await vi.waitFor(() => expect(screen.queryByText('Final.md')).toBeNull());
+  });
+
+  it('opens properties, revisions, DACL, and navigates into a directory from search context menu', async () => {
+    mocks.searchFiles.mockResolvedValue({
+      items: [
+        {
+          type: 'directory',
+          id: 'dir-target',
+          name: 'TargetDir',
+          parent_id: 'parent-x',
+          created_time: 100,
+          effective_mask: EFFECTIVE_OP.LIST_DIRECTORY | EFFECTIVE_OP.READ_METADATA,
+        },
+        {
+          type: 'document',
+          id: 'doc-target',
+          name: 'Report.pdf',
+          parent_id: 'parent-x',
+          size: 2048,
+          last_modified: 200,
+          effective_mask:
+            EFFECTIVE_OP.READ_METADATA
+            | EFFECTIVE_OP.LIST_REVISIONS
+            | EFFECTIVE_OP.READ_REVISION
+            | EFFECTIVE_OP.READ_DACL,
+        },
+      ],
+      total_count: 2,
+      page_size: 128,
+      next_cursor: null,
+      has_more: false,
+    });
+    mocks.getDocumentInfo.mockResolvedValueOnce({
+      document_id: 'doc-target',
+      title: 'Report.pdf',
+      size: 2048,
+      created_time: 100,
+      last_modified: 200,
+      parent_id: 'parent-x',
+      metadata: { tags: ['finance'], creator: 'alice', last_modified_by: 'alice' },
+    });
+    mocks.listRevisions.mockResolvedValueOnce({
+      revisions: [{ id: 'rev-1', parent_id: null, created_time: 100, is_current: true }],
+      effective_mask: EFFECTIVE_OP.LIST_REVISIONS,
+    });
+    mocks.getNodeDacl.mockResolvedValueOnce({
+      dacl: 'inherit on;\n',
+      inherit: true,
+      fingerprint: 'fp-search',
+      effective_mask: EFFECTIVE_OP.READ_DACL,
+    });
+
+    const { container } = await openFiles();
+    const input = screen.getByRole('combobox') as HTMLInputElement;
+    input.focus();
+    await fireEvent.input(input, { target: { value: 'Target' } });
+    await fireEvent.submit(input.closest('form')!);
+    await vi.waitFor(() => expect(screen.getByText('Report.pdf')).toBeTruthy());
+
+    // Document properties
+    await fireEvent.contextMenu(container.querySelector<HTMLElement>('[data-search-result-kind="document"]')!);
+    await tick();
+    await fireEvent.click(screen.getByRole('menuitem', { name: 'Properties' }));
+    await vi.waitFor(() => expect(mocks.getDocumentInfo).toHaveBeenCalledWith('doc-target'));
+    expect(await screen.findByText('finance')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    await tick();
+
+    // Document revisions
+    await fireEvent.contextMenu(container.querySelector<HTMLElement>('[data-search-result-kind="document"]')!);
+    await tick();
+    await fireEvent.click(screen.getByRole('menuitem', { name: 'View revisions' }));
+    await vi.waitFor(() => expect(mocks.listRevisions).toHaveBeenCalledWith('doc-target'));
+    await fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    await tick();
+
+    // Document read-only DACL
+    await fireEvent.contextMenu(container.querySelector<HTMLElement>('[data-search-result-kind="document"]')!);
+    await tick();
+    await fireEvent.click(screen.getByRole('menuitem', { name: 'Access rules' }));
+    await vi.waitFor(() => expect(mocks.getNodeDacl).toHaveBeenCalledWith('document', 'doc-target', true));
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+    await fireEvent.click(screen.getAllByRole('button', { name: 'Close' })[0]);
+    await tick();
+
+    // Open directory from search context menu
+    mocks.listDirectoryPage.mockResolvedValueOnce(page(['inside']));
+    await fireEvent.contextMenu(container.querySelector<HTMLElement>('[data-search-result-kind="directory"]')!);
+    await tick();
+    await fireEvent.click(screen.getByRole('menuitem', { name: 'Open' }));
+    await vi.waitFor(() => expect(mocks.listDirectoryPage).toHaveBeenCalledWith('dir-target', null, expect.any(Number)));
+    await vi.waitFor(() => expect(screen.getByText('inside.txt')).toBeTruthy());
+    expect(container.querySelector('[data-search-back]')).toBeNull();
   });
 });

@@ -43,6 +43,8 @@
     onSelectParentDirectory: (parentId: string, parentName?: string) => void;
     onSelectDirectory: (directory: SearchDirectoryEntry) => void;
     onSelectDocument: (document: SearchDocumentEntry) => void;
+    onDirectoryContextMenu?: (event: MouseEvent | KeyboardEvent, directory: SearchDirectoryEntry) => void;
+    onDocumentContextMenu?: (event: MouseEvent | KeyboardEvent, document: SearchDocumentEntry) => void;
     onObserveParentDirectory?: (parentId: string) => (() => void) | void;
     onParentDirectoryRevealed?: (parentId: string) => void;
   }
@@ -64,6 +66,8 @@
     onSelectParentDirectory,
     onSelectDirectory,
     onSelectDocument,
+    onDirectoryContextMenu,
+    onDocumentContextMenu,
     onObserveParentDirectory,
     onParentDirectoryRevealed,
   }: Props = $props();
@@ -283,6 +287,14 @@
     if (event.key === 'Escape' && !event.defaultPrevented) {
       event.preventDefault();
       onClose();
+    }
+  }
+
+  function handleResultRowKeydown(event: KeyboardEvent, openMenu?: () => void) {
+    if (!openMenu) return;
+    if ((event.shiftKey && event.key === 'F10') || event.key === 'ContextMenu') {
+      event.preventDefault();
+      openMenu();
     }
   }
 </script>
@@ -511,7 +523,14 @@
                     type="button"
                     class="search-result-row"
                     data-search-result-kind="directory"
+                    data-search-result-id={row.directory.id}
                     onclick={() => onSelectDirectory(row.directory)}
+                    oncontextmenu={onDirectoryContextMenu
+                      ? (event) => onDirectoryContextMenu(event, row.directory)
+                      : undefined}
+                    onkeydown={onDirectoryContextMenu
+                      ? (event) => handleResultRowKeydown(event, () => onDirectoryContextMenu(event, row.directory))
+                      : undefined}
                   >
                     <span class="search-result-icon search-result-icon--directory">
                       <Icon name="folder" size="20px" />
@@ -529,7 +548,14 @@
                     type="button"
                     class="search-result-row"
                     data-search-result-kind="document"
+                    data-search-result-id={row.document.id}
                     onclick={() => onSelectDocument(row.document)}
+                    oncontextmenu={onDocumentContextMenu
+                      ? (event) => onDocumentContextMenu(event, row.document)
+                      : undefined}
+                    onkeydown={onDocumentContextMenu
+                      ? (event) => handleResultRowKeydown(event, () => onDocumentContextMenu(event, row.document))
+                      : undefined}
                   >
                     <span class="search-result-icon">
                       <Icon name="document" size="20px" />

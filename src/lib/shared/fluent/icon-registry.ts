@@ -26,6 +26,7 @@ export const ICON_CATEGORIES = {
     navigation: {},
     open: {},
     panel_left: {},
+    skip_forward_tab: {},
   },
   actions: {
     add: {},

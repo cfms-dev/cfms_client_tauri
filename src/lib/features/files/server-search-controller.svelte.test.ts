@@ -275,4 +275,74 @@ describe('server-search-controller', () => {
       vi.useRealTimers();
     }
   });
+
+  it('refreshes active search results in-place without clearing existing results or resolved parent names', async () => {
+    vi.useFakeTimers();
+    try {
+      mocks.searchFiles
+        .mockResolvedValueOnce({
+          items: [
+            { type: 'document', id: 'doc-1', name: 'Alpha.txt', parent_id: 'dir-spec', effective_mask: 15 },
+          ],
+          total_count: 1,
+          page_size: 128,
+          next_cursor: null,
+          has_more: false,
+        });
+      mocks.getDirectoryInfo.mockResolvedValue({
+        directory_id: 'dir-spec',
+        name: 'Specifications',
+      });
+
+      const controller = createServerSearchController({ canSearch: () => true });
+      controller.openSearch({ query: 'Alpha', runImmediately: true });
+      await vi.waitFor(() => expect(controller.results?.total_count).toBe(1));
+
+      const release = controller.observeParentDirectory('dir-spec');
+      await vi.advanceTimersByTimeAsync(250);
+      await vi.waitFor(() =>
+        expect(controller.parentDirectoryResolutions['dir-spec']).toEqual({
+          status: 'resolved',
+          name: 'Specifications',
+          revealed: false,
+        }),
+      );
+
+      const pendingRefresh = deferred<SearchFilesResponse>();
+      mocks.searchFiles.mockReturnValueOnce(pendingRefresh.promise);
+
+      const refreshPromise = controller.refresh();
+      expect(controller.loading).toBe(true);
+      // Existing results and resolved parent names stay visible while refreshing
+      expect(controller.results?.items.map((item) => item.id)).toEqual(['doc-1']);
+      expect(controller.parentDirectoryResolutions['dir-spec']).toEqual({
+        status: 'resolved',
+        name: 'Specifications',
+        revealed: false,
+      });
+
+      pendingRefresh.resolve({
+        items: [
+          { type: 'document', id: 'doc-1', name: 'Alpha-renamed.txt', parent_id: 'dir-spec', effective_mask: 31 },
+        ],
+        total_count: 1,
+        page_size: 128,
+        next_cursor: null,
+        has_more: false,
+      });
+      await expect(refreshPromise).resolves.toBe(true);
+      expect(controller.loading).toBe(false);
+      expect(controller.results?.items[0]).toMatchObject({
+        id: 'doc-1',
+        name: 'Alpha-renamed.txt',
+        effective_mask: 31,
+      });
+
+      release();
+      controller.closeSearch();
+      await expect(controller.refresh()).resolves.toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

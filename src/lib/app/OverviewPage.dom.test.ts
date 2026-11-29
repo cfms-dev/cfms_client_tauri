@@ -5,6 +5,7 @@ import { tick } from 'svelte';
 import { locale } from 'svelte-i18n';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { authStore } from '#lib/features/authentication/auth-state.svelte.ts';
+import { EFFECTIVE_OP } from '#lib/features/access/effective-permissions.ts';
 import { serverStateStore } from '#lib/features/connection/connection-state.svelte.ts';
 import { notificationStore } from '#lib/shared/notifications/notifications.svelte.ts';
 import OverviewPage from './OverviewPage.svelte';
@@ -18,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   listDirectoryPage: vi.fn(),
   loadUserPreference: vi.fn(),
   mutateFilePreferences: vi.fn(),
+  deleteDocument: vi.fn(),
   searchFiles: vi.fn(),
 }));
 
@@ -30,6 +32,7 @@ vi.mock('#lib/api.ts', async (original) => ({
   listDirectoryPage: mocks.listDirectoryPage,
   loadUserPreference: mocks.loadUserPreference,
   mutateFilePreferences: mocks.mutateFilePreferences,
+  deleteDocument: mocks.deleteDocument,
   searchFiles: mocks.searchFiles,
 }));
 
@@ -406,5 +409,110 @@ describe('OverviewPage redesign', () => {
       expect(mocks.goto).toHaveBeenCalledWith('/home/files?folder=dir-sys&name=System+Folder'),
     );
     expect(container.querySelector('[data-search-back]')).toBeNull();
+  });
+
+  it('opens effective_mask-gated context menu on ServerSearchView result rows and refreshes after delete', async () => {
+    mocks.deleteDocument.mockReset().mockResolvedValue(true);
+    mocks.searchFiles
+      .mockResolvedValue({
+        items: [
+          {
+            type: 'document',
+            id: 'doc-hello',
+            name: 'Hello World',
+            parent_id: 'parent-folder-1',
+            size: 365_803,
+            last_modified: 1_795_586_521,
+            effective_mask: EFFECTIVE_OP.READ_CONTENT | EFFECTIVE_OP.DELETE,
+          },
+        ],
+        total_count: 1,
+        page_size: 24,
+        next_cursor: null,
+        has_more: false,
+      });
+
+    const { container } = render(OverviewPage);
+    await tick();
+
+    const input = screen.getByRole('combobox') as HTMLInputElement;
+    input.focus();
+    await fireEvent.input(input, { target: { value: 'Hello' } });
+    await vi.waitFor(() => expect(container.querySelector('#home-search-preview-list')).not.toBeNull());
+
+    // Search preview item does not open a context menu
+    await fireEvent.contextMenu(container.querySelector('#home-search-preview-option-0')!);
+    await tick();
+    expect(screen.queryByRole('menu')).toBeNull();
+
+    // Open full ServerSearchView
+    await fireEvent.submit(container.querySelector<HTMLFormElement>('.home-search-row')!);
+    await vi.waitFor(() => expect(container.querySelector('[data-search-back]')).not.toBeNull());
+    await vi.waitFor(() => expect(screen.getByText('Hello World')).toBeTruthy());
+
+    // Parent header does not open a context menu
+    await fireEvent.contextMenu(container.querySelector('[data-search-group-header="parent-folder-1"]')!);
+    await tick();
+    expect(screen.queryByRole('menu')).toBeNull();
+
+    // Document search result opens context menu gated by effective_mask with Go to containing folder at top
+    await fireEvent.contextMenu(container.querySelector('[data-search-result-kind="document"]')!);
+    await tick();
+    const menuItems = screen.getAllByRole('menuitem');
+    expect(menuItems[0].textContent).toContain('Go to containing folder');
+    expect(menuItems[0].querySelector('[data-icon="skipForwardTab"]')).not.toBeNull();
+    expect(screen.getByRole('menuitem', { name: 'Download' })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'Delete' })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'Add to favorites' })).toBeTruthy();
+    expect(screen.queryByRole('menuitem', { name: 'Rename' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Move' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Properties' })).toBeNull();
+
+    mocks.searchFiles.mockResolvedValueOnce({
+      items: [],
+      total_count: 0,
+      page_size: 128,
+      next_cursor: null,
+      has_more: false,
+    });
+    await fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+    await vi.waitFor(() => expect(mocks.deleteDocument).toHaveBeenCalledWith('doc-hello'));
+    await vi.waitFor(() => expect(screen.queryByText('Hello World')).toBeNull());
+  });
+
+  it('navigates to document containing folder from OverviewPage search context menu', async () => {
+    mocks.searchFiles.mockResolvedValue({
+      items: [
+        {
+          type: 'document',
+          id: 'doc-hello',
+          name: 'Hello World',
+          parent_id: 'parent-folder-1',
+          size: 365_803,
+          last_modified: 1_795_586_521,
+          effective_mask: EFFECTIVE_OP.READ_CONTENT,
+        },
+      ],
+      total_count: 1,
+      page_size: 24,
+      next_cursor: null,
+      has_more: false,
+    });
+
+    const { container } = render(OverviewPage);
+    await tick();
+
+    const input = screen.getByRole('combobox') as HTMLInputElement;
+    input.focus();
+    await fireEvent.input(input, { target: { value: 'Hello' } });
+    await fireEvent.submit(container.querySelector<HTMLFormElement>('.home-search-row')!);
+    await vi.waitFor(() => expect(screen.getByText('Hello World')).toBeTruthy());
+
+    await fireEvent.contextMenu(container.querySelector('[data-search-result-kind="document"]')!);
+    await tick();
+    await fireEvent.click(screen.getByRole('menuitem', { name: 'Go to containing folder' }));
+    await vi.waitFor(() =>
+      expect(mocks.goto).toHaveBeenCalledWith('/home/files?folder=parent-folder-1'),
+    );
   });
 });
