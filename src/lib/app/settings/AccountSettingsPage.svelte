@@ -412,7 +412,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
 {/if}
 
 <style>
-  .account-settings-page { width: min(100%, 960px); gap: 16px; color: var(--colorNeutralForeground1); }
+  .account-settings-page { color: var(--colorNeutralForeground1); }
   .account-sections { min-width: 0; border-top: 1px solid var(--colorNeutralStroke2); }
   .account-section { min-width: 0; }
   .profile-section, .authentication-link { border-top: 1px solid var(--colorNeutralStroke2); padding-block: 24px; }

@@ -127,54 +127,43 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
   />
 
   <div class="settings-section-list">
-    <section class="settings-section space-y-4">
+    <section class="settings-section" aria-labelledby="behavior-root-back-heading">
       <div class="settings-section-heading">
-        <h2 class="text-sm font-semibold text-md3-on-surface" style="font-family: var(--font-md3-sans);">
-          {$t('settings.behavior.rootBackTitle')}
-        </h2>
-        <p class="text-xs text-md3-on-surface-variant mt-1">
-          {$t('settings.behavior.rootBackHint')}
-        </p>
+        <h2 id="behavior-root-back-heading">{$t('settings.behavior.rootBackTitle')}</h2>
+        <p>{$t('settings.behavior.rootBackHint')}</p>
       </div>
 
       {#if backgroundBehaviorUnavailable}
-        <div
-          class="flex flex-wrap items-center gap-3 rounded-lg border border-md3-outline/70
-                 bg-md3-surface-container-high px-3 py-3 text-sm text-md3-on-surface"
-        >
-          <span class="shrink-0 text-md3-primary-emphasis">
-            <Icon name="warning" size="20px" />
+        <div class="settings-callout settings-callout--warning">
+          <span class="settings-callout__icon" aria-hidden="true">
+            <Icon name="warning" size="18px" />
           </span>
-          <span class="min-w-0 flex-1">
-            <span class="block font-medium">{$t('settings.behavior.rootBackRequirementTitle')}</span>
-            <span class="block text-xs text-md3-on-surface-variant mt-0.5">
-              {$t('settings.behavior.rootBackRequirementHint')}
-            </span>
-          </span>
-          <a
-            class="inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 text-xs font-semibold
-                   text-md3-primary-emphasis transition-colors hover:bg-md3-primary-container/30"
-            href="/home/settings/app-lock"
-          >
-            <Icon name="personLock" size="16px" />
-            {$t('settings.behavior.openAppLock')}
-          </a>
+          <div class="settings-callout__copy">
+            <strong class="settings-callout__title">{$t('settings.behavior.rootBackRequirementTitle')}</strong>
+            <p>{$t('settings.behavior.rootBackRequirementHint')}</p>
+          </div>
+          <div class="settings-callout__actions">
+            <a class="behavior-requirement-link" href="/home/settings/app-lock">
+              <Icon name="personLock" size="16px" />
+              <span>{$t('settings.behavior.openAppLock')}</span>
+              <Icon name="chevronRight" size="16px" />
+            </a>
+          </div>
         </div>
       {/if}
 
-      <div class="space-y-2" role="radiogroup" tabindex="-1" aria-label={$t('settings.behavior.rootBackTitle')} onkeydown={handleBehaviorGroupKeydown}>
+      <div
+        class="settings-radio-list"
+        role="radiogroup"
+        tabindex="-1"
+        aria-label={$t('settings.behavior.rootBackTitle')}
+        onkeydown={handleBehaviorGroupKeydown}
+      >
         {#each behaviorOptions as option}
           {@const optionUnavailable = isOptionUnavailable(option.value)}
           <div
             data-radio-item
-            class="flex w-full items-start gap-3 px-3 py-2.5 rounded-lg text-left
-                   text-sm text-md3-on-surface border transition-all outline-none
-                   hover:bg-md3-primary-container/15
-                   {behavior === option.value
-                     ? 'border-md3-primary bg-md3-primary-container/15'
-                     : 'border-md3-outline/50 bg-md3-surface-container-high/40'}
-                   {loading || optionUnavailable ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}"
-            style="font-family: var(--font-md3-sans);"
+            class="settings-radio-row"
             role="radio"
             aria-checked={behavior === option.value}
             aria-disabled={loading || optionUnavailable}
@@ -182,14 +171,12 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
             onclick={() => applyBehavior(option.value)}
             onkeydown={(event) => handleOptionKeydown(event, option.value)}
           >
-            <span class="mt-0.5 shrink-0 {behavior === option.value ? 'text-md3-primary-emphasis' : 'text-md3-on-surface-variant'}" aria-hidden="true">
-              <Icon name={behavior === option.value ? 'radioButton' : 'circle'} filled={behavior === option.value} size="22px" />
+            <span class="settings-radio-row__indicator" aria-hidden="true">
+              <Icon name={behavior === option.value ? 'radioButton' : 'circle'} filled={behavior === option.value} size="20px" />
             </span>
-            <span class="min-w-0">
-              <span class="block font-medium">{$t(option.labelKey)}</span>
-              <span class="block text-xs text-md3-on-surface-variant mt-1">
-                {$t(option.descriptionKey)}
-              </span>
+            <span class="settings-radio-row__copy">
+              <span class="settings-radio-row__title">{$t(option.labelKey)}</span>
+              <span class="settings-radio-row__description">{$t(option.descriptionKey)}</span>
             </span>
           </div>
         {/each}
@@ -198,3 +185,22 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
   </div>
 </div>
 {/if}
+
+<style>
+  .behavior-requirement-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-block-size: var(--cfms-control-height-medium);
+    padding: 0 10px;
+    border-radius: var(--borderRadiusMedium);
+    color: var(--colorBrandForeground1);
+    font: 600 12px/16px var(--fontFamilyBase);
+    text-decoration: none;
+    transition: background-color var(--durationFaster, 120ms) var(--curveEasyEase, ease);
+  }
+
+  .behavior-requirement-link:hover {
+    background: color-mix(in srgb, var(--colorBrandBackground2) 45%, transparent);
+  }
+</style>

@@ -116,77 +116,83 @@ import { uploadStore } from "#lib/features/transfers/upload-state.svelte.ts";
   />
 
   <div class="settings-section-list">
-    <section class="settings-section space-y-4">
+    <section class="settings-section" aria-labelledby="tasks-concurrency-heading">
       <div class="settings-section-heading">
-        <h2 class="text-sm font-semibold text-md3-on-surface" style="font-family: var(--font-md3-sans);">
-          {$t('settings.tasks.concurrencyTitle')}
-        </h2>
-        <p class="text-xs text-md3-on-surface-variant mt-1">
-          {$t('settings.tasks.concurrencyHint')}
-        </p>
+        <h2 id="tasks-concurrency-heading">{$t('settings.tasks.concurrencyTitle')}</h2>
+        <p>{$t('settings.tasks.concurrencyHint')}</p>
       </div>
 
-      <label class="block space-y-1.5 text-sm text-md3-on-surface" style="font-family: var(--font-md3-sans);">
-        {$t('settings.tasks.maxDownloads')}
-        <select
-          class="cfms-native-field w-full rounded-lg border border-md3-outline bg-md3-surface-container-high
-                 px-3 py-2 text-md3-on-surface disabled:opacity-60"
-          bind:value={maxDownloads}
-          disabled={loading || !preferences}
-          onchange={(event) => applyTaskPreference(
-            Number(event.currentTarget.value),
-            maxUploads,
-            maxDownloadChunkSize,
-          )}
-        >
-          {#each concurrencyOptions as option}
-            <option value={option}>
-              {$t('settings.tasks.concurrentCount', { values: { count: option } })}
-            </option>
-          {/each}
-        </select>
-      </label>
+      <div class="settings-item-list">
+        <div class="settings-row">
+          <div class="settings-row__copy">
+            <label class="settings-row__title" for="tasks-max-downloads">
+              {$t('settings.tasks.maxDownloads')}
+            </label>
+          </div>
+          <select
+            id="tasks-max-downloads"
+            class="cfms-native-field settings-compact-select"
+            bind:value={maxDownloads}
+            disabled={loading || !preferences}
+            onchange={(event) => applyTaskPreference(
+              Number(event.currentTarget.value),
+              maxUploads,
+              maxDownloadChunkSize,
+            )}
+          >
+            {#each concurrencyOptions as option}
+              <option value={option}>
+                {$t('settings.tasks.concurrentCount', { values: { count: option } })}
+              </option>
+            {/each}
+          </select>
+        </div>
 
-      <label class="block space-y-1.5 text-sm text-md3-on-surface" style="font-family: var(--font-md3-sans);">
-        {$t('settings.tasks.maxUploads')}
-        <select
-          class="cfms-native-field w-full rounded-lg border border-md3-outline bg-md3-surface-container-high
-                 px-3 py-2 text-md3-on-surface disabled:opacity-60"
-          bind:value={maxUploads}
-          disabled={loading || !preferences}
-          onchange={(event) => applyTaskPreference(
-            maxDownloads,
-            Number(event.currentTarget.value),
-            maxDownloadChunkSize,
-          )}
-        >
-          {#each concurrencyOptions as option}
-            <option value={option}>
-              {$t('settings.tasks.concurrentCount', { values: { count: option } })}
-            </option>
-          {/each}
-        </select>
-      </label>
+        <div class="settings-row">
+          <div class="settings-row__copy">
+            <label class="settings-row__title" for="tasks-max-uploads">
+              {$t('settings.tasks.maxUploads')}
+            </label>
+          </div>
+          <select
+            id="tasks-max-uploads"
+            class="cfms-native-field settings-compact-select"
+            bind:value={maxUploads}
+            disabled={loading || !preferences}
+            onchange={(event) => applyTaskPreference(
+              maxDownloads,
+              Number(event.currentTarget.value),
+              maxDownloadChunkSize,
+            )}
+          >
+            {#each concurrencyOptions as option}
+              <option value={option}>
+                {$t('settings.tasks.concurrentCount', { values: { count: option } })}
+              </option>
+            {/each}
+          </select>
+        </div>
+      </div>
     </section>
 
-    <section class="settings-section space-y-4">
+    <section class="settings-section" aria-labelledby="tasks-reliability-heading">
       <div class="settings-section-heading">
-        <h2 class="text-sm font-semibold text-md3-on-surface" style="font-family: var(--font-md3-sans);">
-          {$t('settings.tasks.downloadReliabilityTitle')}
-        </h2>
-        <p class="text-xs text-md3-on-surface-variant mt-1">
-          {$t('settings.tasks.downloadReliabilityHint')}
-        </p>
+        <h2 id="tasks-reliability-heading">{$t('settings.tasks.downloadReliabilityTitle')}</h2>
+        <p>{$t('settings.tasks.downloadReliabilityHint')}</p>
       </div>
 
-      <div class="space-y-1.5 text-sm text-md3-on-surface" style="font-family: var(--font-md3-sans);">
-        <label for="download-chunk-size">
-          {$t('settings.tasks.maxDownloadChunkSize')}
-        </label>
+      <div class="settings-row">
+        <div class="settings-row__copy">
+          <label class="settings-row__title" for="download-chunk-size">
+            {$t('settings.tasks.maxDownloadChunkSize')}
+          </label>
+          <span id="download-chunk-size-hint" class="settings-row__description">
+            {$t('settings.tasks.maxDownloadChunkSizeHint')}
+          </span>
+        </div>
         <select
           id="download-chunk-size"
-          class="cfms-native-field w-full rounded-lg border border-md3-outline bg-md3-surface-container-high
-                 px-3 py-2 text-md3-on-surface disabled:opacity-60"
+          class="cfms-native-field settings-compact-select"
           bind:value={maxDownloadChunkSize}
           disabled={loading || !preferences}
           aria-describedby="download-chunk-size-hint"
@@ -204,9 +210,6 @@ import { uploadStore } from "#lib/features/transfers/upload-state.svelte.ts";
             </option>
           {/each}
         </select>
-        <span id="download-chunk-size-hint" class="block text-xs leading-relaxed text-md3-on-surface-variant">
-          {$t('settings.tasks.maxDownloadChunkSizeHint')}
-        </span>
       </div>
     </section>
   </div>

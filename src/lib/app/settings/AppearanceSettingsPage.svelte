@@ -153,159 +153,185 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
   />
 
   <p class="scope-note">
-    <Icon name={authStore.isLoggedIn ? 'personCircle' : 'settings'} size="18px" />
-    {$t(authStore.isLoggedIn
-      ? 'settings.appearance.userScope'
-      : 'settings.appearance.globalScope')}
+    <span class="cfms-icon-text__icon" aria-hidden="true">
+      <Icon name={authStore.isLoggedIn ? 'personCircle' : 'settings'} size="16px" />
+    </span>
+    <span>
+      {$t(authStore.isLoggedIn
+        ? 'settings.appearance.userScope'
+        : 'settings.appearance.globalScope')}
+    </span>
   </p>
 
-  <section class="appearance-section settings-section">
-    <div>
-      <h2>{$t('settings.appearance.colorScheme')}</h2>
-      <p>{$t('settings.appearance.colorSchemeHint')}</p>
-    </div>
+  <div class="settings-section-list">
+    <section class="settings-section" aria-labelledby="appearance-color-scheme-heading">
+      <div class="settings-section-heading">
+        <h2 id="appearance-color-scheme-heading">{$t('settings.appearance.colorScheme')}</h2>
+        <p>{$t('settings.appearance.colorSchemeHint')}</p>
+      </div>
 
-    <div
-      class="preference-grid"
-      role="radiogroup"
-      tabindex="-1"
-      aria-label={$t('settings.appearance.colorScheme')}
-      onkeydown={handlePreferenceKeydown}
-    >
-      {#each colorSchemeOptions as option}
-        <button
-          data-radio-item
-          type="button"
-          role="radio"
-          aria-checked={colorScheme === option.value}
-          tabindex={colorScheme === option.value ? 0 : -1}
-          class:preference-card--selected={colorScheme === option.value}
-          class="preference-card scheme-card"
-          disabled={loading}
-          onclick={() => selectColorScheme(option.value)}
-        >
-          <span class="scheme-preview scheme-preview--{option.value}" aria-hidden="true">
-            {#if option.value === 'system'}
-              <span class="system-preview__orb system-preview__orb--light"></span>
-              <span class="system-preview__orb system-preview__orb--dark"></span>
-              {#each ['light', 'dark'] as scheme}
-                <span class="system-preview__window system-preview__window--{scheme}">
-                  <span class="system-preview__titlebar">
-                    <span></span><span></span><span></span>
+      <div
+        class="scheme-grid"
+        role="radiogroup"
+        tabindex="-1"
+        aria-label={$t('settings.appearance.colorScheme')}
+        onkeydown={handlePreferenceKeydown}
+      >
+        {#each colorSchemeOptions as option}
+          {@const selected = colorScheme === option.value}
+          <button
+            data-radio-item
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            tabindex={selected ? 0 : -1}
+            class:scheme-card--selected={selected}
+            class="scheme-card"
+            disabled={loading}
+            onclick={() => selectColorScheme(option.value)}
+          >
+            <span class="scheme-preview scheme-preview--{option.value}" aria-hidden="true">
+              {#if option.value === 'system'}
+                <span class="system-preview__orb system-preview__orb--light"></span>
+                <span class="system-preview__orb system-preview__orb--dark"></span>
+                {#each ['light', 'dark'] as scheme}
+                  <span class="system-preview__window system-preview__window--{scheme}">
+                    <span class="system-preview__titlebar">
+                      <span></span><span></span><span></span>
+                    </span>
+                    <span class="system-preview__content">
+                      <span class="system-preview__rail"></span>
+                      <span class="system-preview__lines"><span></span><span></span></span>
+                    </span>
                   </span>
-                  <span class="system-preview__content">
-                    <span class="system-preview__rail"></span>
-                    <span class="system-preview__lines"><span></span><span></span></span>
-                  </span>
+                {/each}
+              {:else}
+                <span class="scheme-preview__bar"></span>
+                <span class="scheme-preview__body">
+                  <span></span><span></span><span></span>
                 </span>
-              {/each}
-            {:else}
-              <span class="scheme-preview__bar"></span>
-              <span class="scheme-preview__body">
-                <span></span><span></span><span></span>
+              {/if}
+            </span>
+            <span class="scheme-card__meta">
+              <span class="scheme-card__header">
+                <span class="scheme-card__title">
+                  <Icon name={option.icon} size="18px" />
+                  {$t(option.labelKey)}
+                </span>
+                <span class="scheme-card__radio" aria-hidden="true">
+                  <Icon
+                    name={selected ? 'radioButton' : 'circle'}
+                    filled={selected}
+                    size="20px"
+                  />
+                </span>
               </span>
-            {/if}
-          </span>
-          <span class="preference-card__copy">
-            <span class="preference-card__title">
-              <Icon name={option.icon} size="20px" />
-              {$t(option.labelKey)}
+              <span class="scheme-card__hint">{$t(option.descriptionKey)}</span>
             </span>
-            <span class="preference-card__hint">{$t(option.descriptionKey)}</span>
-          </span>
-          <Icon
-            name={colorScheme === option.value ? 'radioButton' : 'circle'}
-            filled={colorScheme === option.value}
-            size="21px"
-          />
-        </button>
-      {/each}
-    </div>
-  </section>
+          </button>
+        {/each}
+      </div>
+    </section>
 
-  <section class="appearance-section settings-section">
-    <div>
-      <h2>{$t('settings.appearance.reduceMotion')}</h2>
-      <p>{$t('settings.appearance.reduceMotionHint')}</p>
-    </div>
+    <section class="settings-section" aria-labelledby="appearance-reduce-motion-heading">
+      <div class="settings-section-heading">
+        <h2 id="appearance-reduce-motion-heading">{$t('settings.appearance.reduceMotion')}</h2>
+        <p>{$t('settings.appearance.reduceMotionHint')}</p>
+      </div>
 
-    <div
-      class="preference-grid"
-      role="radiogroup"
-      tabindex="-1"
-      aria-label={$t('settings.appearance.reduceMotion')}
-      onkeydown={handlePreferenceKeydown}
-    >
-      {#each reduceMotionOptions as option}
-        <button
-          data-radio-item
-          type="button"
-          role="radio"
-          aria-checked={reduceMotion === option.value}
-          tabindex={reduceMotion === option.value ? 0 : -1}
-          class:preference-card--selected={reduceMotion === option.value}
-          class="preference-card motion-card"
-          disabled={loading}
-          onclick={() => selectReduceMotion(option.value)}
-        >
-          <span class="preference-card__copy">
-            <span class="preference-card__title">
-              <Icon name={option.icon} size="20px" />
-              {$t(option.labelKey)}
+      <div
+        class="settings-radio-list"
+        role="radiogroup"
+        tabindex="-1"
+        aria-label={$t('settings.appearance.reduceMotion')}
+        onkeydown={handlePreferenceKeydown}
+      >
+        {#each reduceMotionOptions as option}
+          {@const selected = reduceMotion === option.value}
+          <button
+            data-radio-item
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            tabindex={selected ? 0 : -1}
+            class="settings-radio-row"
+            disabled={loading}
+            onclick={() => selectReduceMotion(option.value)}
+          >
+            <span class="settings-radio-row__indicator" aria-hidden="true">
+              <Icon name={selected ? 'radioButton' : 'circle'} filled={selected} size="20px" />
             </span>
-            <span class="preference-card__hint">{$t(option.descriptionKey)}</span>
-          </span>
-          <Icon
-            name={reduceMotion === option.value ? 'radioButton' : 'circle'}
-            filled={reduceMotion === option.value}
-            size="21px"
-          />
-        </button>
-      {/each}
-    </div>
-  </section>
+            <span class="settings-radio-row__copy">
+              <span class="settings-radio-row__title">{$t(option.labelKey)}</span>
+              <span class="settings-radio-row__description">{$t(option.descriptionKey)}</span>
+            </span>
+            <span class="settings-radio-row__trailing" aria-hidden="true">
+              <Icon name={option.icon} size="18px" />
+            </span>
+          </button>
+        {/each}
+      </div>
+    </section>
+  </div>
 </div>
 
 <style>
   .scope-note {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 8px;
-    margin: 0 0 0.7rem;
-    border-top: 1px solid var(--color-md3-outline);
-    padding: 0.85rem 0 0;
-    color: var(--color-md3-on-surface-variant);
-    font-size: 12px;
+    margin: -4px 0 0;
+    color: var(--colorNeutralForeground3);
+    font: 400 12px/18px var(--fontFamilyBase);
   }
 
-  .appearance-section {
+  .scheme-grid {
     display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
-    border-top: 1px solid color-mix(in srgb, var(--color-md3-outline) 72%, transparent);
   }
 
-  h2 { margin: 0; color: var(--color-md3-on-surface); font: 600 14px/20px var(--font-md3-sans); }
-  p { margin: 0.3rem 0 0; color: var(--color-md3-on-surface-variant); font-size: 12px; line-height: 1.55; }
-  .preference-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-
-  .preference-card {
+  .scheme-card {
     display: grid;
     min-width: 0;
-    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
     gap: 12px;
-    align-items: start;
-    border: 1px solid var(--color-md3-outline);
-    border-radius: var(--explorer-radius-medium, 0.65rem);
-    padding: 0.65rem;
-    color: var(--color-md3-on-surface-variant);
-    background: var(--color-md3-surface-container-high);
+    border: 1.5px solid transparent;
+    border-radius: var(--borderRadiusXLarge);
+    padding: 12px;
+    color: var(--colorNeutralForeground2);
+    background: color-mix(in srgb, var(--colorNeutralForeground1) 4%, transparent);
     text-align: left;
-    transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+    cursor: pointer;
+    transition:
+      border-color var(--durationFaster, 120ms) var(--curveEasyEase, ease),
+      background-color var(--durationFaster, 120ms) var(--curveEasyEase, ease);
   }
-  .preference-card:hover:not(:disabled) { background: var(--color-md3-surface-container-highest); transform: translateY(-1px); }
-  .preference-card--selected { border-color: var(--color-md3-primary); color: var(--color-md3-primary-emphasis); background: var(--color-md3-primary-container); }
-  .preference-card:disabled { opacity: 0.6; }
-  .scheme-preview { grid-column: 1 / -1; display: block; overflow: hidden; aspect-ratio: 16 / 8; border: 1px solid var(--cfmsPreviewBorder); border-radius: 0.42rem; background: var(--cfmsPreviewLightCanvas); box-shadow: 0 5px 16px rgb(0 0 0 / 0.12); }
+
+  .scheme-card:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--colorNeutralForeground1) 7%, transparent);
+  }
+
+  .scheme-card--selected {
+    border-color: var(--colorBrandStroke1);
+    background: color-mix(in srgb, var(--colorBrandBackground2) 44%, transparent);
+  }
+
+  .scheme-card:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .scheme-preview {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--cfmsPreviewBorder);
+    border-radius: var(--borderRadiusLarge);
+    background: var(--cfmsPreviewLightCanvas);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+  }
+
   .scheme-preview__bar { display: block; height: 24%; background: var(--cfmsPreviewLightChrome); }
   .scheme-preview__body { display: grid; height: 76%; grid-template-columns: 28% 1fr; gap: 8%; padding: 8%; background: var(--cfmsPreviewLightCanvas); }
   .scheme-preview__body span { border-radius: 999px; background: var(--cfmsPreviewLightLine); }
@@ -331,7 +357,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
         var(--cfmsPreviewSystemDarkStart) 58%,
         var(--cfmsPreviewSystemDarkEnd) 66% 100%
       );
-    box-shadow: 0 5px 16px rgb(0 0 0 / 0.18), inset 0 0 0 1px rgb(0 0 0 / 0.14);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.18), inset 0 0 0 1px rgb(0 0 0 / 0.14);
   }
   .system-preview__orb {
     position: absolute;
@@ -409,13 +435,73 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
   .system-preview__lines { display: grid; align-content: center; gap: 18%; }
   .system-preview__lines > span { height: 4px; border-radius: 999px; background: currentColor; }
   .system-preview__lines > span:last-child { width: 72%; }
-  .preference-card__copy { min-width: 0; }
-  .preference-card__title { display: flex; align-items: center; gap: 4px; color: var(--color-md3-on-surface); font: 600 12px/16px var(--font-md3-sans); }
-  .preference-card__hint { display: block; margin-top: 0.25rem; color: var(--color-md3-on-surface-variant); font-size: 12px; line-height: 1.45; }
 
-  @media (max-width: 620px) {
-    .preference-grid { grid-template-columns: 1fr; }
-    .scheme-card { grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; }
-    .scheme-preview { grid-column: auto; }
+  .scheme-card__meta {
+    display: grid;
+    min-width: 0;
+    gap: 4px;
+  }
+
+  .scheme-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .scheme-card__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--colorNeutralForeground1);
+    font: 600 14px/20px var(--fontFamilyBase);
+  }
+
+  .scheme-card__radio {
+    display: grid;
+    flex: none;
+    place-items: center;
+    color: var(--colorNeutralForeground3);
+  }
+
+  .scheme-card--selected .scheme-card__radio {
+    color: var(--colorCompoundBrandForeground1);
+  }
+
+  .scheme-card__hint {
+    color: var(--colorNeutralForeground3);
+    font: 400 12px/18px var(--fontFamilyBase);
+  }
+
+  @media (max-width: 680px) {
+    .scheme-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .scheme-card {
+      grid-template-columns: 108px minmax(0, 1fr);
+      align-items: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scheme-card,
+    .system-preview__window {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .scheme-card {
+      border-color: ButtonText;
+      background: Canvas;
+      color: CanvasText;
+    }
+
+    .scheme-card--selected {
+      border-color: Highlight;
+      outline: 1px solid Highlight;
+    }
   }
 </style>

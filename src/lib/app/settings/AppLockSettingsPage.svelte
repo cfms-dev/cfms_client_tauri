@@ -287,215 +287,207 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
 
   {#if !authStore.isLoggedIn}
     <div class="settings-section-list">
-      <section class="settings-section text-sm text-md3-on-surface-variant">
-        {$t('appLock.settings.signInRequired')}
+      <section class="settings-section">
+        <div class="settings-callout">
+          <span class="settings-callout__icon" aria-hidden="true">
+            <Icon name="personLock" size="18px" />
+          </span>
+          <div class="settings-callout__copy">
+            <p>{$t('appLock.settings.signInRequired')}</p>
+          </div>
+        </div>
       </section>
     </div>
   {:else}
     <div class="settings-section-list">
-    <section class="settings-section">
-      <div class="flex items-center justify-between gap-4">
-        <div class="min-w-0">
-          <h2 class="text-sm font-semibold text-md3-on-surface" style="font-family: var(--font-md3-sans);">
-            {$t('appLock.settings.enableTitle')}
-          </h2>
-          <p class="mt-1 text-xs text-md3-on-surface-variant">
-            {$t('appLock.settings.methodCount', { values: { count: methodCount } })}
-          </p>
-        </div>
-        <MdSwitch
-          checked={appLockStore.settings.enabled}
-          disabled={!canEnable}
-          ariaLabel={$t('appLock.settings.enableTitle')}
-          onChange={setEnabled}
-        />
-      </div>
-    </section>
-
-    <section class="settings-section">
-      <div class="flex items-center justify-between gap-4">
-        <div class="min-w-0">
-          <h2 class="text-sm font-semibold text-md3-on-surface" style="font-family: var(--font-md3-sans);">
-            {$t('appLock.settings.timedLockTitle')}
-          </h2>
-          <p class="mt-1 text-xs text-md3-on-surface-variant">
-            {$t('appLock.settings.timedLockDescription')}
-          </p>
-        </div>
-        <MdSwitch
-          checked={appLockStore.settings.timedLockEnabled}
-          disabled={!appLockStore.canLock || busy !== null}
-          ariaLabel={$t('appLock.settings.timedLockTitle')}
-          onChange={(enabled) => setTimedLock(enabled)}
-        />
-      </div>
-
-      <label class="mt-4 block space-y-1.5 text-sm text-md3-on-surface" style="font-family: var(--font-md3-sans);">
-        {$t('appLock.settings.timedLockTimeout')}
-        <select
-          class="cfms-native-field w-full rounded-lg border border-md3-outline bg-md3-surface-container-high
-                 px-3 py-2 text-md3-on-surface disabled:opacity-60"
-          value={appLockStore.settings.timedLockMs}
-          disabled={!appLockStore.settings.timedLockEnabled || busy !== null}
-          onchange={handleTimedLockTimeoutChange}
-        >
-          {#each timedLockOptions as option}
-            <option value={option.value}>{option.label}</option>
-          {/each}
-        </select>
-      </label>
-    </section>
-
-    <section class="settings-section">
-      <div class="flex flex-wrap items-start justify-between gap-3">
-        <div class="min-w-0">
-          <h2 class="text-sm font-semibold text-md3-on-surface" style="font-family: var(--font-md3-sans);">
-            {$t('appLock.settings.pinTitle')}
-          </h2>
-          <p class="mt-1 text-xs text-md3-on-surface-variant">
-            {appLockStore.hasPin ? $t('appLock.settings.pinReady') : $t('appLock.settings.pinDescription')}
-          </p>
-        </div>
-        {#if appLockStore.hasPin}
-          <span class="inline-flex items-center gap-1 rounded-full bg-md3-primary-container px-3 py-1 text-xs font-medium text-md3-on-primary-container">
-            <Icon name="checkmark" size="16px" />
-            {$t('common.enabled')}
-          </span>
-        {/if}
-      </div>
-
-      <div class="mt-4 flex flex-wrap gap-2">
-        <FluentButton data-fluent-owner="routes-home-settings-app-lock-page"
-          onclick={openPinSetup}
-          disabled={busy !== null}
-          type="button"
-          appearance="subtle"
-          class="app-lock-action app-lock-action--primary"
-        >
-          <Icon name="numberSymbol" size="18px" />
-          {appLockStore.hasPin ? $t('appLock.settings.changePin') : $t('appLock.settings.setPin')}
-        </FluentButton>
-        {#if appLockStore.hasPin}
-          <FluentButton data-fluent-owner="routes-home-settings-app-lock-page"
-            onclick={removePin}
-            disabled={busy !== null}
-            type="button"
-            appearance="subtle"
-            tone="danger"
-            class="app-lock-action app-lock-action--danger"
-          >
-            <Icon name="delete" size="18px" />
-            {$t('appLock.settings.removePin')}
-          </FluentButton>
-        {/if}
-      </div>
-    </section>
-
-    {#if isMobile}
       <section class="settings-section">
-        <div class="flex flex-wrap items-start justify-between gap-4">
-          <div class="min-w-0">
-            <h2 class="text-sm font-semibold text-md3-on-surface" style="font-family: var(--font-md3-sans);">
-              {$t('appLock.settings.biometricTitle')}
-            </h2>
-            <p class="mt-1 text-xs text-md3-on-surface-variant">
-              {$t('appLock.settings.biometricDescription')}
-            </p>
-          </div>
-          <div class="flex shrink-0 items-center gap-2">
-            <span
-              class="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium"
-              class:bg-md3-primary-container={appLockStore.biometricAvailable}
-              class:text-md3-on-primary-container={appLockStore.biometricAvailable}
-              class:bg-md3-surface-container-high={!appLockStore.biometricAvailable}
-              class:text-md3-on-surface-variant={!appLockStore.biometricAvailable}
-            >
-              <Icon name={appLockStore.biometricAvailable ? 'shieldCheckmark' : 'warning'} size="16px" />
-              {biometricStatus}
-            </span>
-            <IconButton icon="arrowClockwise" label={$t('common.refresh')} disabled={busy !== null} onclick={refreshBiometricAvailability} />
+        <div class="settings-item-list">
+          <div class="settings-row">
+            <div class="settings-section-heading settings-row__copy">
+              <h2>{$t('appLock.settings.enableTitle')}</h2>
+              <p>{$t('appLock.settings.methodCount', { values: { count: methodCount } })}</p>
+            </div>
             <MdSwitch
-              checked={appLockStore.settings.biometricEnabled}
-              disabled={!appLockStore.biometricAvailable || busy !== null}
-              ariaLabel={$t('appLock.settings.biometricTitle')}
-              onChange={setBiometricEnabled}
+              checked={appLockStore.settings.enabled}
+              disabled={!canEnable}
+              ariaLabel={$t('appLock.settings.enableTitle')}
+              onChange={setEnabled}
             />
           </div>
-        </div>
 
+          <div class="settings-row">
+            <div class="settings-row__copy">
+              <h2 class="settings-row__title">{$t('appLock.settings.timedLockTitle')}</h2>
+              <p class="settings-row__description">{$t('appLock.settings.timedLockDescription')}</p>
+            </div>
+            <MdSwitch
+              checked={appLockStore.settings.timedLockEnabled}
+              disabled={!appLockStore.canLock || busy !== null}
+              ariaLabel={$t('appLock.settings.timedLockTitle')}
+              onChange={(enabled) => setTimedLock(enabled)}
+            />
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-row__copy">
+              <label class="settings-row__title" for="app-lock-timed-timeout">
+                {$t('appLock.settings.timedLockTimeout')}
+              </label>
+            </div>
+            <select
+              id="app-lock-timed-timeout"
+              class="cfms-native-field settings-compact-select"
+              value={appLockStore.settings.timedLockMs}
+              disabled={!appLockStore.settings.timedLockEnabled || busy !== null}
+              onchange={handleTimedLockTimeoutChange}
+            >
+              {#each timedLockOptions as option}
+                <option value={option.value}>{option.label}</option>
+              {/each}
+            </select>
+          </div>
+        </div>
       </section>
-    {/if}
 
-    <section class="settings-section">
-      <div class="flex flex-wrap items-start justify-between gap-3">
-        <div class="min-w-0">
-          <h2 class="text-sm font-semibold text-md3-on-surface" style="font-family: var(--font-md3-sans);">
-            {$t('appLock.settings.platformTitle')}
-          </h2>
-          <p class="mt-1 text-xs text-md3-on-surface-variant">
-            {$t('appLock.settings.platformDescription')}
-          </p>
-        </div>
-        <div class="flex shrink-0 items-center gap-2">
-          <span
-            class="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium"
-            class:bg-md3-primary-container={appLockStore.platformAvailable}
-            class:text-md3-on-primary-container={appLockStore.platformAvailable}
-            class:bg-md3-surface-container-high={!appLockStore.platformAvailable}
-            class:text-md3-on-surface-variant={!appLockStore.platformAvailable}
-          >
-            <Icon name={appLockStore.platformAvailable ? 'shieldCheckmark' : 'warning'} size="16px" />
-            {platformStatus}
-          </span>
-          <IconButton icon="arrowClockwise" label={$t('common.refresh')} disabled={busy !== null} onclick={() => appLockStore.refreshPlatformAvailability()} />
-        </div>
-      </div>
-
-      {#if appLockStore.settings.platformCredentials.length > 0}
-        <div class="mt-4 divide-y divide-md3-outline/50 overflow-hidden rounded-lg border border-md3-outline/60">
-          {#each appLockStore.settings.platformCredentials as credential}
-            <div class="flex items-center gap-3 bg-md3-surface-container-high px-3 py-2.5">
-              <span class="text-md3-primary-emphasis">
-                <Icon name="key" size="22px" />
-              </span>
-              <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-medium text-md3-on-surface">
-                  {credential.label}
-                </p>
-                <p class="truncate text-xs text-md3-on-surface-variant">
-                  {formatDate(credential.createdAt)}
-                </p>
+      <section class="settings-section">
+        <div class="settings-item-list">
+          <div class="settings-row">
+            <div class="settings-row__copy">
+              <div class="app-lock-method-heading">
+                <h2 class="settings-row__title">{$t('appLock.settings.pinTitle')}</h2>
+                {#if appLockStore.hasPin}
+                  <span class="settings-status-pill settings-status-pill--success">
+                    <Icon name="checkmark" size="14px" />
+                    {$t('common.enabled')}
+                  </span>
+                {/if}
               </div>
-              <FluentButton data-fluent-owner="routes-home-settings-app-lock-page"
-                aria-label={$t('appLock.settings.removePlatform')}
-                onclick={() => removePlatformCredential(credential.id)}
+              <p class="settings-row__description">
+                {appLockStore.hasPin ? $t('appLock.settings.pinReady') : $t('appLock.settings.pinDescription')}
+              </p>
+            </div>
+            <div class="settings-row__control">
+              <FluentButton
+                onclick={openPinSetup}
                 disabled={busy !== null}
                 type="button"
-                appearance="subtle"
-                tone="danger"
-                class="rounded p-2 text-md3-error transition-colors hover:bg-md3-error-container hover:text-md3-on-error-container disabled:opacity-45"
-                iconOnly
+                appearance="outline"
               >
-                <Icon name="delete" size="18px" />
+                <Icon name="numberSymbol" size="16px" />
+                {appLockStore.hasPin ? $t('appLock.settings.changePin') : $t('appLock.settings.setPin')}
               </FluentButton>
+              {#if appLockStore.hasPin}
+                <FluentButton
+                  onclick={removePin}
+                  disabled={busy !== null}
+                  type="button"
+                  appearance="subtle"
+                  tone="danger"
+                >
+                  <Icon name="delete" size="16px" />
+                  {$t('appLock.settings.removePin')}
+                </FluentButton>
+              {/if}
             </div>
-          {/each}
-        </div>
-      {/if}
+          </div>
 
-      <div class="mt-4 flex flex-wrap gap-2">
-        <FluentButton data-fluent-owner="routes-home-settings-app-lock-page"
-          onclick={addPlatformCredential}
-          disabled={!appLockStore.platformAvailable || busy !== null}
-          type="button"
-          appearance="subtle"
-          class="app-lock-action app-lock-action--primary"
-        >
-          <Icon name="key" size="18px" />
-          {$t('appLock.settings.addPlatform')}
-        </FluentButton>
-      </div>
-    </section>
+          {#if isMobile}
+            <div class="settings-row">
+              <div class="settings-row__copy">
+                <div class="app-lock-method-heading">
+                  <h2 class="settings-row__title">{$t('appLock.settings.biometricTitle')}</h2>
+                  <span
+                    class="settings-status-pill"
+                    class:settings-status-pill--success={appLockStore.biometricAvailable}
+                    class:settings-status-pill--warning={!appLockStore.biometricAvailable}
+                  >
+                    <Icon name={appLockStore.biometricAvailable ? 'shieldCheckmark' : 'warning'} size="14px" />
+                    {biometricStatus}
+                  </span>
+                </div>
+                <p class="settings-row__description">{$t('appLock.settings.biometricDescription')}</p>
+              </div>
+              <div class="settings-row__control">
+                <IconButton
+                  icon="arrowClockwise"
+                  label={$t('common.refresh')}
+                  disabled={busy !== null}
+                  onclick={refreshBiometricAvailability}
+                />
+                <MdSwitch
+                  checked={appLockStore.settings.biometricEnabled}
+                  disabled={!appLockStore.biometricAvailable || busy !== null}
+                  ariaLabel={$t('appLock.settings.biometricTitle')}
+                  onChange={setBiometricEnabled}
+                />
+              </div>
+            </div>
+          {/if}
+
+          <div class="settings-item">
+            <div class="settings-row">
+              <div class="settings-row__copy">
+                <div class="app-lock-method-heading">
+                  <h2 class="settings-row__title">{$t('appLock.settings.platformTitle')}</h2>
+                  <span
+                    class="settings-status-pill"
+                    class:settings-status-pill--success={appLockStore.platformAvailable}
+                    class:settings-status-pill--warning={!appLockStore.platformAvailable}
+                  >
+                    <Icon name={appLockStore.platformAvailable ? 'shieldCheckmark' : 'warning'} size="14px" />
+                    {platformStatus}
+                  </span>
+                </div>
+                <p class="settings-row__description">{$t('appLock.settings.platformDescription')}</p>
+              </div>
+              <div class="settings-row__control">
+                <IconButton
+                  icon="arrowClockwise"
+                  label={$t('common.refresh')}
+                  disabled={busy !== null}
+                  onclick={() => appLockStore.refreshPlatformAvailability()}
+                />
+                <FluentButton
+                  onclick={addPlatformCredential}
+                  disabled={!appLockStore.platformAvailable || busy !== null}
+                  type="button"
+                  appearance="outline"
+                >
+                  <Icon name="key" size="16px" />
+                  {$t('appLock.settings.addPlatform')}
+                </FluentButton>
+              </div>
+            </div>
+
+            {#if appLockStore.settings.platformCredentials.length > 0}
+              <ul class="platform-credential-list">
+                {#each appLockStore.settings.platformCredentials as credential}
+                  <li class="platform-credential-row">
+                    <span class="platform-credential-row__icon" aria-hidden="true">
+                      <Icon name="key" size="18px" />
+                    </span>
+                    <div class="platform-credential-row__copy">
+                      <p class="platform-credential-row__label">{credential.label}</p>
+                      <p class="platform-credential-row__date">{formatDate(credential.createdAt)}</p>
+                    </div>
+                    <FluentButton
+                      aria-label={$t('appLock.settings.removePlatform')}
+                      onclick={() => removePlatformCredential(credential.id)}
+                      disabled={busy !== null}
+                      type="button"
+                      appearance="subtle"
+                      tone="danger"
+                      iconOnly
+                    >
+                      <Icon name="delete" size="16px" />
+                    </FluentButton>
+                  </li>
+                {/each}
+              </ul>
+            {/if}
+          </div>
+        </div>
+      </section>
     </div>
   {/if}
 </div>
@@ -550,44 +542,62 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
 {/if}
 
 <style>
-  :global(.app-lock-action[data-fluent-owner="routes-home-settings-app-lock-page"]) {
-    display: inline-flex;
-    min-block-size: 40px;
+  .app-lock-method-heading {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
     gap: 8px;
-    border: 1px solid var(--color-md3-outline);
-    border-radius: var(--borderRadiusMedium);
-    background: transparent;
-    color: var(--color-md3-on-surface);
-    padding: 0.55rem 0.9rem;
-    font-size: 12px;
-    font-weight: 600;
-    transition:
-      background var(--motion-duration-short4) var(--motion-easing-standard),
-      transform var(--motion-duration-short4) var(--motion-easing-emphasized-decelerate),
-      opacity var(--motion-duration-short4) var(--motion-easing-standard);
   }
 
-  :global(.app-lock-action[data-fluent-owner="routes-home-settings-app-lock-page"]:hover:not(:is(:disabled, [disabled]))) {
-    background: var(--color-md3-surface-container-highest);
-    transform: translateY(-1px);
+  .platform-credential-list {
+    display: grid;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid color-mix(in srgb, var(--colorNeutralStroke2) 55%, transparent);
   }
 
-  :global(.app-lock-action[data-fluent-owner="routes-home-settings-app-lock-page"]:is(:disabled, [disabled])) {
-    cursor: not-allowed;
-    opacity: 0.45;
+  .platform-credential-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 4px;
+    border-bottom: 1px solid color-mix(in srgb, var(--colorNeutralStroke2) 45%, transparent);
   }
 
-  :global(.app-lock-action--primary[data-fluent-owner="routes-home-settings-app-lock-page"]) {
-    border-color: color-mix(in srgb, var(--color-md3-primary) 55%, transparent);
-    background: var(--color-md3-primary-container);
-    color: var(--color-md3-on-primary-container);
+  .platform-credential-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
   }
 
-  :global(.app-lock-action--danger[data-fluent-owner="routes-home-settings-app-lock-page"]) {
-    border-color: color-mix(in srgb, var(--color-md3-error) 55%, transparent);
-    color: var(--color-md3-error);
+  .platform-credential-row__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    color: var(--colorBrandForeground1);
+  }
+
+  .platform-credential-row__copy {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .platform-credential-row__label,
+  .platform-credential-row__date {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .platform-credential-row__label {
+    color: var(--colorNeutralForeground1);
+    font: 500 14px/20px var(--fontFamilyBase);
+  }
+
+  .platform-credential-row__date {
+    color: var(--colorNeutralForeground3);
+    font: 400 12px/16px var(--fontFamilyBase);
   }
 
   .pin-setup-overlay {

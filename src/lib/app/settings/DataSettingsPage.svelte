@@ -35,40 +35,43 @@
   />
 
   <div class="settings-section-list">
-    <section class="settings-section space-y-4">
-      <div class="settings-section-heading">
-        <h2 class="text-sm font-semibold text-md3-on-surface" style="font-family: var(--font-md3-sans);">
-          {$t('settings.localData.cardTitle')}
-        </h2>
-        <p class="mt-1 text-xs leading-5 text-md3-on-surface-variant">
-          {$t('settings.localData.cardDescription')}
-        </p>
-      </div>
+    <section class="settings-section" aria-labelledby="local-data-reset-heading">
+      <div class="settings-row">
+        <div class="settings-section-heading settings-row__copy">
+          <h2 id="local-data-reset-heading">{$t('settings.localData.cardTitle')}</h2>
+          <p>{$t('settings.localData.cardDescription')}</p>
+        </div>
 
-      <FluentButton data-fluent-owner="routes-home-settings-data-page"
-        type="button"
-        onclick={() => { dialogOpen = true; }}
-        appearance="subtle"
-        class="reset-app-button"
-      >
-        <Icon name="arrowCounterclockwise" size="19px" />
-        {$t('settings.localData.openAction')}
-      </FluentButton>
+        <div class="settings-row__control">
+          <FluentButton
+            type="button"
+            onclick={() => { dialogOpen = true; }}
+            appearance="outline"
+            tone="danger"
+          >
+            <Icon name="arrowCounterclockwise" size="18px" />
+            {$t('settings.localData.openAction')}
+          </FluentButton>
+        </div>
+      </div>
     </section>
 
-    <section class="settings-section space-y-3">
+    <section class="settings-section" aria-labelledby="local-data-managed-keys-heading">
       <div class="settings-section-heading">
-        <h2>{$t('settings.localData.managedKeysCardTitle')}</h2>
+        <h2 id="local-data-managed-keys-heading">{$t('settings.localData.managedKeysCardTitle')}</h2>
         <p>{$t('settings.localData.managedKeysCardDescription')}</p>
       </div>
 
-      <a
-        href="/home/settings/managed-keys"
-        class="inline-flex min-h-10 w-fit items-center gap-2 rounded-md px-2 text-sm font-semibold text-md3-primary-emphasis hover:bg-md3-primary-emphasis/10"
-      >
-        <Icon name="vault" size="18px" />
-        {$t('settings.localData.managedKeysLink')}
-        <Icon name="chevronRight" size="18px" />
+      <a href="/home/settings/managed-keys" class="settings-link-row">
+        <span class="settings-link-row__icon" aria-hidden="true">
+          <Icon name="vault" size="20px" />
+        </span>
+        <span class="settings-link-row__copy">
+          <span class="settings-link-row__title">{$t('settings.localData.managedKeysLink')}</span>
+        </span>
+        <span class="settings-link-row__arrow" aria-hidden="true">
+          <Icon name="chevronRight" size="18px" />
+        </span>
       </a>
     </section>
   </div>
@@ -80,36 +83,3 @@
   onClose={closeDialog}
   onConfirm={confirmReset}
 />
-
-<style>
-  :global(.reset-app-button[data-fluent-owner="routes-home-settings-data-page"]) {
-    display: inline-flex;
-    min-height: 2.5rem;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    border-radius: var(--borderRadiusMedium);
-    padding-inline: 1rem;
-    color: var(--color-md3-on-primary-container);
-    background: var(--color-md3-primary-container);
-    font: 600 14px/20px var(--font-md3-sans);
-    transition:
-      background-color var(--motion-duration-short4) var(--motion-easing-standard),
-      box-shadow var(--motion-duration-short4) var(--motion-easing-standard),
-      transform var(--motion-duration-short4) var(--motion-easing-emphasized-decelerate);
-  }
-
-  :global(.reset-app-button[data-fluent-owner="routes-home-settings-data-page"]:hover) {
-    background: color-mix(
-      in srgb,
-      var(--color-md3-on-primary-container) 8%,
-      var(--color-md3-primary-container)
-    );
-    box-shadow: 0 2px 6px color-mix(in srgb, var(--color-md3-on-surface) 16%, transparent);
-    transform: translateY(-1px);
-  }
-
-  :global(.reset-app-button[data-fluent-owner="routes-home-settings-data-page"]:active) {
-    transform: none;
-  }
-</style>

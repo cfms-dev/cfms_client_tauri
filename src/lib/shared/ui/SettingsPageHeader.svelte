@@ -85,7 +85,7 @@
 <style>
   .settings-page-header {
     display: grid;
-    gap: 12px;
+    gap: 10px;
   }
 
   .settings-heading-actions { display: flex; flex: none; align-items: center; gap: 4px; }
@@ -100,8 +100,10 @@
     align-items: center;
     justify-content: flex-start;
     text-align: start;
-    gap: 8px;
+    gap: 6px;
+    margin-inline-start: -8px;
     padding: 5px 8px;
+    color: var(--colorNeutralForeground2);
   }
 
   :global(.settings-back-button[data-fluent-owner="lib-components-settings-page-header"]::part(content)) {
@@ -131,32 +133,30 @@
     height: 30px;
     flex: none;
     place-items: center;
-    color: var(--color-md3-primary-emphasis);
+    color: var(--colorBrandForeground1);
   }
 
   :global(.settings-reset-button[data-fluent-owner="lib-components-settings-page-header"]) {
     display: inline-flex;
-    inline-size: 40px;
-    block-size: 40px;
+    inline-size: var(--cfms-control-height-medium);
+    block-size: var(--cfms-control-height-medium);
     flex: none;
     align-items: center;
     justify-content: center;
     border: 1px solid transparent;
     border-radius: var(--borderRadiusMedium);
     background: transparent;
-    color: var(--color-md3-on-surface-variant);
+    color: var(--colorNeutralForeground2);
     padding: 0;
     transition:
-      background-color var(--motion-duration-short4) var(--motion-easing-standard),
-      color var(--motion-duration-short4) var(--motion-easing-standard),
-      opacity var(--motion-duration-short4) var(--motion-easing-standard),
-      transform var(--motion-duration-short4) var(--motion-easing-emphasized-decelerate);
+      background-color var(--durationFaster, 120ms) var(--curveEasyEase, ease),
+      color var(--durationFaster, 120ms) var(--curveEasyEase, ease),
+      opacity var(--durationFaster, 120ms) var(--curveEasyEase, ease);
   }
 
   :global(.settings-reset-button[data-fluent-owner="lib-components-settings-page-header"]:hover:not(:is(:disabled, [disabled]))) {
-    background: color-mix(in srgb, var(--color-md3-on-surface) 7%, transparent);
-    color: var(--color-md3-on-surface);
-    transform: translateY(-1px);
+    background: var(--colorSubtleBackgroundHover);
+    color: var(--colorNeutralForeground1);
   }
 
   :global(.settings-reset-button[data-fluent-owner="lib-components-settings-page-header"]:is(:disabled, [disabled])) {
@@ -165,14 +165,14 @@
   }
 
   @media (pointer: coarse) {
-    :global(.settings-back-button[data-fluent-owner="lib-components-settings-page-header"]),
-    :global(.settings-reset-button[data-fluent-owner="lib-components-settings-page-header"]) {
+    :global(.settings-back-button[data-fluent-owner="lib-components-settings-page-header"]) {
       min-height: 44px;
     }
+  }
 
+  @media (prefers-reduced-motion: reduce) {
     :global(.settings-reset-button[data-fluent-owner="lib-components-settings-page-header"]) {
-      width: 44px;
-      height: 44px;
+      transition: none;
     }
   }
 </style>

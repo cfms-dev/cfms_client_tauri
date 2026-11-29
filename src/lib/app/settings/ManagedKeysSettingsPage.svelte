@@ -335,16 +335,18 @@
   />
 
   {#if loadError}
-    <div class="managed-keys-alert managed-keys-alert--danger" role="alert">
-      <span class="cfms-icon-text__icon" aria-hidden="true">
+    <div class="settings-callout settings-callout--danger" role="alert">
+      <span class="settings-callout__icon" aria-hidden="true">
         <Icon name="errorCircle" size="18px" />
       </span>
-      <span>{loadError}</span>
+      <div class="settings-callout__copy">
+        <p>{loadError}</p>
+      </div>
     </div>
   {/if}
 
   <div class="settings-section-list">
-    <section class="settings-section managed-keys-summary" aria-labelledby="managed-keys-storage-title">
+    <section class="settings-section" aria-labelledby="managed-keys-storage-title">
       <div class="managed-keys-status-row">
         <div
           class="managed-keys-status"
@@ -389,16 +391,18 @@
       </div>
 
       {#if inspection?.indexCorrupted}
-        <div class="managed-keys-alert managed-keys-alert--warning" role="status">
-          <span class="cfms-icon-text__icon" aria-hidden="true">
+        <div class="settings-callout settings-callout--warning" role="status">
+          <span class="settings-callout__icon" aria-hidden="true">
             <Icon name="warning" size="16px" />
           </span>
-          <span>{$t('settings.managedKeys.indexCorruptedNotice')}</span>
+          <div class="settings-callout__copy">
+            <p>{$t('settings.managedKeys.indexCorruptedNotice')}</p>
+          </div>
         </div>
       {/if}
     </section>
 
-    <section class="settings-section managed-keys-inventory" aria-labelledby="managed-keys-list-title">
+    <section class="settings-section" aria-labelledby="managed-keys-list-title">
       <div class="settings-section-heading">
         <h2 id="managed-keys-list-title">
           {$t('settings.managedKeys.listTitle', { values: { count: allItems.length } })}
@@ -633,17 +637,23 @@
       {/if}
     </section>
 
-    <section class="settings-section managed-keys-notes" aria-labelledby="managed-keys-notes-title">
+    <section class="settings-section" aria-labelledby="managed-keys-notes-title">
       <div class="settings-section-heading">
         <h2 id="managed-keys-notes-title">{$t('settings.managedKeys.notesTitle')}</h2>
         <p>{$t('settings.managedKeys.notesLocalScope')}</p>
         <p>{$t('settings.managedKeys.notesEnumerationScope')}</p>
       </div>
       {#if authStore.isLoggedIn}
-        <a class="managed-keys-link" href="/home/settings/authentication">
-          <Icon name="key" size="16px" />
-          <span>{$t('settings.managedKeys.openAuthenticationLink')}</span>
-          <Icon name="chevronRight" size="16px" />
+        <a class="settings-link-row" href="/home/settings/authentication">
+          <span class="settings-link-row__icon" aria-hidden="true">
+            <Icon name="key" size="20px" />
+          </span>
+          <span class="settings-link-row__copy">
+            <span class="settings-link-row__title">{$t('settings.managedKeys.openAuthenticationLink')}</span>
+          </span>
+          <span class="settings-link-row__arrow" aria-hidden="true">
+            <Icon name="chevronRight" size="18px" />
+          </span>
         </a>
       {/if}
     </section>
@@ -659,13 +669,6 @@
 />
 
 <style>
-  .managed-keys-summary,
-  .managed-keys-inventory,
-  .managed-keys-notes {
-    display: grid;
-    gap: 16px;
-  }
-
   .managed-keys-status-row {
     display: flex;
     flex-wrap: wrap;
@@ -726,28 +729,6 @@
 
   .managed-keys-quick-action {
     flex: none;
-  }
-
-  .managed-keys-alert {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    padding: 10px 12px;
-    border-radius: var(--borderRadiusLarge);
-    border: 1px solid var(--colorNeutralStroke2);
-    font: 400 12px/18px var(--fontFamilyBase);
-  }
-
-  .managed-keys-alert--warning {
-    border-color: color-mix(in srgb, var(--colorStatusWarningBorder1) 55%, transparent);
-    background: color-mix(in srgb, var(--colorStatusWarningBackground1) 55%, transparent);
-    color: var(--colorStatusWarningForeground2);
-  }
-
-  .managed-keys-alert--danger {
-    border-color: color-mix(in srgb, var(--colorStatusDangerBorder1) 60%, transparent);
-    background: color-mix(in srgb, var(--colorStatusDangerBackground1) 65%, transparent);
-    color: var(--colorStatusDangerForeground1);
   }
 
   .managed-keys-loading {
@@ -1050,8 +1031,7 @@
     .managed-key-status,
     .managed-key-status--success,
     .managed-key-status--warning,
-    .managed-key-status--danger,
-    .managed-keys-alert {
+    .managed-key-status--danger {
       border-color: CanvasText;
       background: Canvas;
       color: CanvasText;

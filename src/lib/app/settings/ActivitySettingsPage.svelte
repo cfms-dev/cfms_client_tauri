@@ -56,24 +56,19 @@
 <div class="workspace-page settings-page-shell">
   <SettingsPageHeader
     title={$t('settings.activity.title')}
+    description={$t('settings.activity.description')}
     icon="history"
     resetDisabled={loading || !preferences}
     onReset={resetActivityPreference}
   />
 
   <div class="settings-section-list">
-    <section class="settings-section space-y-3">
-      <div class="settings-section-heading">
-        <h2 class="text-sm font-semibold text-md3-on-surface" style="font-family: var(--font-md3-sans);">
-          {$t('settings.activity.recentVisits')}
-        </h2>
-        <p class="text-xs text-md3-on-surface-variant mt-1">
-          {$t('settings.activity.recentVisitsHint')}
-        </p>
-      </div>
-
-      <div class="settings-row text-sm text-md3-on-surface" style="font-family: var(--font-md3-sans);">
-        {$t('settings.activity.recordRecentVisits')}
+    <section class="settings-section" aria-labelledby="activity-recent-visits-heading">
+      <div class="settings-row">
+        <div class="settings-section-heading settings-row__copy">
+          <h2 id="activity-recent-visits-heading">{$t('settings.activity.recentVisits')}</h2>
+          <p>{$t('settings.activity.recentVisitsHint')}</p>
+        </div>
         <MdSwitch
           checked={recordRecentVisits}
           disabled={loading || !preferences}
@@ -83,7 +78,7 @@
       </div>
 
       {#if !recordRecentVisits}
-        <p class="text-xs text-md3-on-surface-variant">
+        <p class="settings-footnote">
           {$t('settings.activity.clearOnSaveHint')}
         </p>
       {/if}

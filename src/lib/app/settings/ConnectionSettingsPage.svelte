@@ -161,6 +161,7 @@
 <div class="workspace-page settings-page-shell">
   <SettingsPageHeader
     title={$t('settings.connection.title')}
+    description={$t('settings.connection.description')}
     icon="connected"
     resetDisabled={loading}
     onReset={resetConnection}
@@ -169,82 +170,94 @@
   <ConnectionSecurity details />
 
   <div class="settings-section-list">
-    <section class="settings-section space-y-3">
-      <h2 class="text-sm font-semibold">{$t('settings.connection.crlTitle')}</h2>
-      <p class="text-xs text-md3-on-surface-variant">{$t('settings.connection.crlHint')}</p>
-      <div role="group" aria-label={$t('settings.connection.crlAllowedHosts')} onfocusout={saveCrlHosts}>
-        <FluentTextInput id="crl-allowed-hosts" label={$t('settings.connection.crlAllowedHosts')}
-          value={crlHostsText} disabled={loading}
-          oninput={(value) => { crlHostsText = value; }}
-          onkeydown={(event) => { if (event.key === 'Enter') { event.preventDefault(); saveCrlHosts(); } }} />
-      </div>
-      <p class="text-xs text-md3-on-surface-variant">{$t('settings.connection.crlAllowedHostsHint')}</p>
-    </section>
-    <section class="settings-section space-y-3">
-      <h2 class="text-sm font-semibold text-md3-on-surface" style="font-family: var(--font-md3-sans);">
-        {$t('settings.connection.basic')}
-      </h2>
-
-      <div class="settings-row text-sm text-md3-on-surface" style="font-family: var(--font-md3-sans);">
-        {$t('settings.connection.enableProxy')}
-        <MdSwitch
-          checked={config.enable_proxy}
-          disabled={loading}
-          ariaLabel={$t('settings.connection.enableProxy')}
-          onChange={(enabled) => applyConnection({ ...config, enable_proxy: enabled })}
-        />
-      </div>
-
-      <div class="settings-row text-sm text-md3-on-surface" style="font-family: var(--font-md3-sans);">
-        {$t('settings.connection.followSystemProxy')}
-        <MdSwitch
-          checked={config.follow_system_proxy}
-          disabled={loading || !config.enable_proxy}
-          ariaLabel={$t('settings.connection.followSystemProxy')}
-          onChange={(enabled) => applyConnection({ ...config, follow_system_proxy: enabled })}
-        />
-      </div>
-
-      {#if showCustomProxy}
-        <div class="space-y-2">
-          <!-- Proxy URLs can contain credentials; keep the value in a native field. -->
-          <MdOutlinedField inputId="connection-custom-proxy" label={$t('settings.connection.customProxy')} disabled={loading}>
-            <input data-focus-ring="delegated"
-              id="connection-custom-proxy"
-              class="cfms-native-field w-full"
-              type="text"
-              value={config.custom_proxy}
-              oninput={(event) => applyConnection({ ...config, custom_proxy: event.currentTarget.value })}
-              placeholder={$t('settings.connection.customProxyHint')}
-              disabled={loading}
-            />
-          </MdOutlinedField>
-        </div>
-      {/if}
-
-      <div class="settings-row text-sm text-md3-on-surface" style="font-family: var(--font-md3-sans);">
-        {$t('settings.connection.forceIpv4')}
-        <MdSwitch
-          checked={config.force_ipv4}
-          disabled={loading}
-          ariaLabel={$t('settings.connection.forceIpv4')}
-          onChange={(enabled) => applyConnection({ ...config, force_ipv4: enabled })}
-        />
-      </div>
-    </section>
-
-    <section class="settings-section space-y-3">
+    <section class="settings-section" aria-labelledby="connection-crl-heading">
       <div class="settings-section-heading">
-        <h2 class="text-sm font-semibold text-md3-on-surface" style="font-family: var(--font-md3-sans);">
-          {$t('settings.connection.history')}
-        </h2>
-        <p class="text-xs text-md3-on-surface-variant mt-1">
-          {$t('settings.connection.historyHint')}
-        </p>
+        <h2 id="connection-crl-heading">{$t('settings.connection.crlTitle')}</h2>
+        <p>{$t('settings.connection.crlHint')}</p>
+      </div>
+      <div class="settings-field-stack" role="group" aria-label={$t('settings.connection.crlAllowedHosts')} onfocusout={saveCrlHosts}>
+        <FluentTextInput
+          id="crl-allowed-hosts"
+          label={$t('settings.connection.crlAllowedHosts')}
+          value={crlHostsText}
+          disabled={loading}
+          oninput={(value) => { crlHostsText = value; }}
+          onkeydown={(event) => { if (event.key === 'Enter') { event.preventDefault(); saveCrlHosts(); } }}
+        />
+        <p class="settings-footnote">{$t('settings.connection.crlAllowedHostsHint')}</p>
+      </div>
+    </section>
+
+    <section class="settings-section" aria-labelledby="connection-basic-heading">
+      <div class="settings-section-heading">
+        <h2 id="connection-basic-heading">{$t('settings.connection.basic')}</h2>
       </div>
 
-      <div class="settings-row text-sm text-md3-on-surface" style="font-family: var(--font-md3-sans);">
-        {$t('settings.connection.rememberAddresses')}
+      <div class="settings-item-list">
+        <div class="settings-row">
+          <div class="settings-row__copy">
+            <span class="settings-row__title">{$t('settings.connection.enableProxy')}</span>
+          </div>
+          <MdSwitch
+            checked={config.enable_proxy}
+            disabled={loading}
+            ariaLabel={$t('settings.connection.enableProxy')}
+            onChange={(enabled) => applyConnection({ ...config, enable_proxy: enabled })}
+          />
+        </div>
+
+        <div class="settings-item">
+          <div class="settings-row">
+            <div class="settings-row__copy">
+              <span class="settings-row__title">{$t('settings.connection.followSystemProxy')}</span>
+            </div>
+            <MdSwitch
+              checked={config.follow_system_proxy}
+              disabled={loading || !config.enable_proxy}
+              ariaLabel={$t('settings.connection.followSystemProxy')}
+              onChange={(enabled) => applyConnection({ ...config, follow_system_proxy: enabled })}
+            />
+          </div>
+
+          {#if showCustomProxy}
+            <div class="settings-field-stack custom-proxy-field">
+              <!-- Proxy URLs can contain credentials; keep the value in a native field. -->
+              <MdOutlinedField inputId="connection-custom-proxy" label={$t('settings.connection.customProxy')} disabled={loading}>
+                <input
+                  data-focus-ring="delegated"
+                  id="connection-custom-proxy"
+                  class="cfms-native-field w-full"
+                  type="text"
+                  value={config.custom_proxy}
+                  oninput={(event) => applyConnection({ ...config, custom_proxy: event.currentTarget.value })}
+                  placeholder={$t('settings.connection.customProxyHint')}
+                  disabled={loading}
+                />
+              </MdOutlinedField>
+            </div>
+          {/if}
+        </div>
+
+        <div class="settings-row">
+          <div class="settings-row__copy">
+            <span class="settings-row__title">{$t('settings.connection.forceIpv4')}</span>
+          </div>
+          <MdSwitch
+            checked={config.force_ipv4}
+            disabled={loading}
+            ariaLabel={$t('settings.connection.forceIpv4')}
+            onChange={(enabled) => applyConnection({ ...config, force_ipv4: enabled })}
+          />
+        </div>
+      </div>
+    </section>
+
+    <section class="settings-section" aria-labelledby="connection-history-heading">
+      <div class="settings-row">
+        <div class="settings-section-heading settings-row__copy">
+          <h2 id="connection-history-heading">{$t('settings.connection.history')}</h2>
+          <p>{$t('settings.connection.historyHint')}</p>
+        </div>
         <MdSwitch
           checked={config.remember_connection_addresses}
           disabled={loading}
@@ -254,17 +267,14 @@
       </div>
     </section>
 
-    <section class="settings-section space-y-3">
+    <section class="settings-section" aria-labelledby="connection-identity-heading">
       <div class="settings-section-heading">
-        <h2 class="text-sm font-semibold text-md3-on-surface" style="font-family: var(--font-md3-sans);">
-          {$t('settings.connection.identity')}
-        </h2>
-        <p class="text-xs text-md3-on-surface-variant mt-1">
-          {$t('settings.connection.identityHint')}
-        </p>
+        <h2 id="connection-identity-heading">{$t('settings.connection.identity')}</h2>
+        <p>{$t('settings.connection.identityHint')}</p>
       </div>
 
-      <FluentTextInput
+      <div class="settings-field-grid">
+        <FluentTextInput
           id="connection-client-cert-path"
           label={$t('settings.connection.certPath')}
           value={config.client_cert_path}
@@ -272,64 +282,69 @@
           disabled={loading}
         />
 
-      <FluentTextInput
+        <FluentTextInput
           id="connection-client-key-path"
           label={$t('settings.connection.keyPath')}
           value={config.client_key_path}
           oninput={(value) => applyConnection({ ...config, client_key_path: value })}
           disabled={loading}
         />
+      </div>
     </section>
 
-    <section class="settings-section space-y-3">
+    <section class="settings-section" aria-labelledby="connection-ca-heading">
       <div class="settings-section-heading">
-        <h2 class="text-sm font-semibold text-md3-on-surface" style="font-family: var(--font-md3-sans);">
-          {$t('settings.connection.caCertificates')}
-        </h2>
-        <p class="text-xs text-md3-on-surface-variant mt-1">
-          {$t('settings.connection.caHint')}
-        </p>
+        <h2 id="connection-ca-heading">{$t('settings.connection.caCertificates')}</h2>
+        <p>{$t('settings.connection.caHint')}</p>
       </div>
 
-      <div class="rounded-lg bg-md3-surface-container-high p-3 text-xs text-md3-on-surface-variant space-y-1">
-        <div class="flex justify-between gap-3">
-          <span>{$t('settings.connection.caCertificateCount')}</span>
-          <span class="text-md3-on-surface">{caStatus?.certificateCount ?? '-'}</span>
-        </div>
-        <div class="flex justify-between gap-3">
-          <span>{$t('settings.connection.caLastChecked')}</span>
-          <span class="text-right text-md3-on-surface">{formatLastChecked(caStatus?.lastChecked)}</span>
+      <div class="settings-row">
+        <dl class="settings-meta-list">
+          <div>
+            <dt>{$t('settings.connection.caCertificateCount')}</dt>
+            <dd>{caStatus?.certificateCount ?? '-'}</dd>
+          </div>
+          <div>
+            <dt>{$t('settings.connection.caLastChecked')}</dt>
+            <dd>{formatLastChecked(caStatus?.lastChecked)}</dd>
+          </div>
+        </dl>
+
+        <div class="settings-row__control">
+          <FluentButton
+            onclick={updateCertificates}
+            disabled={loading || caUpdating}
+            type="button"
+            appearance="outline"
+          >
+            <Icon name="arrowClockwise" size="16px" />
+            {caUpdating ? $t('common.checking') : $t('settings.connection.caUpdateNow')}
+          </FluentButton>
         </div>
       </div>
-
-      <FluentButton data-fluent-owner="routes-home-settings-connection-page"
-        style="font-family: var(--font-md3-sans);"
-        onclick={updateCertificates}
-        disabled={loading || caUpdating}
-        type="button"
-        appearance="subtle"
-        class="px-4 py-2 rounded-md font-medium text-sm\r\n               bg-md3-secondary-container text-md3-on-secondary-container\r\n                disabled:opacity-50 transition-all flex items-center gap-2"
-      >
-        <Icon name="arrowClockwise" size="18px" />
-        {caUpdating ? $t('common.checking') : $t('settings.connection.caUpdateNow')}
-      </FluentButton>
 
       {#if caResult}
-        <p class="text-xs text-md3-on-surface-variant">{caResult}</p>
+        <p class="settings-footnote">{caResult}</p>
       {/if}
 
-      <div class="settings-section-heading">
-        <p>{$t('settings.connection.githubApiHint')}</p>
-      </div>
-      <a
-        href="/home/settings/github-api"
-        class="inline-flex min-h-10 w-fit items-center gap-2 rounded-md px-2 text-sm font-semibold text-md3-primary-emphasis hover:bg-md3-primary-emphasis/10"
-      >
-        <Icon name="dataPie" size="18px" />
-        {$t('settings.connection.githubApiLink')}
-        <Icon name="chevronRight" size="18px" />
+      <a href="/home/settings/github-api" class="settings-link-row">
+        <span class="settings-link-row__icon" aria-hidden="true">
+          <Icon name="dataPie" size="20px" />
+        </span>
+        <span class="settings-link-row__copy">
+          <span class="settings-link-row__title">{$t('settings.connection.githubApiLink')}</span>
+          <span class="settings-link-row__description">{$t('settings.connection.githubApiHint')}</span>
+        </span>
+        <span class="settings-link-row__arrow" aria-hidden="true">
+          <Icon name="chevronRight" size="18px" />
+        </span>
       </a>
     </section>
-
   </div>
 </div>
+
+<style>
+  .custom-proxy-field {
+    margin-top: 14px;
+  }
+</style>

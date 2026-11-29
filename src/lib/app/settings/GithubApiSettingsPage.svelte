@@ -95,23 +95,31 @@
   />
 
   <div class="settings-section-list">
-    <section class="settings-section github-api-section" aria-labelledby="github-api-status-title">
+    <section class="settings-section" aria-labelledby="github-api-status-title">
       <div class="settings-section-heading">
         <h2 id="github-api-status-title">{$t('settings.githubApi.statusTitle')}</h2>
         <p>{$t('settings.githubApi.purpose')}</p>
       </div>
 
-      <div class="credential-status credential-status--{mode}" role="status" aria-live="polite" aria-busy={loading}>
-        <span class="credential-status__icon" aria-hidden="true"><Icon name={stateIcon} size="20px" /></span>
-        <div class="credential-status__copy">
-          <strong>{$t(`settings.githubApi.status.${loading ? 'checking' : mode}`)}</strong>
+      <div
+        class="settings-callout"
+        class:settings-callout--success={mode === 'configured'}
+        class:settings-callout--warning={mode === 'needs_attention'}
+        role="status"
+        aria-live="polite"
+        aria-busy={loading}
+      >
+        <span class="settings-callout__icon" aria-hidden="true">
+          <Icon name={stateIcon} size="20px" />
+        </span>
+        <div class="settings-callout__copy">
+          <strong class="settings-callout__title">{$t(`settings.githubApi.status.${loading ? 'checking' : mode}`)}</strong>
           <span>{$t(`settings.githubApi.statusHint.${loading ? 'checking' : mode}`)}</span>
         </div>
       </div>
-
     </section>
 
-    <section class="settings-section github-api-section" aria-labelledby="github-api-token-title">
+    <section class="settings-section" aria-labelledby="github-api-token-title">
       <div class="settings-section-heading">
         <h2 id="github-api-token-title">{$t('settings.githubApi.tokenTitle')}</h2>
         <p>{$t('settings.githubApi.tokenHint')}</p>
@@ -119,7 +127,9 @@
 
       <form class="credential-form" onsubmit={(event) => { event.preventDefault(); void saveToken(); }}>
         <MdOutlinedField inputId="github-api-token" label={$t('settings.githubApi.tokenLabel')} disabled={loading || busy || mode === 'unavailable'}>
-          <input data-focus-ring="delegated" class="cfms-native-field"
+          <input
+            data-focus-ring="delegated"
+            class="cfms-native-field"
             id="github-api-token"
             type="password"
             autocomplete="new-password"
@@ -131,24 +141,23 @@
           />
         </MdOutlinedField>
         <div class="credential-actions">
-          <FluentButton data-fluent-owner="routes-home-settings-github-api-page"
+          <FluentButton
             type="submit"
             disabled={!canSave}
-            appearance="subtle"
-            class="primary-action"
+            appearance="primary"
           >
-            <Icon name="checkmark" size="18px" />
+            <Icon name="checkmark" size="16px" />
             {$t(mode === 'none' ? 'settings.githubApi.save' : 'settings.githubApi.replace')}
           </FluentButton>
           {#if mode === 'configured' || mode === 'needs_attention'}
-            <FluentButton data-fluent-owner="routes-home-settings-github-api-page"
+            <FluentButton
               type="button"
               onclick={removeToken}
               disabled={!canRemove}
               appearance="subtle"
-              class="remove-action"
+              tone="danger"
             >
-              <Icon name="delete" size="18px" />
+              <Icon name="delete" size="16px" />
               {$t('settings.githubApi.remove')}
             </FluentButton>
           {/if}
@@ -156,10 +165,10 @@
       </form>
     </section>
 
-    <div class="settings-section github-api-section">
+    <section class="settings-section">
       <div class="github-api-guidance">
-        <p>{$t('settings.githubApi.rateLimitHint')}</p>
-        <p>{$t('settings.githubApi.permissionsHint')}</p>
+        <p class="settings-footnote">{$t('settings.githubApi.rateLimitHint')}</p>
+        <p class="settings-footnote">{$t('settings.githubApi.permissionsHint')}</p>
       </div>
       <div class="documentation-links">
         <a href={tokenGuideUrl} target="_blank" rel="noopener noreferrer" onclick={(event) => { event.preventDefault(); void openDocumentation(tokenGuideUrl); }}>
@@ -169,64 +178,30 @@
           {$t('settings.githubApi.rateLimitsLink')}
         </a>
       </div>
-    </div>
+    </section>
   </div>
 </div>
 
 <style>
-  .github-api-section {
-    display: grid;
-    gap: 16px;
-  }
-
-  .credential-status {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    min-height: 3rem;
-  }
-
-  .credential-status__icon {
-    display: grid;
-    width: 2rem;
-    height: 2rem;
-    flex: none;
-    place-items: center;
-    color: var(--color-md3-on-surface-variant);
-  }
-
-  .credential-status--configured .credential-status__icon { color: var(--color-md3-success); }
-  .credential-status--needs_attention .credential-status__icon { color: var(--color-md3-warning); }
-
-  .credential-status__copy {
-    display: grid;
-    gap: 4px;
-  }
-
-  .credential-status__copy strong {
-    color: var(--color-md3-on-surface);
-    font: 600 14px/20px var(--font-md3-sans);
-  }
-
-  .credential-status__copy span {
-    color: var(--color-md3-on-surface-variant);
-    font-size: 12px;
-    line-height: 1.5;
-  }
-
   .credential-form {
     display: grid;
     justify-items: start;
     gap: 12px;
+    padding-top: var(--cfms-field-label-offset);
   }
 
+  .credential-form > :global(.cfms-field) {
+    width: min(100%, 30rem);
+  }
 
-  .credential-form > :global(.cfms-field) { width: min(100%, 30rem); }
   .credential-form input {
     width: 100%;
   }
 
-  .credential-form input:is(:disabled, [disabled]) { opacity: 0.55; }
+  .credential-form input:is(:disabled, [disabled]) {
+    opacity: 0.55;
+  }
+
   .credential-actions,
   .documentation-links {
     display: flex;
@@ -234,71 +209,37 @@
     gap: 8px;
   }
 
-  :global(.primary-action[data-fluent-owner="routes-home-settings-github-api-page"]),
-  :global(.secondary-action[data-fluent-owner="routes-home-settings-github-api-page"]),
-  :global(.remove-action[data-fluent-owner="routes-home-settings-github-api-page"]) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 2.5rem;
-    border-radius: var(--borderRadiusMedium);
-    padding: 0.45rem 0.85rem;
-    font: 600 12px/16px var(--font-md3-sans);
-    transition: background-color var(--motion-duration-short4) var(--motion-easing-standard), transform var(--motion-duration-short4) var(--motion-easing-standard);
-  }
-
-  :global(.primary-action[data-fluent-owner="routes-home-settings-github-api-page"]) {
-    color: var(--color-md3-on-primary);
-    background: var(--color-md3-primary);
-  }
-
-  :global(.secondary-action[data-fluent-owner="routes-home-settings-github-api-page"]) {
-    justify-self: start;
-    color: var(--color-md3-on-primary-container);
-    background: var(--color-md3-primary-container);
-  }
-
-  :global(.remove-action[data-fluent-owner="routes-home-settings-github-api-page"]) {
-    color: var(--color-md3-error);
-    background: transparent;
-  }
-
-  :global(.primary-action[data-fluent-owner="routes-home-settings-github-api-page"]:hover:not(:is(:disabled, [disabled]))),
-  :global(.secondary-action[data-fluent-owner="routes-home-settings-github-api-page"]:hover:not(:is(:disabled, [disabled]))) { transform: translateY(-1px); filter: none; }
-  :global(.remove-action[data-fluent-owner="routes-home-settings-github-api-page"]:hover:not(:is(:disabled, [disabled]))) { background: color-mix(in srgb, var(--color-md3-error) 9%, transparent); }
-  .credential-actions :global(.cfms-button[data-fluent-owner="routes-home-settings-github-api-page"]:is(:disabled, [disabled])) { cursor: not-allowed; opacity: 0.55; }
-
   .github-api-guidance {
     display: grid;
-    gap: 4px;
+    gap: 6px;
   }
 
-  .github-api-guidance p {
-    max-width: 70ch;
-    margin: 0;
-    color: var(--color-md3-on-surface-variant);
-    font-size: 12px;
-    line-height: 1.5;
+  .documentation-links {
+    gap: 20px;
   }
-
-  .documentation-links { gap: 20px; }
 
   .documentation-links a {
     display: inline-flex;
     align-items: center;
-    min-height: 2.5rem;
-    color: var(--color-md3-primary-emphasis);
-    font: 500 12px/16px var(--font-md3-sans);
+    min-height: 32px;
+    color: var(--colorBrandForegroundLink);
+    font: 500 12px/16px var(--fontFamilyBase);
     text-decoration: underline;
     text-underline-offset: 0.2rem;
   }
 
-  .documentation-links a:hover { text-decoration-thickness: 2px; }
-  .documentation-links a:focus-visible { outline-offset: 2px; }
+  .documentation-links a:hover {
+    color: var(--colorBrandForegroundLinkHover);
+    text-decoration-thickness: 2px;
+  }
 
-  @media (max-width: 420px) {
-    .credential-actions { width: 100%; }
-    .credential-actions :global(.cfms-button[data-fluent-owner="routes-home-settings-github-api-page"]) { width: 100%; }
+  .documentation-links a:focus-visible {
+    outline-offset: 2px;
+  }
+
+  @media (pointer: coarse) {
+    .documentation-links a {
+      min-height: 44px;
+    }
   }
 </style>

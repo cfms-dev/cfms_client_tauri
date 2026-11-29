@@ -69,49 +69,50 @@
 <div class="workspace-page settings-page-shell">
   <SettingsPageHeader
     title={$t('settings.language.title')}
+    description={$t('settings.language.description')}
     icon="localLanguageGlobe"
     resetDisabled={loading}
     onReset={resetLanguage}
   />
 
-  <section class="settings-section-list settings-section space-y-4">
-    <div class="settings-section-heading">
-      <h2 class="text-sm font-semibold text-md3-on-surface" style="font-family: var(--font-md3-sans);">
-        {$t('settings.language.display')}
-      </h2>
-      <p class="text-xs text-md3-on-surface-variant mt-1">
-        {$t('settings.language.current', { values: { language: selectedLanguageLabel } })}
-      </p>
-    </div>
+  <div class="settings-section-list">
+    <section class="settings-section" aria-labelledby="language-display-heading">
+      <div class="settings-section-heading">
+        <h2 id="language-display-heading">{$t('settings.language.display')}</h2>
+        <p>{$t('settings.language.current', { values: { language: selectedLanguageLabel } })}</p>
+      </div>
 
-    <div class="space-y-2" role="radiogroup" tabindex="-1" aria-label={$t('settings.language.display')} onkeydown={handleLanguageKeydown}>
-      {#each languages as option}
-        <button
-          data-radio-item
-          type="button"
-          role="radio"
-          aria-checked={language === option.value}
-          tabindex={language === option.value ? 0 : -1}
-          class="flex w-full items-center gap-3 px-3 py-2.5 rounded-lg text-left
-                 bg-md3-surface-container-high text-sm text-md3-on-surface
-                 border border-md3-outline/50 transition-colors hover:bg-md3-primary-container/15 disabled:cursor-not-allowed disabled:opacity-60"
-          style="font-family: var(--font-md3-sans);"
-          disabled={loading}
-          onclick={() => selectLanguage(option.value)}
-        >
-          <span
-            class="{language === option.value ? 'text-md3-primary-emphasis' : 'text-md3-on-surface-variant'}"
-            aria-hidden="true"
+      <div
+        class="settings-radio-list"
+        role="radiogroup"
+        tabindex="-1"
+        aria-label={$t('settings.language.display')}
+        onkeydown={handleLanguageKeydown}
+      >
+        {#each languages as option}
+          <button
+            data-radio-item
+            type="button"
+            role="radio"
+            aria-checked={language === option.value}
+            tabindex={language === option.value ? 0 : -1}
+            class="settings-radio-row"
+            disabled={loading}
+            onclick={() => selectLanguage(option.value)}
           >
-            <Icon name={language === option.value ? 'radioButton' : 'circle'} filled={language === option.value} size="22px" />
-          </span>
-          {$t(option.labelKey)}
-        </button>
-      {/each}
-    </div>
+            <span class="settings-radio-row__indicator" aria-hidden="true">
+              <Icon name={language === option.value ? 'radioButton' : 'circle'} filled={language === option.value} size="20px" />
+            </span>
+            <span class="settings-radio-row__copy">
+              <span class="settings-radio-row__title">{$t(option.labelKey)}</span>
+            </span>
+          </button>
+        {/each}
+      </div>
 
-    <p class="text-xs text-md3-on-surface-variant">
-      {$t('settings.language.restart')}
-    </p>
-  </section>
+      <p class="settings-footnote">
+        {$t('settings.language.restart')}
+      </p>
+    </section>
+  </div>
 </div>

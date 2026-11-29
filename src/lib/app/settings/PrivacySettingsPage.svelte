@@ -69,13 +69,13 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
     />
 
     <div class="settings-section-list">
-      <section class="settings-section space-y-4">
+      <section class="settings-section" aria-labelledby="privacy-screenshot-heading">
         <div class="settings-row">
           <div class="settings-section-heading settings-row__copy">
-            <h2 class="text-sm font-semibold text-md3-on-surface" style="font-family: var(--font-md3-sans);">
+            <h2 id="privacy-screenshot-heading">
               {$t('settings.privacy.screenshotProtection')}
             </h2>
-            <p class="mt-1 text-xs text-md3-on-surface-variant">
+            <p>
               {$t('settings.privacy.screenshotProtectionHint')}
             </p>
           </div>
@@ -87,16 +87,13 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
           />
         </div>
 
-        <div
-          class="flex items-start gap-3 rounded-lg border border-md3-outline/70
-                 bg-md3-surface-container-high px-3 py-3 text-sm text-md3-on-surface"
-        >
-          <span class="shrink-0 text-md3-primary-emphasis">
-            <Icon name="lockClosed" size="20px" />
+        <div class="settings-callout settings-callout--brand">
+          <span class="settings-callout__icon" aria-hidden="true">
+            <Icon name="lockClosed" size="18px" />
           </span>
-          <p class="min-w-0 text-xs text-md3-on-surface-variant">
-            {$t('settings.privacy.forcedHint')}
-          </p>
+          <div class="settings-callout__copy">
+            <p>{$t('settings.privacy.forcedHint')}</p>
+          </div>
         </div>
       </section>
     </div>
