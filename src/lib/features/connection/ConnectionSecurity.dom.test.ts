@@ -56,10 +56,19 @@ it('offers a certificate viewer button in details mode only when connected', asy
   serverStateStore.revocation = { state: 'checked', reasons: [], checked_at: 1, valid_until: 1000 };
   const { unmount } = render(ConnectionSecurity, { details: true });
   expect(screen.queryByRole('button', { name: 'View server certificate' })).toBeNull();
+  expect(document.querySelector('.notice-actions')).toBeNull();
   unmount();
 
   serverStateStore.updateConnection(true, 'wss://example.test:5104', false);
   render(ConnectionSecurity, { details: true });
-  await fireEvent.click(screen.getByRole('button', { name: 'View server certificate' }));
+  const button = screen.getByRole('button', { name: 'View server certificate' });
+  const actions = button.closest('.notice-actions');
+  const main = document.querySelector('.notice-main');
+  expect(actions).toBeTruthy();
+  expect(main).toBeTruthy();
+  expect(actions?.parentElement).toBe(main?.parentElement);
+  expect(main?.contains(actions!)).toBe(false);
+
+  await fireEvent.click(button);
   expect(await screen.findByRole('dialog', { name: 'Server certificate' })).toBeTruthy();
 });

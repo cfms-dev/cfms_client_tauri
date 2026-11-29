@@ -77,12 +77,13 @@ it('keeps the avatar picker accessible from the account menu', async () => {
   expect(screen.queryByRole('menu')).toBeNull();
 });
 
-it('shows the connected server row with a compact certificate icon button in the account menu', async () => {
+it('shows a compact certificate icon button in the account header with server tooltip', async () => {
   serverStateStore.serverName = 'Confidential HQ';
   render(WorkspaceLayout, { children: createRawSnippet(() => ({ render: () => '<div>Workspace content</div>' })) });
   await fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
-  expect(screen.getByText('Confidential HQ')).toBeTruthy();
-  await fireEvent.click(screen.getByRole('menuitem', { name: 'View server certificate' }));
+  const certItem = screen.getByRole('menuitem', { name: 'View server certificate' });
+  expect(certItem.getAttribute('title')).toContain('Confidential HQ');
+  await fireEvent.click(certItem);
   expect(await screen.findByRole('dialog', { name: 'Server certificate' })).toBeTruthy();
   expect(screen.queryByRole('menu')).toBeNull();
 });

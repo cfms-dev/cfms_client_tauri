@@ -68,6 +68,11 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
       ? `${connectedServerLabel} (${connectedServerEndpoint})`
       : connectedServerLabel,
   );
+  const certificateActionTooltip = $derived(
+    connectedServerTitle
+      ? `${$t('settings.connection.serverCertificate.viewAction')} · ${connectedServerTitle}`
+      : $t('settings.connection.serverCertificate.viewAction'),
+  );
   const isAdmin = $derived(canAccessAdministration(authStore.permissions));
   const canApplyLockdown = $derived(
     authStore.isLoggedIn
@@ -451,84 +456,111 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
 
         {#if accountMenuOpen}
           <div class="explorer-account-menu cfms-acrylic-surface cfms-account-surface" role="menu" tabindex="-1" onkeydown={handleAccountMenuKeydown}>
-            <div class="explorer-account-summary" role="presentation">
-              {#if canChangeOwnAvatar}
-                <button
-                  data-menu-item
-                  type="button"
-                  class="explorer-account-avatar"
-                  role="menuitem"
-                  tabindex="-1"
-                  title={$t('avatar.change')}
-                  aria-label={$t('avatar.change')}
-                  onclick={openAvatarPicker}
-                >
-                  <AvatarPreview username={authStore.username ?? ''} avatarPath={authStore.avatarPath} size={42} />
-                  <span class="explorer-account-avatar-edit" aria-hidden="true">
-                    <Icon name="edit" size="11px" />
-                  </span>
-                </button>
-              {:else}
-                <div class="explorer-account-avatar" aria-hidden="true">
-                  <AvatarPreview username={authStore.username ?? ''} avatarPath={authStore.avatarPath} size={42} />
-                </div>
-              {/if}
-              <span class="explorer-account-identity">
-                <strong>{accountDisplayName}</strong>
-                <small>{authStore.username ?? $t('common.unknown')}</small>
-              </span>
-              {#if appLockStore.canLock}
-                <button
-                  data-menu-item
-                  class="explorer-account-lock"
-                  role="menuitem"
-                  tabindex="-1"
-                  title={$t('appLock.lockNow')}
-                  aria-label={$t('appLock.lockNow')}
-                  aria-keyshortcuts="Control+L Meta+L"
-                  onclick={lockApp}
-                >
-                  <Icon name="lockClosed" size="18px" />
-                </button>
-              {/if}
-            </div>
-            <span class="explorer-menu-separator"></span>
-            <button data-menu-item type="button" role="menuitem" tabindex="-1" onclick={() => { closeAccountMenu(); void goto('/home/settings/account'); }}>
-              <Icon name="contactCard" size="18px" /><span>{$t('settings.account.title')}</span>
-            </button>
-            <span class="explorer-menu-separator"></span>
-            {#if serverStateStore.connected}
-              <div class="explorer-account-server" role="presentation">
-                <span class="explorer-account-server__meta" title={connectedServerTitle}>
-                  {#if serverStateStore.revocation?.state === 'unknown'}
-                    <span class="explorer-account-server__warn" aria-hidden="true">
-                      <Icon name="warning" size="14px" tone="warning" />
+            <div class="explorer-account-body" role="presentation">
+              <div class="explorer-account-summary" role="presentation">
+                {#if canChangeOwnAvatar}
+                  <button
+                    data-menu-item
+                    type="button"
+                    class="explorer-account-avatar"
+                    role="menuitem"
+                    tabindex="-1"
+                    title={$t('avatar.change')}
+                    aria-label={$t('avatar.change')}
+                    onclick={openAvatarPicker}
+                  >
+                    <AvatarPreview username={authStore.username ?? ''} avatarPath={authStore.avatarPath} size={42} />
+                    <span class="explorer-account-avatar-edit" aria-hidden="true">
+                      <Icon name="edit" size="11px" />
                     </span>
-                  {:else}
-                    <span class="explorer-connection-dot connected" aria-hidden="true"></span>
-                  {/if}
-                  <span class="explorer-account-server__name">{connectedServerLabel}</span>
+                  </button>
+                {:else}
+                  <div class="explorer-account-avatar" aria-hidden="true">
+                    <AvatarPreview username={authStore.username ?? ''} avatarPath={authStore.avatarPath} size={42} />
+                  </div>
+                {/if}
+                <span class="explorer-account-identity">
+                  <strong>{accountDisplayName}</strong>
+                  <small>{authStore.username ?? $t('common.unknown')}</small>
                 </span>
-                <button
-                  data-menu-item
-                  type="button"
-                  class="explorer-account-icon-action"
-                  role="menuitem"
-                  tabindex="-1"
-                  title={$t('settings.connection.serverCertificate.viewAction')}
-                  aria-label={$t('settings.connection.serverCertificate.viewAction')}
-                  onclick={openServerCertificate}
-                >
-                  <Icon name="certificate" size="17px" />
-                </button>
+                {#if serverStateStore.connected || appLockStore.canLock}
+                  <div class="explorer-account-tools" role="presentation">
+                    {#if serverStateStore.connected}
+                      <button
+                        data-menu-item
+                        type="button"
+                        class="explorer-account-tool"
+                        role="menuitem"
+                        tabindex="-1"
+                        title={certificateActionTooltip}
+                        aria-label={$t('settings.connection.serverCertificate.viewAction')}
+                        onclick={openServerCertificate}
+                      >
+                        <Icon name="certificate" size="17px" />
+                        {#if serverStateStore.revocation?.state === 'unknown'}
+                          <span class="explorer-account-tool-badge" aria-hidden="true"></span>
+                        {/if}
+                      </button>
+                    {/if}
+                    {#if appLockStore.canLock}
+                      <button
+                        data-menu-item
+                        type="button"
+                        class="explorer-account-tool"
+                        role="menuitem"
+                        tabindex="-1"
+                        title={$t('appLock.lockNow')}
+                        aria-label={$t('appLock.lockNow')}
+                        aria-keyshortcuts="Control+L Meta+L"
+                        onclick={lockApp}
+                      >
+                        <Icon name="lockClosed" size="17px" />
+                      </button>
+                    {/if}
+                  </div>
+                {/if}
               </div>
-            {/if}
-            <div class="explorer-account-session-actions" role="presentation">
-              <button data-menu-item type="button" class="explorer-account-session-action" role="menuitem" tabindex="-1" disabled={accountActionBusy} onclick={handleLogout}>
-                <Icon name="arrowExit" size="16px" /><span>{$t('lockdown.logout')}</span>
+
+              <button
+                data-menu-item
+                type="button"
+                class="explorer-account-primary"
+                role="menuitem"
+                tabindex="-1"
+                onclick={() => { closeAccountMenu(); void goto('/home/settings/account'); }}
+              >
+                <Icon name="contactCard" size="18px" />
+                <span class="explorer-account-primary__label">{$t('settings.account.title')}</span>
+                <span class="explorer-account-primary__arrow" aria-hidden="true">
+                  <Icon name="chevronRight" size="14px" />
+                </span>
               </button>
-              <button data-menu-item type="button" class="explorer-account-session-action" role="menuitem" tabindex="-1" disabled={accountActionBusy} onclick={handleDisconnect}>
-                <Icon name="plugDisconnected" size="16px" /><span>{$t('lockdown.disconnect')}</span>
+            </div>
+
+            <div class="explorer-account-footer" role="presentation">
+              <button
+                data-menu-item
+                type="button"
+                class="explorer-account-footer-action"
+                role="menuitem"
+                tabindex="-1"
+                disabled={accountActionBusy}
+                onclick={handleLogout}
+              >
+                <Icon name="arrowExit" size="16px" />
+                <span>{$t('lockdown.logout')}</span>
+              </button>
+              <button
+                data-menu-item
+                type="button"
+                class="explorer-account-footer-action"
+                role="menuitem"
+                tabindex="-1"
+                disabled={accountActionBusy}
+                onclick={handleDisconnect}
+              >
+                <Icon name="plugDisconnected" size="16px" />
+                <span>{$t('lockdown.disconnect')}</span>
               </button>
             </div>
           </div>
@@ -687,30 +719,31 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
   .explorer-account-trigger > strong { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; font-weight: 600; }
   .explorer-connection-dot { width: 8px; height: 8px; flex: none; border-radius: 999px; background: var(--explorer-danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--explorer-danger) 15%, transparent); }
   .explorer-connection-dot.connected { background: var(--explorer-success); box-shadow: 0 0 0 3px color-mix(in srgb, var(--explorer-success) 15%, transparent); }
-  .explorer-account-menu { position: absolute; top: calc(100% + 0.45rem); right: 0; z-index: 80; display: grid; min-width: 248px; overflow: hidden; padding: 0.3rem; animation: menu-enter 120ms ease-out both; }
-  .explorer-account-menu button { display: flex; align-items: center; gap: 0.65rem; border-radius: var(--borderRadiusMedium); padding: 0.5rem 0.6rem; color: var(--explorer-text); font-size: 0.78rem; text-align: left; }
+  .explorer-account-menu { position: absolute; top: calc(100% + 0.45rem); right: 0; z-index: 80; display: grid; width: 268px; overflow: hidden; padding: 0; animation: menu-enter 120ms ease-out both; }
+  .explorer-account-menu button { display: flex; align-items: center; gap: 0.6rem; border-radius: var(--borderRadiusMedium); padding: 0.5rem 0.6rem; color: var(--explorer-text); font-size: 0.8rem; text-align: left; transition: background-color 110ms ease, color 110ms ease; }
   .explorer-account-menu button:hover:not(:disabled) { background: var(--explorer-surface-hover); }
   .explorer-account-menu button:disabled { opacity: 0.45; }
-  .explorer-account-server { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; padding: 0.1rem 0.2rem 0.1rem 0.6rem; }
-  .explorer-account-server__meta { display: flex; min-width: 0; align-items: center; gap: 0.5rem; color: var(--explorer-text-muted); font-size: 0.74rem; font-weight: 500; }
-  .explorer-account-server__warn { display: inline-flex; flex: none; color: var(--colorStatusWarningForeground1); }
-  .explorer-account-server__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .explorer-account-menu .explorer-account-icon-action { width: 32px; height: 32px; justify-content: center; padding: 0; color: var(--explorer-text-muted); }
-  .explorer-account-menu .explorer-account-icon-action:hover:not(:disabled) { color: var(--explorer-text); }
-  .explorer-account-session-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem; padding-top: 0.2rem; }
-  .explorer-account-menu .explorer-account-session-action { justify-content: center; gap: 0.42rem; padding: 0.46rem 0.5rem; white-space: nowrap; }
-  .explorer-account-summary { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 0.7rem; padding: 0.65rem; }
+  .explorer-account-body { display: grid; gap: 0.35rem; padding: 0.7rem 0.5rem 0.5rem; }
+  .explorer-account-summary { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 0.7rem; padding: 0.2rem 0.35rem 0.35rem; }
   .explorer-account-menu .explorer-account-avatar { position: relative; display: grid; width: 42px; height: 42px; place-items: center; overflow: visible; border-radius: 999px; padding: 0; transition: transform 140ms ease, box-shadow 140ms ease; }
   .explorer-account-menu button.explorer-account-avatar:hover { transform: scale(1.04); box-shadow: 0 0 0 3px color-mix(in srgb, var(--explorer-accent) 22%, transparent); }
   .explorer-account-avatar-edit { position: absolute; right: -2px; bottom: -2px; display: grid; width: 17px; height: 17px; place-items: center; border: 2px solid var(--explorer-surface-raised); border-radius: 999px; color: var(--colorNeutralForegroundOnBrand); background: var(--colorBrandBackground); }
   .explorer-account-avatar-edit:hover { background: var(--colorBrandBackgroundHover); }
   .explorer-account-avatar-edit:active { background: var(--colorBrandBackgroundPressed); }
-  .explorer-account-identity { display: grid; min-width: 0; }
+  .explorer-account-identity { display: grid; min-width: 0; gap: 1px; }
   .explorer-account-identity strong, .explorer-account-identity small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .explorer-account-identity strong { font-size: 0.82rem; font-weight: 650; }
-  .explorer-account-identity small { color: var(--explorer-text-muted); font-size: 0.7rem; }
-  .explorer-account-menu .explorer-account-lock { width: 34px; height: 34px; justify-content: center; padding: 0; border-radius: 999px; }
-  .explorer-menu-separator { height: 1px; margin: 0.25rem 0.35rem; background: var(--explorer-border); }
+  .explorer-account-identity strong { font-size: 0.85rem; font-weight: 600; line-height: 1.25; }
+  .explorer-account-identity small { color: var(--explorer-text-muted); font-size: 0.72rem; line-height: 1.3; }
+  .explorer-account-tools { display: inline-flex; align-items: center; gap: 2px; }
+  .explorer-account-menu .explorer-account-tool { position: relative; width: 32px; height: 32px; justify-content: center; padding: 0; border-radius: var(--borderRadiusMedium); color: var(--explorer-text-muted); }
+  .explorer-account-menu .explorer-account-tool:hover:not(:disabled) { color: var(--explorer-text); }
+  .explorer-account-tool-badge { position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 999px; background: var(--colorStatusWarningForeground1); }
+  .explorer-account-menu .explorer-account-primary { width: 100%; padding: 0.5rem 0.65rem; }
+  .explorer-account-primary__label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .explorer-account-primary__arrow { display: inline-flex; flex: none; color: var(--explorer-text-muted); }
+  .explorer-account-footer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--colorNeutralStroke2); background: color-mix(in srgb, var(--colorNeutralBackground3) 55%, transparent); }
+  .explorer-account-menu .explorer-account-footer-action { min-height: 40px; justify-content: center; gap: 0.45rem; border-radius: 0; padding: 0.55rem 0.5rem; font-size: 0.78rem; white-space: nowrap; }
+  .explorer-account-menu .explorer-account-footer-action + .explorer-account-footer-action { border-inline-start: 1px solid var(--colorNeutralStroke2); }
   .explorer-workspace { position: relative; display: flex; flex: 1; min-height: 0; }
   .explorer-navigation { z-index: 35; display: flex; width: 244px; min-width: 244px; flex-direction: column; border-right: 1px solid var(--explorer-border); padding: 0.55rem; background: var(--explorer-surface); }
   :global(html[data-window-backdrop="mica"]) .explorer-topbar::before,
@@ -811,9 +844,11 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
     .explorer-account-trigger,
     .explorer-account-menu button,
     .explorer-topbar-actions :global(button) { min-height: 44px; min-width: 44px; }
+    .explorer-account-menu .explorer-account-tool { width: 44px; height: 44px; }
     .explorer-topbar :global(.explorer-mobile-menu) { min-width: 44px; min-height: 44px; }
   }
   @media (forced-colors: active) {
     .explorer-navigation { box-shadow: none; }
+    .explorer-account-footer { background: Canvas; }
   }
 </style>
