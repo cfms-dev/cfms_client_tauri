@@ -7,6 +7,8 @@
   import AvatarPreview from "#lib/features/authentication/AvatarPreview.svelte";
   import AuthServerContext from "#lib/features/authentication/AuthServerContext.svelte";
   import ConnectionSecurity from '#lib/features/connection/ConnectionSecurity.svelte';
+  import ServerCertificateDialog from '#lib/features/connection/ServerCertificateDialog.svelte';
+  import { serverStateStore } from '#lib/features/connection/connection-state.svelte.ts';
   import AuthScene from "#lib/shared/ui/AuthScene.svelte";
   import AccountDisabledNotice from "#lib/features/authentication/AccountDisabledNotice.svelte";
   import DialogActionButton from "#lib/shared/ui/DialogActionButton.svelte";
@@ -26,10 +28,22 @@
   import { createLoginFlow } from './LoginPage.svelte.ts';
   const workspace = createLoginFlow();
   const { measureCredential } = workspace;
+  let showServerCertificate = $state(false);
 </script>
 
 <AuthScene view="login" animate={workspace.playConnectTransition}>
   <div class="auth-route-toolbar">
+    {#if serverStateStore.connected}
+      <button
+        type="button"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-full text-md3-on-surface-variant transition-colors hover:bg-md3-surface-container-high/70 hover:text-md3-on-surface"
+        title={$t('settings.connection.serverCertificate.viewAction')}
+        aria-label={$t('settings.connection.serverCertificate.viewAction')}
+        onclick={() => (showServerCertificate = true)}
+      >
+        <Icon name="certificate" size="18px" />
+      </button>
+    {/if}
     <button
       type="button"
       class="inline-flex h-9 w-9 items-center justify-center rounded-full text-md3-on-surface-variant transition-colors hover:bg-md3-surface-container-high/70 hover:text-md3-on-surface"
@@ -534,4 +548,8 @@
     onSubmit={workspace.handleChangePassword}
     onCancel={workspace.handleChangePasswordCancel}
   />
+{/if}
+
+{#if showServerCertificate}
+  <ServerCertificateDialog onClose={() => (showServerCertificate = false)} />
 {/if}

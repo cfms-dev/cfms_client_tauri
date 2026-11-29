@@ -6,11 +6,13 @@
     title,
     tone = 'warning',
     checked = false,
+    actions,
     children,
   }: {
     title: string;
     tone?: 'neutral' | 'warning' | 'danger';
     checked?: boolean;
+    actions?: Snippet;
     children?: Snippet;
   } = $props();
 </script>
@@ -23,6 +25,9 @@
     <p class="notice-title">{title}</p>
     {#if children}
       <div class="notice-details">{@render children()}</div>
+    {/if}
+    {#if actions}
+      <div class="notice-actions">{@render actions()}</div>
     {/if}
   </div>
 </div>
@@ -44,11 +49,13 @@
 
   .warning { color: var(--colorStatusWarningForeground2); background: var(--colorStatusWarningBackground1); }
   .danger { color: var(--colorStatusDangerForeground1); background: var(--colorStatusDangerBackground1); }
-  .notice-copy { min-inline-size: 0; }
+  .notice-copy { min-inline-size: 0; flex: 1 1 auto; }
   .notice-title { margin: 0; font-weight: var(--fontWeightSemibold); }
   .notice-details { display: grid; gap: 4px; margin-block-start: 4px; }
   .notice-details:empty { display: none; }
   .notice-details :global(p) { margin: 0; }
+  .notice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block-start: 8px; }
+  .notice-actions:empty { display: none; }
 
   @media (forced-colors: active) {
     .connection-security-notice { background: Canvas; color: CanvasText; border-color: CanvasText; }

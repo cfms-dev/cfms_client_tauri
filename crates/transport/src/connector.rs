@@ -11,7 +11,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::task::{Context, Poll};
 use std::time::Duration;
 
-use cfms_core::{Result, RevocationState, RevocationStatus};
+use cfms_core::{ConnectionTlsDetails, Result, RevocationState, RevocationStatus};
 use dashmap::DashMap;
 use futures_util::{SinkExt, StreamExt};
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
@@ -114,6 +114,8 @@ impl Drop for StopOnDrop {
 pub struct Connection {
     id: u64,
     security: watch::Receiver<RevocationStatus>,
+    tls_info: Arc<ConnectionTlsDetails>,
+    peer_certificates: Arc<[rustls::pki_types::CertificateDer<'static>]>,
     revoked: Arc<AtomicBool>,
     stop: Arc<StopOnDrop>,
     /// Shared WebSocket sender — cloned per `Connection` instance.
@@ -191,19 +193,23 @@ impl Connection {
         let (host, _) = parse_ws_url(url)?;
         let name = rustls::pki_types::ServerName::try_from(host)
             .map_err(|e| cfms_core::Error::Connection(e.to_string()))?;
-        let (transport, chain, status) = if secure {
+        let (transport, chain, status, tls_info) = if secure {
             let stream = tokio_rustls::TlsConnector::from(Arc::clone(&tls.client))
                 .connect(name.clone(), transport)
                 .await
                 .map_err(|e| cfms_core::Error::Connection(format!("TLS handshake failed: {e}")))?;
-            let chain = stream
-                .get_ref()
-                .1
+            let tls_conn = stream.get_ref().1;
+            let protocol_version =
+                crate::certificate::format_protocol_version(tls_conn.protocol_version());
+            let cipher_suite =
+                crate::certificate::format_cipher_suite(tls_conn.negotiated_cipher_suite());
+            let chain = tls_conn
                 .peer_certificates()
                 .unwrap_or_default()
                 .iter()
                 .map(|cert| cert.clone().into_owned())
                 .collect::<Vec<_>>();
+            let certificates = crate::certificate::parse_peer_certificates(&chain);
             let status = if tls.disabled {
                 RevocationStatus::new(RevocationState::Skipped, "verification_disabled")
             } else {
@@ -211,12 +217,26 @@ impl Connection {
                     .check(&chain, Arc::clone(&tls.roots), &name, proxy, force_ipv4)
                     .await?
             };
-            (MaybeTlsStream::Rustls(stream), chain, status)
+            let details = ConnectionTlsDetails {
+                verification_disabled: tls.disabled,
+                trust_store: tls.trust_store,
+                protocol_version,
+                cipher_suite,
+                certificates,
+            };
+            (MaybeTlsStream::Rustls(stream), chain, status, details)
         } else {
             (
                 MaybeTlsStream::Plain(transport),
                 vec![],
                 RevocationStatus::new(RevocationState::Skipped, "plaintext"),
+                ConnectionTlsDetails {
+                    verification_disabled: true,
+                    trust_store: cfms_core::TlsTrustStore::Disabled,
+                    protocol_version: None,
+                    cipher_suite: None,
+                    certificates: vec![],
+                },
             )
         };
         let (ws_stream, _response) = client_async_with_config(url, transport, None)
@@ -231,9 +251,13 @@ impl Connection {
 
         let (security_tx, security) = watch::channel(status);
         let (stop_tx, stop_rx) = watch::channel(false);
+        let peer_certificates: Arc<[rustls::pki_types::CertificateDer<'static>]> =
+            chain.clone().into();
         let conn = Self {
             id: NEXT_CONNECTION_ID.fetch_add(1, Ordering::Relaxed),
             security,
+            tls_info: Arc::new(tls_info),
+            peer_certificates,
             revoked: Arc::new(AtomicBool::new(false)),
             stop: Arc::new(StopOnDrop(stop_tx)),
             ws_tx: Arc::new(tokio::sync::Mutex::new(ws_tx)),
@@ -398,6 +422,12 @@ impl Connection {
     }
     pub fn revocation_status(&self) -> RevocationStatus {
         self.security.borrow().clone()
+    }
+    pub fn tls_info(&self) -> &ConnectionTlsDetails {
+        &self.tls_info
+    }
+    pub fn peer_certificate_der(&self, index: usize) -> Option<&[u8]> {
+        self.peer_certificates.get(index).map(AsRef::as_ref)
     }
     pub fn security_updates(&self) -> watch::Receiver<RevocationStatus> {
         self.security.clone()

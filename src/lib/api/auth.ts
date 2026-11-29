@@ -2,7 +2,7 @@
 import { Channel, invoke } from '@tauri-apps/api/core';
 import type { AuthPolicy, AuthPolicyReplacement, AuthPurpose, AuthStatus, TwoFactorSetup, TwoFactorStatus, UserAuthentication } from './types/authentication';
 import type { JsonValue } from './types/common';
-import type { ServerInfo, ServerState } from './types/connection';
+import type { ServerCertificateSnapshot, ServerInfo, ServerState } from './types/connection';
 
 /** Log in with username + password. Derives KEK via PBKDF2 on the Rust side.
  *
@@ -231,6 +231,23 @@ export async function getAuthStatus(): Promise<AuthStatus> {
 /** Get the current server-connection state (connected, address, lockdown). */
 export async function getServerState(): Promise<ServerState> {
   return invoke("get_server_state");
+}
+
+/** Get the active server connection's TLS metadata and peer certificate chain. */
+export async function getServerCertificateInfo(): Promise<ServerCertificateSnapshot | null> {
+  return invoke("get_server_certificate_info");
+}
+
+/** Export a certificate from the active connection as a PEM file.
+ *  Returns the destination path, or null when the user cancels the save dialog. */
+export async function exportServerCertificatePem(
+  connectionId: number,
+  certificateIndex: number,
+): Promise<string | null> {
+  return invoke("export_server_certificate_pem", {
+    connectionId,
+    certificateIndex,
+  });
 }
 
 /** Get the authenticated user's TOTP credential status. */

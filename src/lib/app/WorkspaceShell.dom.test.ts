@@ -18,6 +18,7 @@ vi.mock('#lib/api.ts', async (original) => ({
   ...await original<typeof import('#lib/api.ts')>(),
   loadUserPreference: async () => ({}),
   listDirectory: async () => ({ folders: [], documents: [], parent_id: null }),
+  getServerCertificateInfo: async () => null,
 }));
 vi.mock('#lib/shared/motion/transitions.ts', () => ({ flyScale: () => ({ duration: 0 }) }));
 vi.mock('svelte/transition', () => ({ fade: () => ({ duration: 0 }) }));
@@ -74,6 +75,23 @@ it('keeps the avatar picker accessible from the account menu', async () => {
   await fireEvent.click(screen.getByRole('menuitem', { name: 'Change avatar' }));
   expect(await screen.findByRole('dialog')).toBeTruthy();
   expect(screen.queryByRole('menu')).toBeNull();
+});
+
+it('shows the connected server row with a compact certificate icon button in the account menu', async () => {
+  serverStateStore.serverName = 'Confidential HQ';
+  render(WorkspaceLayout, { children: createRawSnippet(() => ({ render: () => '<div>Workspace content</div>' })) });
+  await fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+  expect(screen.getByText('Confidential HQ')).toBeTruthy();
+  await fireEvent.click(screen.getByRole('menuitem', { name: 'View server certificate' }));
+  expect(await screen.findByRole('dialog', { name: 'Server certificate' })).toBeTruthy();
+  expect(screen.queryByRole('menu')).toBeNull();
+});
+
+it('hides the server certificate action in the account menu when disconnected', async () => {
+  serverStateStore.connected = false;
+  render(WorkspaceLayout, { children: createRawSnippet(() => ({ render: () => '<div>Workspace content</div>' })) });
+  await fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+  expect(screen.queryByRole('menuitem', { name: 'View server certificate' })).toBeNull();
 });
 
 it.each(['/home/settings', '/home/about'])('returns from public %s to connection while signed out', async (path) => {

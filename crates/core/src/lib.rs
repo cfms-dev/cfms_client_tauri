@@ -8,6 +8,11 @@
 
 use sha2::{Digest, Sha256};
 
+pub mod certificate;
+pub use certificate::{
+    CertificateRole, ConnectionTlsDetails, DistinguishedNameInfo, ServerCertificateInfo,
+    ServerCertificateSnapshot, SubjectAltNameEntry, TlsTrustStore,
+};
 pub mod constants;
 pub mod error;
 pub mod revocation;

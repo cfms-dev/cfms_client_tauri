@@ -57,3 +57,55 @@ export interface CaCertificateUpdateResult {
   errors: string[];
   lastChecked: number | null;
 }
+
+export type TlsTrustStore = 'custom_ca' | 'web_pki_roots' | 'disabled';
+
+export type CertificateRole = 'leaf' | 'intermediate' | 'root';
+
+export interface DistinguishedNameInfo {
+  common_name: string | null;
+  organization: string | null;
+  organizational_unit: string | null;
+  country: string | null;
+  state_or_province: string | null;
+  locality: string | null;
+  formatted: string;
+}
+
+export interface SubjectAltNameEntry {
+  kind: string;
+  value: string;
+}
+
+export interface ServerCertificateInfo {
+  index: number;
+  role: CertificateRole;
+  is_ca: boolean;
+  is_self_signed: boolean;
+  version: number;
+  serial_number: string;
+  subject: DistinguishedNameInfo;
+  issuer: DistinguishedNameInfo;
+  not_before: number;
+  not_after: number;
+  subject_alt_names: SubjectAltNameEntry[];
+  signature_algorithm: string;
+  public_key_algorithm: string;
+  public_key_bits: number | null;
+  key_usage: string[];
+  extended_key_usage: string[];
+  crl_distribution_points: string[];
+  sha256_fingerprint: string;
+}
+
+export interface ServerCertificateSnapshot {
+  connection_id: number;
+  server_address: string;
+  server_name: string | null;
+  verification_disabled: boolean;
+  trust_store: TlsTrustStore;
+  protocol_version: string | null;
+  cipher_suite: string | null;
+  revocation: RevocationStatus;
+  certificates: ServerCertificateInfo[];
+}

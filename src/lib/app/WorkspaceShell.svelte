@@ -23,6 +23,7 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
   import EscalationCountdown from '#lib/features/authentication/EscalationCountdown.svelte';
   import ShortcutKeys from '#lib/shared/ui/ShortcutKeys.svelte';
   import UserAvatarPicker from '#lib/features/authentication/UserAvatarPicker.svelte';
+  import ServerCertificateDialog from '#lib/features/connection/ServerCertificateDialog.svelte';
   import type { WorkspaceNavItem } from '#lib/features/files/explorer-types.ts';
   import {
     focusRovingItem,
@@ -43,6 +44,7 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
   let accountActionBusy = $state(false);
   let lockdownBusy = $state(false);
   let showAvatarPicker = $state(false);
+  let showServerCertificate = $state(false);
   let favorites = $state<FileRecord[]>([]);
   let favoritesLoading = $state(false);
   let loadedFavoriteScope = '';
@@ -54,6 +56,17 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
   const activeTaskCount = $derived(downloadStore.activeTasks.length + uploadStore.activeTasks.length);
   const accountDisplayName = $derived(
     authStore.displayName ?? authStore.username ?? $t('common.unknown'),
+  );
+  const connectedServerEndpoint = $derived(
+    (serverStateStore.remoteAddress ?? '').trim().replace(/^wss?:\/\//i, '').replace(/\/+$/, ''),
+  );
+  const connectedServerLabel = $derived(
+    serverStateStore.serverName?.trim() || connectedServerEndpoint || $t('common.unknown'),
+  );
+  const connectedServerTitle = $derived(
+    connectedServerEndpoint && connectedServerEndpoint !== connectedServerLabel
+      ? `${connectedServerLabel} (${connectedServerEndpoint})`
+      : connectedServerLabel,
   );
   const isAdmin = $derived(canAccessAdministration(authStore.permissions));
   const canApplyLockdown = $derived(
@@ -232,6 +245,12 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
     closeAccountMenu();
     if (!canChangeOwnAvatar) return;
     showAvatarPicker = true;
+  }
+
+  function openServerCertificate() {
+    closeAccountMenu();
+    if (!serverStateStore.connected) return;
+    showServerCertificate = true;
   }
 
   function openAccountMenu(focusFirst = false) {
@@ -474,15 +493,44 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
               {/if}
             </div>
             <span class="explorer-menu-separator"></span>
-            <button data-menu-item role="menuitem" tabindex="-1" onclick={() => { closeAccountMenu(); void goto('/home/settings/account'); }}>
+            <button data-menu-item type="button" role="menuitem" tabindex="-1" onclick={() => { closeAccountMenu(); void goto('/home/settings/account'); }}>
               <Icon name="contactCard" size="18px" /><span>{$t('settings.account.title')}</span>
             </button>
-            <button data-menu-item role="menuitem" tabindex="-1" disabled={accountActionBusy} onclick={handleLogout}>
-              <Icon name="arrowExit" size="18px" /><span>{$t('lockdown.logout')}</span>
-            </button>
-            <button data-menu-item role="menuitem" tabindex="-1" disabled={accountActionBusy} onclick={handleDisconnect}>
-              <Icon name="plugDisconnected" size="18px" /><span>{$t('lockdown.disconnect')}</span>
-            </button>
+            <span class="explorer-menu-separator"></span>
+            {#if serverStateStore.connected}
+              <div class="explorer-account-server" role="presentation">
+                <span class="explorer-account-server__meta" title={connectedServerTitle}>
+                  {#if serverStateStore.revocation?.state === 'unknown'}
+                    <span class="explorer-account-server__warn" aria-hidden="true">
+                      <Icon name="warning" size="14px" tone="warning" />
+                    </span>
+                  {:else}
+                    <span class="explorer-connection-dot connected" aria-hidden="true"></span>
+                  {/if}
+                  <span class="explorer-account-server__name">{connectedServerLabel}</span>
+                </span>
+                <button
+                  data-menu-item
+                  type="button"
+                  class="explorer-account-icon-action"
+                  role="menuitem"
+                  tabindex="-1"
+                  title={$t('settings.connection.serverCertificate.viewAction')}
+                  aria-label={$t('settings.connection.serverCertificate.viewAction')}
+                  onclick={openServerCertificate}
+                >
+                  <Icon name="certificate" size="17px" />
+                </button>
+              </div>
+            {/if}
+            <div class="explorer-account-session-actions" role="presentation">
+              <button data-menu-item type="button" class="explorer-account-session-action" role="menuitem" tabindex="-1" disabled={accountActionBusy} onclick={handleLogout}>
+                <Icon name="arrowExit" size="16px" /><span>{$t('lockdown.logout')}</span>
+              </button>
+              <button data-menu-item type="button" class="explorer-account-session-action" role="menuitem" tabindex="-1" disabled={accountActionBusy} onclick={handleDisconnect}>
+                <Icon name="plugDisconnected" size="16px" /><span>{$t('lockdown.disconnect')}</span>
+              </button>
+            </div>
           </div>
         {/if}
       </div>
@@ -584,6 +632,10 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
   <UserAvatarPicker onClose={() => (showAvatarPicker = false)} />
 {/if}
 
+{#if showServerCertificate}
+  <ServerCertificateDialog onClose={() => (showServerCertificate = false)} />
+{/if}
+
 <style>
   .explorer-shell {
     display: flex;
@@ -635,10 +687,18 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
   .explorer-account-trigger > strong { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; font-weight: 600; }
   .explorer-connection-dot { width: 8px; height: 8px; flex: none; border-radius: 999px; background: var(--explorer-danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--explorer-danger) 15%, transparent); }
   .explorer-connection-dot.connected { background: var(--explorer-success); box-shadow: 0 0 0 3px color-mix(in srgb, var(--explorer-success) 15%, transparent); }
-  .explorer-account-menu { position: absolute; top: calc(100% + 0.45rem); right: 0; z-index: 80; display: grid; min-width: 220px; overflow: hidden; padding: 0.3rem; animation: menu-enter 120ms ease-out both; }
+  .explorer-account-menu { position: absolute; top: calc(100% + 0.45rem); right: 0; z-index: 80; display: grid; min-width: 248px; overflow: hidden; padding: 0.3rem; animation: menu-enter 120ms ease-out both; }
   .explorer-account-menu button { display: flex; align-items: center; gap: 0.65rem; border-radius: var(--borderRadiusMedium); padding: 0.5rem 0.6rem; color: var(--explorer-text); font-size: 0.78rem; text-align: left; }
   .explorer-account-menu button:hover:not(:disabled) { background: var(--explorer-surface-hover); }
   .explorer-account-menu button:disabled { opacity: 0.45; }
+  .explorer-account-server { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; padding: 0.1rem 0.2rem 0.1rem 0.6rem; }
+  .explorer-account-server__meta { display: flex; min-width: 0; align-items: center; gap: 0.5rem; color: var(--explorer-text-muted); font-size: 0.74rem; font-weight: 500; }
+  .explorer-account-server__warn { display: inline-flex; flex: none; color: var(--colorStatusWarningForeground1); }
+  .explorer-account-server__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .explorer-account-menu .explorer-account-icon-action { width: 32px; height: 32px; justify-content: center; padding: 0; color: var(--explorer-text-muted); }
+  .explorer-account-menu .explorer-account-icon-action:hover:not(:disabled) { color: var(--explorer-text); }
+  .explorer-account-session-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem; padding-top: 0.2rem; }
+  .explorer-account-menu .explorer-account-session-action { justify-content: center; gap: 0.42rem; padding: 0.46rem 0.5rem; white-space: nowrap; }
   .explorer-account-summary { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 0.7rem; padding: 0.65rem; }
   .explorer-account-menu .explorer-account-avatar { position: relative; display: grid; width: 42px; height: 42px; place-items: center; overflow: visible; border-radius: 999px; padding: 0; transition: transform 140ms ease, box-shadow 140ms ease; }
   .explorer-account-menu button.explorer-account-avatar:hover { transform: scale(1.04); box-shadow: 0 0 0 3px color-mix(in srgb, var(--explorer-accent) 22%, transparent); }

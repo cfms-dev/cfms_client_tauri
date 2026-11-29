@@ -7,7 +7,7 @@
 //! - **Enforcement disable**: optional flag to skip verification (dev only).
 //! - **mTLS**: optional client certificate + private key.
 
-use cfms_core::Result;
+use cfms_core::{Result, TlsTrustStore};
 use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
 use rustls::crypto::CryptoProvider;
 use rustls::pki_types::pem::PemObject;
@@ -69,6 +69,7 @@ pub struct TlsConfig {
     pub(crate) client: Arc<ClientConfig>,
     pub(crate) roots: Arc<RootCertStore>,
     pub(crate) crl: Arc<crate::crl::CrlService>,
+    pub(crate) trust_store: TlsTrustStore,
     pub(crate) disabled: bool,
 }
 
@@ -83,6 +84,7 @@ impl TlsConfig {
             ),
             roots: Arc::new(RootCertStore::empty()),
             crl: Arc::new(crate::crl::CrlService::new()),
+            trust_store: TlsTrustStore::Disabled,
             disabled: false,
         }
     }
@@ -116,15 +118,19 @@ pub fn build_config_with_identity(
             client: Arc::new(config),
             roots: Arc::new(RootCertStore::empty()),
             crl,
+            trust_store: TlsTrustStore::Disabled,
             disabled: true,
         });
     }
 
     let mut root_store = load_trust_store(ca_dir)?;
 
-    if root_store.is_empty() {
+    let trust_store = if root_store.is_empty() {
         root_store.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-    }
+        TlsTrustStore::WebPkiRoots
+    } else {
+        TlsTrustStore::CustomCa
+    };
 
     let roots = Arc::new(root_store);
     let builder = ClientConfig::builder().with_root_certificates(Arc::clone(&roots));
@@ -139,6 +145,7 @@ pub fn build_config_with_identity(
         client: Arc::new(config),
         roots,
         crl,
+        trust_store,
         disabled: false,
     })
 }

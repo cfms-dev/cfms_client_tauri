@@ -876,6 +876,74 @@ pub async fn get_server_state(
     Ok(build_server_state(&state.inner).await)
 }
 
+/// Inspect the active server connection's TLS metadata and peer certificate chain.
+#[tauri::command]
+pub async fn get_server_certificate_info(
+    state: tauri::State<'_, AppHandleState>,
+) -> Result<Option<cfms_core::ServerCertificateSnapshot>, String> {
+    Ok(cfms_service::session::build_server_certificate_snapshot(&state.inner).await)
+}
+
+/// Export a single certificate from the active server connection as a PEM file.
+///
+/// Desktop prompts the user for a destination path; Android writes into the
+/// configured download directory. Returns `Ok(None)` when the user cancels.
+#[tauri::command]
+pub async fn export_server_certificate_pem(
+    app_handle: tauri::AppHandle,
+    state: tauri::State<'_, AppHandleState>,
+    connection_id: u64,
+    certificate_index: usize,
+) -> Result<Option<String>, String> {
+    let (filename, pem) = cfms_service::session::exportable_server_certificate_pem(
+        &state.inner,
+        connection_id,
+        certificate_index,
+    )
+    .await?;
+
+    #[cfg(not(target_os = "android"))]
+    {
+        use tauri_plugin_dialog::DialogExt;
+
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        app_handle
+            .dialog()
+            .file()
+            .set_file_name(&filename)
+            .add_filter("PEM Certificate", &["pem"])
+            .save_file(move |selected| {
+                let _ = tx.send(selected);
+            });
+
+        let Some(selected) = rx
+            .await
+            .map_err(|_| "Failed to receive save dialog result".to_string())?
+        else {
+            return Ok(None);
+        };
+
+        let target_path = selected
+            .into_path()
+            .map_err(|e| format!("Selected destination is not a writable file path: {e}"))?;
+        tokio::fs::write(&target_path, pem.as_bytes())
+            .await
+            .map_err(|e| format!("Failed to write certificate file: {e}"))?;
+        Ok(Some(target_path.to_string_lossy().into_owned()))
+    }
+
+    #[cfg(target_os = "android")]
+    {
+        let root = super::transfer_helpers::download_root(&app_handle)?;
+        let target_path =
+            cfms_service::files::download_paths::prepare_named_file(&root, &filename)?;
+        tokio::fs::write(&target_path, pem.as_bytes())
+            .await
+            .map_err(|e| format!("Failed to write certificate file: {e}"))?;
+        Ok(Some(target_path.to_string_lossy().into_owned()))
+    }
+}
+
 /// Get the authenticated user's two-factor authentication status.
 #[tauri::command]
 pub async fn get_2fa_status(

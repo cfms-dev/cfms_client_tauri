@@ -87,6 +87,7 @@ export const ICON_CATEGORIES = {
     folder_open: {},
   },
   identityAndSecurity: {
+    certificate: {},
     contact_card: {},
     fingerprint: {},
     inprivate_account: {},

@@ -16,6 +16,7 @@ vi.mock('#lib/api.ts', async (original) => ({
   setupPreferenceDek: mocks.setup, getServerState: mocks.server, loadUserPreference: mocks.preferences,
   getAuthStatus: vi.fn().mockImplementation(async () => status), checkCachedAvatar: vi.fn().mockResolvedValue(null), getUserAvatar: vi.fn().mockResolvedValue(null),
   reloadTasksForUser: mocks.tasks, getDownloadTasks: vi.fn().mockResolvedValue([]), validateFileShortcuts: vi.fn().mockResolvedValue(undefined),
+  getServerCertificateInfo: vi.fn().mockResolvedValue(null),
 }));
 vi.mock('#lib/features/settings/appearance.svelte.ts', () => ({ appearanceStore: { load: mocks.loadAppearance } }));
 vi.mock('$app/navigation', () => ({ goto: mocks.goto }));
@@ -145,5 +146,14 @@ describe('dual-method sign-in', () => {
     expect(mocks.tasks).toHaveBeenCalled();
     expect(mocks.unlock).not.toHaveBeenCalled();
     expect(mocks.setup).not.toHaveBeenCalled();
+  });
+
+  it('offers the server certificate button beside keyboard shortcuts in the top toolbar when connected', async () => {
+    render(LoginPage);
+    const certButton = screen.getByRole('button', { name: 'View server certificate' });
+    const shortcutsButton = screen.getByRole('button', { name: 'Show keyboard shortcuts' });
+    expect(certButton.parentElement).toBe(shortcutsButton.parentElement);
+    await fireEvent.click(certButton);
+    expect(await screen.findByRole('dialog', { name: 'Server certificate' })).toBeTruthy();
   });
 });

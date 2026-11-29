@@ -83,6 +83,135 @@ pub async fn build_server_state(inner: &crate::state::AppState) -> serde_json::V
     })
 }
 
+/// Build a frontend-safe snapshot of the active connection's TLS certificate chain.
+pub async fn build_server_certificate_snapshot(
+    inner: &crate::state::AppState,
+) -> Option<cfms_core::ServerCertificateSnapshot> {
+    let conn = {
+        let connection = inner.conn.read().await;
+        connection.as_ref().filter(|c| !c.is_closed()).cloned()
+    }?;
+    let tls = conn.tls_info();
+    let server_address = inner
+        .server_address
+        .read()
+        .await
+        .clone()
+        .unwrap_or_default();
+    let server_name = inner.server_name.read().await.clone();
+
+    Some(cfms_core::ServerCertificateSnapshot {
+        connection_id: conn.id(),
+        server_address,
+        server_name,
+        verification_disabled: tls.verification_disabled,
+        trust_store: tls.trust_store,
+        protocol_version: tls.protocol_version.clone(),
+        cipher_suite: tls.cipher_suite.clone(),
+        revocation: conn.revocation_status(),
+        certificates: tls.certificates.clone(),
+    })
+}
+
+/// Extract a suggested PEM filename and PEM body for a certificate on the active connection.
+///
+/// Requires `connection_id` to match the live primary connection so a silent reconnect
+/// never exports a certificate from a different session than the one being inspected.
+pub async fn exportable_server_certificate_pem(
+    inner: &crate::state::AppState,
+    connection_id: u64,
+    certificate_index: usize,
+) -> Result<(String, String), String> {
+    let conn = {
+        let connection = inner.conn.read().await;
+        connection.as_ref().filter(|c| !c.is_closed()).cloned()
+    }
+    .ok_or_else(|| "Not connected to a server".to_string())?;
+
+    if conn.id() != connection_id {
+        return Err(
+            "The server connection changed; reload certificate details and try again".into(),
+        );
+    }
+
+    let der = conn
+        .peer_certificate_der(certificate_index)
+        .ok_or_else(|| "Certificate is no longer available on the active connection".to_string())?;
+
+    let pem = cfms_transport::certificate::encode_certificate_pem(der);
+    let server_address = inner.server_address.read().await.clone();
+    let cert_meta = conn
+        .tls_info()
+        .certificates
+        .iter()
+        .find(|entry| entry.index == certificate_index);
+    let filename =
+        suggested_certificate_filename(server_address.as_deref(), cert_meta, certificate_index);
+
+    Ok((filename, pem))
+}
+
+fn extract_server_host(address: &str) -> Option<&str> {
+    let authority = address
+        .trim()
+        .strip_prefix("wss://")
+        .or_else(|| address.trim().strip_prefix("ws://"))
+        .unwrap_or(address.trim());
+    let authority = authority.split('/').next().unwrap_or(authority);
+    if let Some(rest) = authority.strip_prefix('[') {
+        rest.split(']').next().filter(|value| !value.is_empty())
+    } else {
+        authority
+            .split(':')
+            .next()
+            .filter(|value| !value.is_empty())
+    }
+}
+
+fn suggested_certificate_filename(
+    server_address: Option<&str>,
+    cert: Option<&cfms_core::ServerCertificateInfo>,
+    index: usize,
+) -> String {
+    let host_part = server_address
+        .and_then(extract_server_host)
+        .map(ToOwned::to_owned)
+        .unwrap_or_else(|| "server".to_string());
+    let label_part = cert
+        .and_then(|entry| {
+            entry
+                .subject
+                .common_name
+                .as_deref()
+                .or(entry.subject.organization.as_deref())
+        })
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(ToOwned::to_owned)
+        .unwrap_or_else(|| match cert.map(|entry| entry.role) {
+            Some(cfms_core::CertificateRole::Leaf) => "server".to_string(),
+            Some(cfms_core::CertificateRole::Root) => "root-ca".to_string(),
+            Some(cfms_core::CertificateRole::Intermediate) => format!("intermediate-{index}"),
+            None => format!("certificate-{index}"),
+        });
+
+    let stem = if label_part.eq_ignore_ascii_case(&host_part) {
+        host_part
+    } else {
+        format!("{host_part}-{label_part}")
+    };
+    let sanitized = crate::files::download_paths::sanitize_name(&stem)
+        .replace(' ', "-")
+        .trim_matches('-')
+        .to_string();
+    let base = if sanitized.is_empty() {
+        "server-certificate".to_string()
+    } else {
+        sanitized
+    };
+    format!("{base}.pem")
+}
+
 /// Convenience helper: extract (connection, username, token) from app state.
 pub async fn get_connection_auth(
     state: &crate::state::AppState,
@@ -159,5 +288,70 @@ pub async fn clear_connection_state(state: &crate::state::AppState) {
     {
         let mut key = state.client_key_path.write().await;
         *key = None;
+    }
+}
+
+#[cfg(test)]
+mod certificate_tests {
+    use super::*;
+    use crate::state::AppState;
+
+    #[tokio::test]
+    async fn snapshot_and_export_require_an_active_connection() {
+        let state = AppState::new();
+        assert!(build_server_certificate_snapshot(&state).await.is_none());
+        let error = exportable_server_certificate_pem(&state, 1, 0)
+            .await
+            .unwrap_err();
+        assert!(error.contains("Not connected"));
+    }
+
+    #[test]
+    fn builds_safe_certificate_filenames_from_server_address_and_subject() {
+        let leaf = cfms_core::ServerCertificateInfo {
+            index: 0,
+            role: cfms_core::CertificateRole::Leaf,
+            is_ca: false,
+            is_self_signed: false,
+            version: 3,
+            serial_number: "01".into(),
+            subject: cfms_core::DistinguishedNameInfo {
+                common_name: Some("cfms.example.com".into()),
+                organization: None,
+                organizational_unit: None,
+                country: None,
+                state_or_province: None,
+                locality: None,
+                formatted: "CN=cfms.example.com".into(),
+            },
+            issuer: cfms_core::DistinguishedNameInfo {
+                common_name: Some("Example CA".into()),
+                organization: None,
+                organizational_unit: None,
+                country: None,
+                state_or_province: None,
+                locality: None,
+                formatted: "CN=Example CA".into(),
+            },
+            not_before: 100,
+            not_after: 200,
+            subject_alt_names: vec![],
+            signature_algorithm: "SHA-256 with RSA".into(),
+            public_key_algorithm: "RSA".into(),
+            public_key_bits: Some(2048),
+            key_usage: vec![],
+            extended_key_usage: vec![],
+            crl_distribution_points: vec![],
+            sha256_fingerprint: "AA".into(),
+        };
+
+        assert_eq!(
+            suggested_certificate_filename(Some("wss://cfms.example.com:5104"), Some(&leaf), 0),
+            "cfms.example.com.pem"
+        );
+        assert_eq!(
+            suggested_certificate_filename(Some("wss://[::1]:5104"), None, 1),
+            "1-certificate-1.pem"
+        );
     }
 }

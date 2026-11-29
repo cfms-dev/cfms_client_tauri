@@ -26,6 +26,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod certificate;
 pub mod connector;
 pub mod crl;
 mod crl_fetch;

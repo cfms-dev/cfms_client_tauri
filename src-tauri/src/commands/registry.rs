@@ -91,6 +91,8 @@ pub(crate) fn handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Sen
         super::auth_connection::disconnect,
         super::auth_connection::get_auth_status,
         super::auth_connection::get_server_state,
+        super::auth_connection::get_server_certificate_info,
+        super::auth_connection::export_server_certificate_pem,
         super::settings::refresh_connection_security,
         super::auth_connection::get_2fa_status,
         super::auth_connection::setup_2fa,
