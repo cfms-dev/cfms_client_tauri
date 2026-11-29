@@ -300,7 +300,7 @@
       <div><span>{$t('manage.userId')}</span><code>{value}</code></div>
       <FluentButton appearance="subtle" iconOnly data-preview-action
         aria-label={$t('manage.copyUserId')} title={$t('manage.copyUserId')} onclick={copy}
-      ><Icon name={copied ? 'check' : 'contentCopy'} size="18px" /></FluentButton>
+      ><Icon name={copied ? 'checkmark' : 'copy'} size="18px" /></FluentButton>
     </div>
     <div class="user-preview__summary" aria-live="polite">
       {#if info}

@@ -228,7 +228,7 @@ describe('audit user preview', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Copy user ID' }));
     expect(error).toHaveBeenCalledWith('Failed to copy user ID.');
     expect(screen.getByRole('dialog')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Copy user ID' }).querySelector('[data-icon="contentCopy"]')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Copy user ID' }).querySelector('[data-icon="copy"]')).toBeTruthy();
     await tick();
   });
 
@@ -238,15 +238,15 @@ describe('audit user preview', () => {
     const button = screen.getByRole('button', { name: 'Copy user ID' });
     await fireEvent.click(button);
     await vi.advanceTimersByTimeAsync(0);
-    expect(button.querySelector('[data-icon="check"]')).toBeTruthy();
+    expect(button.querySelector('[data-icon="checkmark"]')).toBeTruthy();
     expect(notificationStore.entries).toHaveLength(0);
 
     await vi.advanceTimersByTimeAsync(1000);
     await fireEvent.click(button);
     await vi.advanceTimersByTimeAsync(1000);
-    expect(button.querySelector('[data-icon="check"]')).toBeTruthy();
+    expect(button.querySelector('[data-icon="checkmark"]')).toBeTruthy();
     await vi.advanceTimersByTimeAsync(600);
-    expect(button.querySelector('[data-icon="contentCopy"]')).toBeTruthy();
+    expect(button.querySelector('[data-icon="copy"]')).toBeTruthy();
     expect(writeText).toHaveBeenCalledTimes(2);
     expect(notificationStore.entries).toHaveLength(0);
   });

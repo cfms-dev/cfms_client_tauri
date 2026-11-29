@@ -333,7 +333,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
             appearance="outline"
             class="action-button action-button--secondary"
           >
-            <Icon name="close" size="18px" />
+            <Icon name="dismiss" size="18px" />
             <span>{$t('common.cancel')}</span>
           </FluentButton>
           <FluentButton data-fluent-owner="routes-home-settings-account-page"
@@ -347,7 +347,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
             {#if nicknameBusy}
               <ProgressRing size={17} strokeWidth={2.2} label={$t('common.saving')} tone="inherit" />
             {:else}
-              <Icon name="check" size="18px" />
+              <Icon name="checkmark" size="18px" />
             {/if}
             <span>{$t(nicknameBusy ? 'common.saving' : 'common.save')}</span>
           </FluentButton>
@@ -369,7 +369,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
           disabled={loading || !serverStateStore.connected}
           onclick={refreshProfile}
         >
-          <Icon name="refresh" size="16px" />
+          <Icon name="arrowClockwise" size="16px" />
           <span>{$t('settings.account.retry')}</span>
         </FluentButton>
       </div>
@@ -381,7 +381,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
     <section class="account-section profile-section" aria-labelledby="account-basic-title">
       <h2 id="account-basic-title">{$t('settings.account.basicInfo')}</h2>
       <dl class="profile-fields">
-        <div class="profile-id"><dt>{$t('settings.account.userId')}</dt><dd><code>{info.user_id}</code><IconButton icon="contentCopy" label={$t('manage.copyUserId')} onclick={copyUserId} /></dd></div>
+        <div class="profile-id"><dt>{$t('settings.account.userId')}</dt><dd><code>{info.user_id}</code><IconButton icon="copy" label={$t('manage.copyUserId')} onclick={copyUserId} /></dd></div>
         {#each profileFields as field}<div><dt>{field.label}</dt><dd>{field.value}</dd></div>{/each}
       </dl>
       <p class="section-hint">{$t('settings.account.lastLoginHint')}</p>
@@ -389,7 +389,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
     <section class="account-section profile-section" aria-labelledby="account-groups-title">
       <h2 id="account-groups-title">{$t('settings.account.groups')} <span class="section-count">{info.groups?.length ?? 0}</span></h2>
       {#if info.groups?.length}
-        <ul class="group-list">{#each [...info.groups].sort() as group (group)}<li><Icon name="groups" size="18px" /><span>{group}</span></li>{/each}</ul>
+        <ul class="group-list">{#each [...info.groups].sort() as group (group)}<li><Icon name="people" size="18px" /><span>{group}</span></li>{/each}</ul>
       {:else}<p class="section-hint">{$t('settings.account.noGroups')}</p>{/if}
     </section>
     <div class="account-section profile-section"><AccountPermissions {info} /></div>
@@ -402,7 +402,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
       onclick={() => goto('/home/settings/authentication')}
       appearance="subtle"
       class="action-button action-button--secondary"
-    ><Icon name="passkey" size="18px" />{$t('authManagement.title')}</FluentButton>
+    ><Icon name="key" size="18px" />{$t('authManagement.title')}</FluentButton>
   </section>
   </div>
 </div>

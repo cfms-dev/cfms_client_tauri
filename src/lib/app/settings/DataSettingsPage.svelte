@@ -51,7 +51,7 @@
         appearance="subtle"
         class="reset-app-button"
       >
-        <Icon name="restartAlt" size="19px" />
+        <Icon name="arrowCounterclockwise" size="19px" />
         {$t('settings.localData.openAction')}
       </FluentButton>
     </section>

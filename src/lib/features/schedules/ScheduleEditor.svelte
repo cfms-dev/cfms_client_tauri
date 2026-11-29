@@ -176,13 +176,13 @@
       class="icon-button"
       iconOnly
     >
-      <Icon name="close" size="19px" />
+      <Icon name="dismiss" size="19px" />
     </FluentButton>
   </header>
 
   {#if editingUnavailableTask}
     <div class="editor-warning" role="alert">
-      <span class="cfms-icon-text__icon"><Icon name="warningAmber" size="19px" /></span>
+      <span class="cfms-icon-text__icon"><Icon name="warning" size="19px" /></span>
       <span>{$t('schedules.taskUnavailableEdit')}</span>
     </div>
   {/if}

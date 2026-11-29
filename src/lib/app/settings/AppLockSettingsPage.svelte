@@ -280,7 +280,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
   <SettingsPageHeader
     title={$t('appLock.settings.title')}
     description={$t('appLock.settings.description')}
-    icon="lockPerson"
+    icon="personLock"
     resetDisabled={busy !== null}
     onReset={resetAppLock}
   />
@@ -358,7 +358,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
         </div>
         {#if appLockStore.hasPin}
           <span class="inline-flex items-center gap-1 rounded-full bg-md3-primary-container px-3 py-1 text-xs font-medium text-md3-on-primary-container">
-            <Icon name="done" size="16px" />
+            <Icon name="checkmark" size="16px" />
             {$t('common.enabled')}
           </span>
         {/if}
@@ -372,7 +372,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
           appearance="subtle"
           class="app-lock-action app-lock-action--primary"
         >
-          <Icon name="pin" size="18px" />
+          <Icon name="numberSymbol" size="18px" />
           {appLockStore.hasPin ? $t('appLock.settings.changePin') : $t('appLock.settings.setPin')}
         </FluentButton>
         {#if appLockStore.hasPin}
@@ -410,10 +410,10 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
               class:bg-md3-surface-container-high={!appLockStore.biometricAvailable}
               class:text-md3-on-surface-variant={!appLockStore.biometricAvailable}
             >
-              <Icon name={appLockStore.biometricAvailable ? 'verified' : 'warningAmber'} size="16px" />
+              <Icon name={appLockStore.biometricAvailable ? 'shieldCheckmark' : 'warning'} size="16px" />
               {biometricStatus}
             </span>
-            <IconButton icon="refresh" label={$t('common.refresh')} disabled={busy !== null} onclick={refreshBiometricAvailability} />
+            <IconButton icon="arrowClockwise" label={$t('common.refresh')} disabled={busy !== null} onclick={refreshBiometricAvailability} />
             <MdSwitch
               checked={appLockStore.settings.biometricEnabled}
               disabled={!appLockStore.biometricAvailable || busy !== null}
@@ -444,10 +444,10 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
             class:bg-md3-surface-container-high={!appLockStore.platformAvailable}
             class:text-md3-on-surface-variant={!appLockStore.platformAvailable}
           >
-            <Icon name={appLockStore.platformAvailable ? 'verified' : 'warningAmber'} size="16px" />
+            <Icon name={appLockStore.platformAvailable ? 'shieldCheckmark' : 'warning'} size="16px" />
             {platformStatus}
           </span>
-          <IconButton icon="refresh" label={$t('common.refresh')} disabled={busy !== null} onclick={() => appLockStore.refreshPlatformAvailability()} />
+          <IconButton icon="arrowClockwise" label={$t('common.refresh')} disabled={busy !== null} onclick={() => appLockStore.refreshPlatformAvailability()} />
         </div>
       </div>
 
@@ -456,7 +456,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
           {#each appLockStore.settings.platformCredentials as credential}
             <div class="flex items-center gap-3 bg-md3-surface-container-high px-3 py-2.5">
               <span class="text-md3-primary-emphasis">
-                <Icon name="passkey" size="22px" />
+                <Icon name="key" size="22px" />
               </span>
               <div class="min-w-0 flex-1">
                 <p class="truncate text-sm font-medium text-md3-on-surface">
@@ -491,7 +491,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
           appearance="subtle"
           class="app-lock-action app-lock-action--primary"
         >
-          <Icon name="passkey" size="18px" />
+          <Icon name="key" size="18px" />
           {$t('appLock.settings.addPlatform')}
         </FluentButton>
       </div>
@@ -541,7 +541,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
           appearance="subtle"
           class="pin-setup-cancel mt-7"
         >
-          <Icon name="arrowBack" size="20px" />
+          <Icon name="arrowLeft" size="20px" />
           {$t('common.cancel')}
         </FluentButton>
       </div>

@@ -174,7 +174,7 @@
         class="explorer-command-button explorer-details-close"
         iconOnly
       >
-        <Icon name="close" size="17px" />
+        <Icon name="dismiss" size="17px" />
       </FluentButton>
     </header>
 

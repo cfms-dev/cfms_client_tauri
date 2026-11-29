@@ -245,7 +245,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
     <ViewportScaleFrame inlinePadding={40} blockPadding={136} mobileBlockPadding={36}>
       <div class="app-lock-content flex flex-col items-center text-center">
         <div class="mb-8 rounded-[2rem] bg-white/12 p-5 shadow-2xl shadow-black/20">
-          <Icon name="lock" size="64px" />
+          <Icon name="lockClosed" size="64px" />
         </div>
 
         <h2 class="text-3xl font-light tracking-normal sm:text-4xl" style="font-family: var(--font-md3-sans);">
@@ -302,7 +302,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
                 {#if verificationMethod === 'platform'}
                   <ProgressRing size={18} strokeWidth={2.5} label={$t('common.verifying')} />
                 {:else}
-                  <Icon name="passkey" size={compactSecondaryUnlocks ? '22px' : '20px'} />
+                  <Icon name="key" size={compactSecondaryUnlocks ? '22px' : '20px'} />
                 {/if}
                 {#if !compactSecondaryUnlocks}
                   <span>{$t('appLock.unlock.platformButton')}</span>
@@ -332,7 +332,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
             appearance="subtle"
             class="app-lock-flat-button"
           >
-            <Icon name="logout" size="20px" />
+            <Icon name="arrowExit" size="20px" />
             {$t('appLock.unlock.logoutAndDisconnect')}
           </FluentButton>
         </div>

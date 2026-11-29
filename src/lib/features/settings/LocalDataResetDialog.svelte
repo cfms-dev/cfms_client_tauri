@@ -40,7 +40,7 @@
         class="flex items-start gap-3 rounded-xl border border-md3-error/40 bg-md3-error-container/35 p-4"
         role="alert"
       >
-        <span class="cfms-icon-text__icon shrink-0 text-md3-error"><Icon name="warningAmber" size="24px" /></span>
+        <span class="cfms-icon-text__icon shrink-0 text-md3-error"><Icon name="warning" size="24px" /></span>
         <div class="space-y-1">
           <p class="text-sm font-semibold text-md3-on-error-container">{$t('settings.localData.irreversible')}</p>
           <p class="text-xs leading-5 text-md3-on-surface-variant">
@@ -85,7 +85,7 @@
           {#if busy}
             <ProgressRing size={16} strokeWidth={2} label={$t('settings.localData.clearing')} />
           {:else}
-            <Icon name="restartAlt" size="18px" />
+            <Icon name="arrowCounterclockwise" size="18px" />
           {/if}
           {$t(busy ? 'settings.localData.clearing' : 'settings.localData.confirmAction')}
         </DialogActionButton>

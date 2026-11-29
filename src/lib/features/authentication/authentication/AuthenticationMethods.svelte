@@ -86,12 +86,12 @@
     {/each}
   </section>
   <section class="auth-method" aria-labelledby="auth-totp-heading">
-    <div class="auth-method-heading"><Icon name="verifiedUser" size="22px" /><div class="auth-grow"><h2 id="auth-totp-heading">{$t('authManagement.totpName')}</h2><p>{$t('authManagement.totpHelp')}</p></div></div>
+    <div class="auth-method-heading"><Icon name="personSquareCheckmark" size="22px" /><div class="auth-grow"><h2 id="auth-totp-heading">{$t('authManagement.totpName')}</h2><p>{$t('authManagement.totpHelp')}</p></div></div>
     {#each inventory.credentials.filter((c) => c.method === 'totp' && c.active) as credential (credential.credential_id)}<p class="auth-usage">{usage(credential.credential_id)}</p>{/each}
     {@render authenticator()}
   </section>
   <section class="auth-method" aria-labelledby="auth-keys-heading">
-    <div class="auth-method-heading"><Icon name="passkey" size="22px" /><div class="auth-grow"><h2 id="auth-keys-heading">{$t('authentication.publickey')}</h2><p>{$t('authManagement.publickeyHelp')}</p></div><DialogActionButton disabled={!writable} onclick={() => { adding = !adding; }} aria-expanded={adding}>{$t(adding ? 'authManagement.cancelAddKey' : 'authManagement.addKey')}</DialogActionButton></div>
+    <div class="auth-method-heading"><Icon name="key" size="22px" /><div class="auth-grow"><h2 id="auth-keys-heading">{$t('authentication.publickey')}</h2><p>{$t('authManagement.publickeyHelp')}</p></div><DialogActionButton disabled={!writable} onclick={() => { adding = !adding; }} aria-expanded={adding}>{$t(adding ? 'authManagement.cancelAddKey' : 'authManagement.addKey')}</DialogActionButton></div>
     <ul class="auth-key-list">
       {#each inventory.credentials.filter((c) => c.method === 'publickey') as credential (credential.credential_id)}
         {@const localKey = findManagedKey(credential)}
@@ -136,7 +136,7 @@
             {:else}
               <div class="auth-generate-copy auth-generate-copy--warning">
                 <span class="cfms-icon-text__icon" aria-hidden="true">
-                  <Icon name="warningAmber" size="16px" />
+                  <Icon name="warning" size="16px" />
                 </span>
                 <p role="status" class="auth-notice">{$t('authManagement.generateUnavailable')}</p>
               </div>

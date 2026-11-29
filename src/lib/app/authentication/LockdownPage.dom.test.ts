@@ -115,10 +115,10 @@ describe('lockdown page authentication states', () => {
     expect(screen.queryByRole('button', { name: 'lockdown.logout' })).toBeNull();
 
     const disconnectButton = screen.getByRole('button', { name: 'lockdown.disconnect' });
-    expect(disconnectButton.querySelector('[data-icon="linkOff"]')).toBeTruthy();
+    expect(disconnectButton.querySelector('[data-icon="linkDismiss"]')).toBeTruthy();
 
     const backButton = screen.getByRole('button', { name: 'lockdown.backToSignIn' });
-    expect(backButton.querySelector('[data-icon="arrowBack"]')).toBeTruthy();
+    expect(backButton.querySelector('[data-icon="arrowLeft"]')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'lockdown.quit' })).toBeTruthy();
 
     await fireEvent.click(backButton);

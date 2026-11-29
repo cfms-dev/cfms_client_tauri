@@ -51,7 +51,7 @@
       {
         id: 'editor-undo',
         label: $t('codeEditor.undo'),
-        icon: 'undo',
+        icon: 'arrowUndo',
         shortcuts: shortcuts.undo,
         disabled: !canEdit || !state.canUndo,
         onSelect: () => runCodeEditorUndo(editorView),
@@ -59,7 +59,7 @@
       {
         id: 'editor-redo',
         label: $t('codeEditor.redo'),
-        icon: 'redo',
+        icon: 'arrowRedo',
         shortcuts: shortcuts.redo,
         disabled: !canEdit || !state.canRedo,
         onSelect: () => runCodeEditorRedo(editorView),
@@ -76,7 +76,7 @@
       {
         id: 'editor-copy',
         label: $t('codeEditor.copy'),
-        icon: 'contentCopy',
+        icon: 'copy',
         shortcuts: shortcuts.copy,
         disabled: !state.hasSelection,
         onSelect: () => runCodeEditorCopy(editorView),
@@ -84,7 +84,7 @@
       {
         id: 'editor-paste',
         label: $t('codeEditor.paste'),
-        icon: 'paste',
+        icon: 'clipboardPaste',
         shortcuts: shortcuts.paste,
         disabled: !canEdit,
         onSelect: () => runCodeEditorPaste(editorView),
@@ -92,7 +92,7 @@
       {
         id: 'editor-select-all',
         label: $t('codeEditor.selectAll'),
-        icon: 'selectAll',
+        icon: 'selectAllOn',
         shortcuts: shortcuts.selectAll,
         disabled: state.isEmpty,
         onSelect: () => runCodeEditorSelectAll(editorView),
@@ -101,7 +101,7 @@
       {
         id: 'editor-format',
         label: formatLabel ?? $t('codeEditor.format'),
-        icon: 'wandStars',
+        icon: 'wand',
         shortcuts: shortcuts.format,
         hidden: !hasFormat,
         disabled: !canEdit || formatDisabled,

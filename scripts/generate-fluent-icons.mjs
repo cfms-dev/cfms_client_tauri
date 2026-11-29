@@ -1,46 +1,133 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ICON_MAP } from '../src/lib/shared/fluent/icon-map.ts';
+import { ICON_CATEGORIES } from '../src/lib/shared/fluent/icon-registry.ts';
 
-const packageRoot = new URL('../node_modules/@fluentui/svg-icons/icons/', import.meta.url);
-const imports = new Map();
-const duotoneSlugs = new Set([
-  'folder_add', 'folder_arrow_up', 'folder_arrow_right',
-  'copy', 'shield_settings', 'password_reset', 'person_circle',
-]);
-// Primary means the main subject, independently of which part carries brand color.
-const brandPrimarySlugs = new Set(['copy', 'person_circle']);
-const duotoneImports = new Map();
-function duotoneAsset(slug, size) {
-  const file = `${slug}_${size}.svg`;
-  if (!existsSync(new URL('../src/lib/shared/fluent/assets/duotone/' + file, import.meta.url))) {
-    throw new Error('Missing duotone icon: ' + file);
+const DEFAULT_PACKAGE_ROOT = new URL('../node_modules/@fluentui/svg-icons/icons/', import.meta.url);
+const DEFAULT_DUOTONE_ROOT = new URL('../src/lib/shared/fluent/assets/duotone/', import.meta.url);
+const DEFAULT_TARGET = fileURLToPath(new URL('../src/lib/shared/fluent/icons.generated.ts', import.meta.url));
+
+/** Convert a `@fluentui/svg-icons` snake_case slug into a canonical camelCase `IconName`. */
+export function slugToIconName(slug) {
+  return slug.replace(/_([a-z0-9])/g, (_, char) => char.toUpperCase());
+}
+
+/** Validate category sorting and 1:1 uniqueness across the icon registry, returning flat entries. */
+export function flattenIconRegistry(categories) {
+  const seenSlugs = new Map();
+  const seenNames = new Map();
+  const entries = [];
+
+  for (const [category, specs] of Object.entries(categories)) {
+    const slugs = Object.keys(specs);
+    for (let index = 0; index < slugs.length; index++) {
+      const slug = slugs[index];
+      if (!/^[a-z0-9]+(?:_[a-z0-9]+)*$/.test(slug)) {
+        throw new Error(`Invalid Fluent icon slug "${slug}" in category "${category}". Use snake_case.`);
+      }
+      if (index > 0 && slugs[index - 1].localeCompare(slug) > 0) {
+        throw new Error(
+          `Icon category "${category}" is not sorted alphabetically: "${slugs[index - 1]}" should come after "${slug}".`,
+        );
+      }
+      if (seenSlugs.has(slug)) {
+        throw new Error(
+          `Duplicate Fluent icon slug "${slug}" in "${category}" (already registered in "${seenSlugs.get(slug)}").`,
+        );
+      }
+      const name = slugToIconName(slug);
+      if (seenNames.has(name)) {
+        throw new Error(
+          `Icon name collision "${name}" from "${slug}" in "${category}" (collides with "${seenNames.get(name)}").`,
+        );
+      }
+      seenSlugs.set(slug, category);
+      seenNames.set(name, slug);
+      entries.push({ category, slug, name, spec: specs[slug] ?? {} });
+    }
   }
-  if (!duotoneImports.has(file)) duotoneImports.set(file, 'duotone' + duotoneImports.size);
-  return duotoneImports.get(file);
+
+  return entries;
 }
-function asset(slug, size, style) {
-  const sizes = [...new Set([size, 24, 20, 48])];
-  const styles = [...new Set([style, 'regular'])];
-  const file = styles.flatMap((variant) => sizes.map((dimension) => `${slug}_${dimension}_${variant}.svg`))
-    .find((candidate) => existsSync(new URL(candidate, packageRoot)));
-  if (!file) throw new Error('Missing Fluent icon: ' + slug);
-  if (!imports.has(file)) imports.set(file, 'svg' + imports.size);
-  return imports.get(file);
+
+/** Build the TypeScript source for `icons.generated.ts` from validated icon categories. */
+export function buildGeneratedIconsModule(
+  categories = ICON_CATEGORIES,
+  {
+    packageRoot = DEFAULT_PACKAGE_ROOT,
+    duotoneRoot = DEFAULT_DUOTONE_ROOT,
+    assetExists = (url) => existsSync(url),
+  } = {},
+) {
+  const entries = flattenIconRegistry(categories);
+  const imports = new Map();
+  const duotoneImports = new Map();
+
+  function duotoneAsset(slug, size) {
+    const file = `${slug}_${size}.svg`;
+    if (!assetExists(new URL(file, duotoneRoot))) {
+      throw new Error(`Missing duotone icon: ${file}`);
+    }
+    if (!duotoneImports.has(file)) duotoneImports.set(file, `duotone${duotoneImports.size}`);
+    return duotoneImports.get(file);
+  }
+
+  function asset(slug, size, style) {
+    const sizes = [...new Set([size, 24, 20, 48])];
+    const styles = [...new Set([style, 'regular'])];
+    const file = styles
+      .flatMap((variant) => sizes.map((dimension) => `${slug}_${dimension}_${variant}.svg`))
+      .find((candidate) => assetExists(new URL(candidate, packageRoot)));
+    if (!file) throw new Error(`Missing Fluent icon: ${slug}`);
+    if (!imports.has(file)) imports.set(file, `svg${imports.size}`);
+    return imports.get(file);
+  }
+
+  const variantLines = entries.map(({ slug, name, spec }) => {
+    const duotonePart = spec.duotone
+      ? `, duotone: ${duotoneAsset(slug, 24)}, smallDuotone: ${duotoneAsset(slug, 20)}, primaryTone: '${spec.duotone}'`
+      : '';
+    return (
+      `  ${name}: { regular: ${asset(slug, 24, 'regular')}, filled: ${asset(slug, 24, 'filled')}`
+      + `, small: ${asset(slug, 20, 'regular')}, smallFilled: ${asset(slug, 20, 'filled')}${duotonePart} },`
+    );
+  });
+
+  const rawImports = [...imports].map(
+    ([file, varName]) => `import ${varName} from '@fluentui/svg-icons/icons/${file}?raw';`,
+  );
+  const rawDuotoneImports = [...duotoneImports].map(
+    ([file, varName]) => `import ${varName} from './assets/duotone/${file}?raw';`,
+  );
+
+  return (
+    '// Generated by pnpm assets:fluent. Edit fluent/icon-registry.ts.\n'
+    + rawImports.join('\n')
+    + (rawDuotoneImports.length ? '\n' + rawDuotoneImports.join('\n') : '')
+    + '\n\nexport const ICON_VARIANTS = {\n'
+    + variantLines.join('\n')
+    + '\n} as const;\n'
+  );
 }
-const entries = Object.entries(ICON_MAP).map(([key, slug]) =>
-  '  ' + key + ': { regular: ' + asset(slug, 24, 'regular') + ', filled: ' + asset(slug, 24, 'filled')
-  + ', small: ' + asset(slug, 20, 'regular') + ', smallFilled: ' + asset(slug, 20, 'filled')
-  + (duotoneSlugs.has(slug) ? ', duotone: ' + duotoneAsset(slug, 24) + ', smallDuotone: ' + duotoneAsset(slug, 20)
-    + ", primaryTone: '" + (brandPrimarySlugs.has(slug) ? 'brand' : 'neutral') + "'" : '') + ' },',
-);
-const output = '// Generated by pnpm assets:fluent. Edit fluent/icon-map.ts.\n'
-  + [...imports].map(([file, name]) => "import " + name + " from '@fluentui/svg-icons/icons/" + file + "?raw';").join('\n')
-  + '\n' + [...duotoneImports].map(([file, name]) => "import " + name + " from './assets/duotone/" + file + "?raw';").join('\n')
-  + '\n\nexport const ICON_VARIANTS = {\n' + entries.join('\n') + '\n} as const;\n';
-const target = fileURLToPath(new URL('../src/lib/shared/fluent/icons.generated.ts', import.meta.url));
-if (process.argv.includes('--check')) {
-  if (readFileSync(target, 'utf8') !== output) throw new Error('Fluent icons are stale. Run pnpm assets:fluent.');
-} else {
+
+/** Generate or verify `icons.generated.ts` synchronously. Returns whether the file changed. */
+export function syncFluentIcons({ checkOnly = false, target = DEFAULT_TARGET } = {}) {
+  const output = buildGeneratedIconsModule(ICON_CATEGORIES);
+  const current = existsSync(target) ? readFileSync(target, 'utf8') : null;
+  if (checkOnly) {
+    if (current !== output) {
+      throw new Error('Fluent icons are stale. Run pnpm assets:fluent.');
+    }
+    return false;
+  }
+  if (current === output) return false;
   writeFileSync(target, output);
+  return true;
+}
+
+const isDirectRun = process.argv[1]
+  && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isDirectRun) {
+  syncFluentIcons({ checkOnly: process.argv.includes('--check') });
 }

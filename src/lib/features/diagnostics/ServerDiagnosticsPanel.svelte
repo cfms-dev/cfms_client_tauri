@@ -52,7 +52,7 @@
       {#if loading}
         <ProgressRing size={17} strokeWidth={2.4} label={$t('diagnostics.loading')} />
       {:else}
-        <Icon name="refresh" size="18px" />
+        <Icon name="arrowClockwise" size="18px" />
       {/if}
       {diagnostics ? $t('diagnostics.refresh') : $t('diagnostics.load')}
     </FluentButton>
@@ -60,7 +60,7 @@
 
   {#if error}
     <div class="load-error" role="alert">
-      <span class="cfms-icon-text__icon"><Icon name="errorFilled" size="20px" /></span>
+      <span class="cfms-icon-text__icon"><Icon name="errorCircle" size="20px" /></span>
       <div>
         <strong>{$t('diagnostics.loadFailed')}</strong>
         <p>{error}</p>
@@ -89,7 +89,7 @@
       </section>
 
       <section class="diagnostic-group">
-        <h3><Icon name="bugReport" size="18px" />{$t('diagnostics.runtime')}</h3>
+        <h3><Icon name="bug" size="18px" />{$t('diagnostics.runtime')}</h3>
         <dl>
           <div><dt>{$t('diagnostics.python')}</dt><dd>{diagnostics.runtime.python_implementation} {diagnostics.runtime.python_version}</dd></div>
           <div><dt>OpenSSL</dt><dd>{diagnostics.runtime.openssl_version}</dd></div>
@@ -99,7 +99,7 @@
       </section>
 
       <section class="diagnostic-group">
-        <h3><Icon name="storage" size="18px" />{$t('diagnostics.services')}</h3>
+        <h3><Icon name="database" size="18px" />{$t('diagnostics.services')}</h3>
         <dl>
           <div><dt>{$t('diagnostics.database')}</dt><dd>{diagnostics.database.dialect} · {diagnostics.database.driver}</dd></div>
           <div><dt>{$t('diagnostics.storage')}</dt><dd>{diagnostics.providers.storage}</dd></div>
@@ -115,7 +115,7 @@
       </section>
 
       <section class="diagnostic-group">
-        <h3><Icon name="extensions" size="18px" />{$t('diagnostics.components')}</h3>
+        <h3><Icon name="puzzlePiece" size="18px" />{$t('diagnostics.components')}</h3>
         <dl>
           {#each componentVersions as [name, version] (name)}
             <div><dt>{name}</dt><dd>{version}</dd></div>
@@ -124,7 +124,7 @@
       </section>
 
       <section class="diagnostic-group diagnostic-group--wide">
-        <h3><Icon name="extensions" size="18px" />{$t('diagnostics.extensions')}</h3>
+        <h3><Icon name="puzzlePiece" size="18px" />{$t('diagnostics.extensions')}</h3>
         {#if diagnostics.extensions.length === 0}
           <p class="empty-copy">{$t('diagnostics.noExtensions')}</p>
         {:else}

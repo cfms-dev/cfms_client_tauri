@@ -379,7 +379,7 @@
   <div class="permission-workspace">
     <header class="permission-overview">
       <span class="permission-overview-icon">
-        <Icon name="adminPanelSettings" size="21px" />
+        <Icon name="shieldSettings" size="21px" />
       </span>
       <div class="permission-overview-copy">
         <p>{description}</p>
@@ -399,14 +399,14 @@
           class="refresh-button"
           iconOnly
         >
-          <Icon name="refresh" size="18px" />
+          <Icon name="arrowClockwise" size="18px" />
         </FluentButton>
       {/if}
     </header>
 
     {#if error}
       <div class="workspace-error" role="alert">
-        <span class="cfms-icon-text__icon" style="--cfms-icon-line-height: 16px"><Icon name="errorFilled" size="17px" /></span>
+        <span class="cfms-icon-text__icon" style="--cfms-icon-line-height: 16px"><Icon name="errorCircle" size="17px" /></span>
         <p>{error}</p>
       </div>
     {/if}
@@ -460,12 +460,12 @@
             },
           })}</span>
         {:else}
-          <Icon name="checkCircle" size="16px" />
+          <Icon name="checkmarkCircle" size="16px" />
           <span>{$t('manage.permissionNoUnsavedChanges')}</span>
         {/if}
         {#if hasInvalidEntries}
           <span class="footer-validation">
-            <Icon name="errorFilled" size="14px" />
+            <Icon name="errorCircle" size="14px" />
             {$t('manage.permissionResolveErrorsBeforeSave')}
           </span>
         {/if}
@@ -483,7 +483,7 @@
             <ProgressRing size={16} strokeWidth={2.4} label={$t('common.saving')} />
             {$t('common.saving')}
           {:else}
-            <Icon name="done" size="16px" />
+            <Icon name="checkmark" size="16px" />
             {$t('manage.saveAllPermissionChanges')}
           {/if}
         </DialogActionButton>

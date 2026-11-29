@@ -129,7 +129,7 @@
         class="cfms-control-action explorer-command-button lockdown-cancel-button"
         iconOnly
       >
-        <Icon name="close" size="18px" />
+        <Icon name="dismiss" size="18px" />
       </FluentButton>
     </form>
   {/if}
@@ -166,9 +166,9 @@
     {#if busy}
       <ProgressRing size={17} strokeWidth={2.5} label={primaryLabel} />
     {:else if editorMode}
-      <Icon name="check" size="19px" />
+      <Icon name="checkmark" size="19px" />
     {:else}
-      <Icon name="security" size="18px" filled={active} />
+      <Icon name="shieldLock" size="18px" filled={active} />
     {/if}
   </button>
 </div>

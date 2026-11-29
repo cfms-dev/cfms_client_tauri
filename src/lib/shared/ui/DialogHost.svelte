@@ -98,7 +98,7 @@
               {#each dialogStore.current.details as detail (detail.label)}
                 <div class="choice-conflict-item">
                   <span class="choice-conflict-icon">
-                    <Icon name={detail.kind === 'directory' ? 'folder' : 'filePresent'} size="22px" />
+                    <Icon name={detail.kind === 'directory' ? 'folder' : 'document'} size="22px" />
                   </span>
                   <span class="choice-conflict-copy">
                     <span class="choice-conflict-name">{detail.label}</span>
@@ -132,7 +132,7 @@
               class={`choice-action choice-action--${choice.intent ?? 'neutral'}${choice.description ? '' : ' choice-action--compact'}${index > 0 ? ' choice-action--divided' : ''}`}
             >
               <span class="choice-action-icon">
-                <Icon name={choice.icon ?? (choice.intent === 'danger' ? 'refresh' : 'block')} size="22px" />
+                <Icon name={choice.icon ?? (choice.intent === 'danger' ? 'arrowClockwise' : 'prohibited')} size="22px" />
               </span>
               <span class="choice-action-copy">
                 <span class="choice-action-label">{choice.label}</span>
@@ -140,7 +140,7 @@
                   <span class="choice-action-description">{choice.description}</span>
                 {/if}
               </span>
-              <Icon name="breadcrumbSep" size="20px" class="choice-action-arrow" />
+              <Icon name="chevronRight" size="20px" class="choice-action-arrow" />
             </button>
           {/each}
         </div>
@@ -160,7 +160,7 @@
               : ''
             }`} aria-hidden="true">
               {#if applyChoiceToAll}
-                <Icon name="check" size="14px" />
+                <Icon name="checkmark" size="14px" />
               {/if}
             </span>
             <span>{dialogStore.current.applyToAllLabel}</span>

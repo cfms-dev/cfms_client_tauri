@@ -121,7 +121,7 @@
         </span>
       {:else if value.length > 0}
         <button class="file-address__action" type="button" title={$t('common.clear')} aria-label={$t('common.clear')} onclick={clearInput}>
-          <Icon name="close" size="18px" />
+          <Icon name="dismiss" size="18px" />
         </button>
       {/if}
     </form>

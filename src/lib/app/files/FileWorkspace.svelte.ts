@@ -1465,7 +1465,7 @@ export function createFileWorkspace() {
       {
         id: 'download-selected',
         label: translator.current('files.downloadSelected'),
-        icon: 'download',
+        icon: 'arrowDownload',
         visible: canDownloadSelection,
         disabled: batchBusy,
         run: handleDownloadSelected,
@@ -1481,7 +1481,7 @@ export function createFileWorkspace() {
       {
         id: 'move-selected',
         label: translator.current('files.moveSelected'),
-        icon: 'driveFileMove',
+        icon: 'folderArrowRight',
         visible: canMoveSelection,
         disabled: batchBusy,
         run: handleMoveSelected,
@@ -1513,21 +1513,21 @@ export function createFileWorkspace() {
       {
         id: 'new-folder',
         label: translator.current('files.createFolder'),
-        icon: 'createNewFolder',
+        icon: 'folderAdd',
         visible: canCreateDirectoryInCurrentFolder,
         run: handleCreateFolder,
       },
       {
         id: 'upload-files',
         label: translator.current('files.uploadFiles'),
-        icon: 'uploadFile',
+        icon: 'documentArrowUp',
         visible: canCreateDocumentInCurrentFolder,
         run: handleUploadFiles,
       },
       {
         id: 'upload-folder',
         label: translator.current('files.uploadFolder'),
-        icon: 'folderUpload',
+        icon: 'folderArrowUp',
         visible: canCreateDirectoryInCurrentFolder,
         run: handleUploadFolder,
       },
@@ -1535,7 +1535,7 @@ export function createFileWorkspace() {
       {
         id: 'selection-mode',
         label: translator.current('files.select'),
-        icon: 'checklist',
+        icon: 'taskListSquareLtr',
         compact: true,
         active: selectMode,
         dividerBefore: true,
@@ -1544,7 +1544,7 @@ export function createFileWorkspace() {
       {
         id: 'select-all',
         label: allVisibleSelected ? translator.current('files.selectNone') : translator.current('files.selectAll'),
-        icon: allVisibleSelected ? 'clearAll' : 'selectAll',
+        icon: allVisibleSelected ? 'dismissCircle' : 'selectAllOn',
         active: allVisibleSelected,
         visible: selectMode,
         disabled: totalVisibleSelectable === 0,
@@ -1568,7 +1568,7 @@ export function createFileWorkspace() {
       {
         id: 'trash',
         label: translator.current('workspace.recycleBin'),
-        icon: 'deleteSweep',
+        icon: 'delete',
         compact: true,
         visible: canListDeletedInCurrentFolder,
         dividerBefore: true,
@@ -1740,7 +1740,7 @@ export function createFileWorkspace() {
     if (totalSelected > 1) {
       detailModel = {
         title: translator.current('workspace.selectedItems', { values: { count: totalSelected } }),
-        icon: 'checklist',
+        icon: 'taskListSquareLtr',
         rows: [
           { label: translator.current('files.directory'), value: String(selectedFolderIds.size) },
           { label: translator.current('files.document'), value: String(selectedDocumentIds.size) },
@@ -1767,7 +1767,7 @@ export function createFileWorkspace() {
       detailModel = {
         title: selectedDocument.title,
         subtitle: translator.current('files.document'),
-        icon: 'filePresent',
+        icon: 'document',
         rows: [
           { label: translator.current('files.documentId'), value: selectedDocument.id },
           { label: translator.current('files.size'), value: formatBytes(selectedDocument.size) },
@@ -1776,7 +1776,7 @@ export function createFileWorkspace() {
       };
       return;
     }
-    detailModel = { title: selectedName, icon: selectedFolder ? 'folder' : 'filePresent', loading: true, rows: [] };
+    detailModel = { title: selectedName, icon: selectedFolder ? 'folder' : 'document', loading: true, rows: [] };
     try {
       if (selectedFolder) {
         const info = await getDirectoryInfo(selectedFolder.id);
@@ -1798,7 +1798,7 @@ export function createFileWorkspace() {
         detailModel = {
           title: info.title ?? selectedDocument.title,
           subtitle: translator.current('files.document'),
-          icon: 'filePresent',
+          icon: 'document',
           rows: [
             { label: translator.current('files.documentId'), value: info.document_id ?? selectedDocument.id },
             { label: translator.current('files.size'), value: formatBytes(info.size ?? selectedDocument.size) },
@@ -1811,7 +1811,7 @@ export function createFileWorkspace() {
       }
     } catch (detailError) {
       if (requestId !== detailRequestId) return;
-      detailModel = { title: selectedName, icon: selectedFolder ? 'folder' : 'filePresent', error: formatUserFacingError(detailError), rows: [] };
+      detailModel = { title: selectedName, icon: selectedFolder ? 'folder' : 'document', error: formatUserFacingError(detailError), rows: [] };
     }
   }
 
@@ -1874,7 +1874,7 @@ export function createFileWorkspace() {
         {
           id: 'download-selection',
           label: translator.current('files.downloadSelected'),
-          icon: 'download',
+          icon: 'arrowDownload',
           hidden: !canDownloadSelection,
           disabled: batchBusy,
           onSelect: handleDownloadSelected,
@@ -1882,7 +1882,7 @@ export function createFileWorkspace() {
         {
           id: 'move-selection',
           label: translator.current('files.moveSelected'),
-          icon: 'driveFileMove',
+          icon: 'folderArrowRight',
           hidden: !canMoveSelection,
           disabled: batchBusy,
           onSelect: handleMoveSelected,
@@ -1917,7 +1917,7 @@ export function createFileWorkspace() {
           id: 'refresh-current-directory',
           shortcuts: FILE_SHORTCUTS.refresh,
           label: translator.current('common.refresh'),
-          icon: 'refresh',
+          icon: 'arrowClockwise',
           onSelect: async () => {
             await loadDirectory(currentFolderId);
           },
@@ -1927,21 +1927,21 @@ export function createFileWorkspace() {
           id: 'create-directory-here',
           shortcuts: FILE_SHORTCUTS.createFolder,
           label: translator.current('files.createFolder'),
-          icon: 'createNewFolder',
+          icon: 'folderAdd',
           hidden: !canCreateDirectoryInCurrentFolder,
           onSelect: handleCreateFolder,
         },
         {
           id: 'upload-folder-here',
           label: translator.current('files.uploadFolder'),
-          icon: 'folderUpload',
+          icon: 'folderArrowUp',
           hidden: !canCreateDirectoryInCurrentFolder,
           onSelect: handleUploadFolder,
         },
         {
           id: 'upload-files-here',
           label: translator.current('files.uploadFiles'),
-          icon: 'uploadFile',
+          icon: 'documentArrowUp',
           hidden: !canCreateDocumentInCurrentFolder,
           onSelect: handleUploadFiles,
         },
@@ -1978,14 +1978,14 @@ export function createFileWorkspace() {
           id: 'download-document',
           shortcuts: FILE_SHORTCUTS.activate,
           label: translator.current('common.download'),
-          icon: 'download',
+          icon: 'arrowDownload',
           hidden: !hasEffectiveOp(mask, EFFECTIVE_OP.READ_CONTENT),
           onSelect: () => handleDownload(doc),
         },
         {
           id: 'favorite-document',
           label: favorite ? translator.current('files.removeFavorite') : translator.current('files.addFavorite'),
-          icon: favorite ? 'star' : 'starOutline',
+          icon: favorite ? 'star' : 'star',
           iconFilled: favorite,
           onSelect: () => handleToggleFavorite(record, !favorite),
         },
@@ -2001,7 +2001,7 @@ export function createFileWorkspace() {
         {
           id: 'move-document',
           label: translator.current('files.move'),
-          icon: 'driveFileMove',
+          icon: 'folderArrowRight',
           hidden: !hasEffectiveOp(mask, EFFECTIVE_OP.REPARENT),
           onSelect: () => handleMoveDocument(doc),
         },
@@ -2027,7 +2027,7 @@ export function createFileWorkspace() {
         {
           id: 'edit-document-tags',
           label: translator.current('files.editTags'),
-          icon: 'label',
+          icon: 'tag',
           hidden: !hasEffectiveOp(mask, EFFECTIVE_OP.WRITE_METADATA),
           onSelect: () => handleEditDocumentTags(doc),
         },
@@ -2035,7 +2035,7 @@ export function createFileWorkspace() {
         {
           id: 'upload-document-revision',
           label: translator.current('files.uploadNewVersion'),
-          icon: 'uploadFile',
+          icon: 'documentArrowUp',
           hidden: !hasEffectiveOp(mask, EFFECTIVE_OP.WRITE_CONTENT),
           onSelect: () => handleUploadNewVersion(doc),
         },
@@ -2073,7 +2073,7 @@ export function createFileWorkspace() {
       {
         id: 'download-folder',
         label: translator.current('common.download'),
-        icon: 'download',
+        icon: 'arrowDownload',
         hidden: !hasEffectiveOp(mask, EFFECTIVE_OP.LIST_DIRECTORY),
         disabled: batchBusy,
         onSelect: () => handleDownloadFolder(folder),
@@ -2081,7 +2081,7 @@ export function createFileWorkspace() {
       {
         id: 'favorite-folder',
         label: favorite ? translator.current('files.removeFavorite') : translator.current('files.addFavorite'),
-        icon: favorite ? 'star' : 'starOutline',
+        icon: favorite ? 'star' : 'star',
         iconFilled: favorite,
         onSelect: () => handleToggleFavorite(record, !favorite),
       },
@@ -2097,7 +2097,7 @@ export function createFileWorkspace() {
       {
         id: 'move-folder',
         label: translator.current('files.move'),
-        icon: 'driveFileMove',
+        icon: 'folderArrowRight',
         hidden: !hasEffectiveOp(mask, EFFECTIVE_OP.REPARENT),
         onSelect: () => handleMoveFolder(folder),
       },
@@ -3021,7 +3021,7 @@ export function createFileWorkspace() {
               value: 'overwrite',
               label: translator.current('files.uploadConflictOverwrite'),
               description: translator.current('files.uploadConflictOverwriteHint'),
-              icon: 'refresh',
+              icon: 'arrowClockwise',
               intent: 'danger',
             },
             {
@@ -3035,7 +3035,7 @@ export function createFileWorkspace() {
               value: 'skip',
               label: translator.current('files.uploadConflictSkip'),
               description: translator.current('files.uploadConflictSkipHint'),
-              icon: 'block',
+              icon: 'prohibited',
               intent: 'neutral',
             },
           ],
@@ -3386,7 +3386,7 @@ export function createFileWorkspace() {
   }
 
   function sortIcon(field: SortField): IconName {
-    if (sortField !== field) return 'swapVert';
+    if (sortField !== field) return 'arrowSort';
     return sortDirection === 'asc' ? 'arrowSortUp' : 'arrowSortDown';
   }
 
@@ -3414,9 +3414,9 @@ export function createFileWorkspace() {
   }
 
   function sortFieldIcon(field: SortField): IconName {
-    if (field === 'name') return 'sortByAlpha';
-    if (field === 'modified') return 'calendarToday';
-    return 'storage';
+    if (field === 'name') return 'textSortAscending';
+    if (field === 'modified') return 'calendar';
+    return 'database';
   }
 
   function sortTitle(field: SortField) {

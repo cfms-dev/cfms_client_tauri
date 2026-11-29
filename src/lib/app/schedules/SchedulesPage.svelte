@@ -409,14 +409,14 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
             {$t('schedules.noAvailableTaskTypes')}
           </span>
         {/if}
-        <IconButton icon="refresh" label={$t('common.refresh')} disabled={loading || editorMode !== null} onclick={() => void refreshAll()} />
+        <IconButton icon="arrowClockwise" label={$t('common.refresh')} disabled={loading || editorMode !== null} onclick={() => void refreshAll()} />
       </div>
     {/if}
   </header>
 
   {#if !canView}
     <section class="unavailable-state">
-      <span class="cfms-icon-text__icon"><Icon name="lock" size="23px" /></span>
+      <span class="cfms-icon-text__icon"><Icon name="lockClosed" size="23px" /></span>
       <div><h2>{$t('schedules.unavailableTitle')}</h2><p>{$t('schedules.unavailableDescription')}</p></div>
     </section>
   {:else}
@@ -438,7 +438,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
                   class="cfms-control-action"
                   iconOnly
                 >
-                  <Icon name="close" size="16px" />
+                  <Icon name="dismiss" size="16px" />
                 </FluentButton>
               </span>
             {/if}
@@ -452,19 +452,19 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
 
         {#if loadError}
           <div class="load-state error-state" role="alert">
-            <span class="cfms-icon-text__icon"><Icon name="errorFilled" size="22px" /></span>
+            <span class="cfms-icon-text__icon"><Icon name="errorCircle" size="22px" /></span>
             <div><strong>{$t('schedules.loadFailed')}</strong><p>{loadError}</p></div>
             <FluentButton data-fluent-owner="routes-home-schedules-page"
               type="button"
               onclick={() => void refreshAll()}
               appearance="subtle"
-            ><Icon name="refresh" size="16px" />{$t('common.retry')}</FluentButton>
+            ><Icon name="arrowClockwise" size="16px" />{$t('common.retry')}</FluentButton>
           </div>
         {:else if loading && schedules.length === 0}
           <div class="load-state"><ProgressRing size={24} label={$t('schedules.loading')} /><span>{$t('schedules.loading')}</span></div>
         {:else if filteredSchedules.length === 0}
           <div class="empty-state">
-            <Icon name="eventUpcoming" size="28px" />
+            <Icon name="calendarClock" size="28px" />
             <h2>{search ? $t('schedules.noMatches') : $t('schedules.emptyTitle')}</h2>
             <p>{search ? $t('schedules.noMatchesHelp') : $t('schedules.emptyDescription')}</p>
             {#if !search && canManage && taskTypes.length > 0}
@@ -533,7 +533,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
             onclick={goPrevious}
             appearance="subtle"
           >
-            <Icon name="navigateBefore" size="19px" />{$t('common.previous')}
+            <Icon name="chevronLeft" size="19px" />{$t('common.previous')}
           </FluentButton>
           <span>{$t('schedules.page', { values: { page: pageNumber } })}</span>
           <FluentButton data-fluent-owner="routes-home-schedules-page"
@@ -542,7 +542,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
             onclick={goNext}
             appearance="subtle"
           >
-            {$t('common.next')}<Icon name="navigateNext" size="19px" />
+            {$t('common.next')}<Icon name="chevronRight" size="19px" />
           </FluentButton>
         </footer>
       </section>
@@ -571,7 +571,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
                 appearance="subtle"
                 class="icon-action"
                 iconOnly
-              ><Icon name="close" size="19px" /></FluentButton>
+              ><Icon name="dismiss" size="19px" /></FluentButton>
             </header>
             <dl>
               <div><dt>{$t('schedules.statusLabel')}</dt><dd>{$t(`schedules.status.${displayStatus(selected)}`)}</dd></div>
@@ -615,7 +615,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
       {:else}
         <aside class="cfms-content-surface inspector inspector-empty" aria-label={$t('schedules.inspectorLabel')}>
           <div class="inspector-scroll inspector-empty-content">
-            <Icon name="eventUpcoming" size="28px" />
+            <Icon name="calendarClock" size="28px" />
             <strong>{$t('schedules.inspectTitle')}</strong>
             <p>{$t('schedules.inspectDescription')}</p>
           </div>

@@ -110,7 +110,7 @@ export function createCodeEditorTheme(
       '.cm-lint-marker-error': {
         content: 'normal',
         ...maskIconStyle(
-          ICON_VARIANTS.errorFilled.smallFilled,
+          ICON_VARIANTS.errorCircle.smallFilled,
           'var(--colorStatusDangerForeground1, var(--color-md3-error))',
         ),
       },
@@ -211,7 +211,7 @@ export function createCodeEditorTheme(
         borderLeft: 'none',
       },
       '.cm-diagnostic-error::before': maskIconStyle(
-        ICON_VARIANTS.errorFilled.smallFilled,
+        ICON_VARIANTS.errorCircle.smallFilled,
         'var(--colorStatusDangerForeground1, var(--color-md3-error))',
       ),
       '.cm-diagnostic-warning::before': maskIconStyle(

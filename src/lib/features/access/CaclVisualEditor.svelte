@@ -130,7 +130,7 @@
           disabled={disabled}
           onclick={insertSelectedTemplate}
         >
-          <Icon name="wandStars" size="16px" />
+          <Icon name="wand" size="16px" />
           {$t('files.cacl.insertTemplate')}
         </FluentButton>
       </div>
@@ -180,7 +180,7 @@
           disabled={disabled}
           onclick={() => addBlankRule('deny')}
         >
-          <Icon name="block" size="16px" />
+          <Icon name="prohibited" size="16px" />
           {$t('files.cacl.addDenyRule')}
         </FluentButton>
       </div>

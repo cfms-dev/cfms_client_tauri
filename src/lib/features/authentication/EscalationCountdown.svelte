@@ -15,7 +15,7 @@
 
 {#if remaining > 0 && authStore.isLoggedIn}
   <span class="escalation-countdown" role="timer" aria-label={$t('authentication.elevated', { values: { time: formatEscalationRemaining(remaining) } })}>
-    <Icon name="adminPanelSettings" size="16px" />
+    <Icon name="shieldSettings" size="16px" />
     <span class="escalation-label">{$t('authentication.elevatedShort')}</span>
     <span>{formatEscalationRemaining(remaining)}</span>
   </span>

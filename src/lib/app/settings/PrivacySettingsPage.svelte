@@ -63,7 +63,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
     <SettingsPageHeader
       title={$t('settings.privacy.title')}
       description={$t('settings.privacy.description')}
-      icon="inPrivateAccount"
+      icon="inprivateAccount"
       resetDisabled={loading}
       onReset={resetPrivacyPreference}
     />
@@ -92,7 +92,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
                  bg-md3-surface-container-high px-3 py-3 text-sm text-md3-on-surface"
         >
           <span class="shrink-0 text-md3-primary-emphasis">
-            <Icon name="lock" size="20px" />
+            <Icon name="lockClosed" size="20px" />
           </span>
           <p class="min-w-0 text-xs text-md3-on-surface-variant">
             {$t('settings.privacy.forcedHint')}

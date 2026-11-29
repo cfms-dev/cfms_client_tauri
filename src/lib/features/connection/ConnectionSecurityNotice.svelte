@@ -17,7 +17,7 @@
 
 <div class="connection-security-notice" class:warning={tone === 'warning'} class:danger={tone === 'danger'} role="status" aria-live="polite">
   <span class="cfms-icon-text__icon">
-    <Icon name={checked ? 'checkCircle' : 'warning'} size="16px" tone={tone === 'warning' ? 'warning' : 'default'} />
+    <Icon name={checked ? 'checkmarkCircle' : 'warning'} size="16px" tone={tone === 'warning' ? 'warning' : 'default'} />
   </span>
   <div class="notice-copy">
     <p class="notice-title">{title}</p>

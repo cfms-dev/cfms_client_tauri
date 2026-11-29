@@ -88,7 +88,7 @@
 <div class="workspace-page settings-page-shell">
   <SettingsPageHeader
     title={$t('settings.storage.title')}
-    icon="storage"
+    icon="database"
     resetDisabled={loading || !preferences}
     onReset={resetStoragePreference}
   />

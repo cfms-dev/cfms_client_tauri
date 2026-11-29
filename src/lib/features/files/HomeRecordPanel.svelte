@@ -62,7 +62,7 @@
       </h2>
     </div>
     {#if records.length > 0}
-      <IconButton icon="playlistRemove" label={clearLabel} tone="danger" size={19} onclick={onClear} />
+      <IconButton icon="dismiss" label={clearLabel} tone="danger" size={19} onclick={onClear} />
     {/if}
   </div>
 
@@ -93,7 +93,7 @@
             onclick={() => onOpen(item)}
           >
             <span class:home-record-accent={item.type === 'directory'} class:text-md3-on-surface-variant={item.type !== 'directory'}>
-              <Icon name={item.type === 'directory' ? 'folder' : 'filePresent'} size="22px" />
+              <Icon name={item.type === 'directory' ? 'folder' : 'document'} size="22px" />
             </span>
             <span class="min-w-0">
               <span class="record-title block truncate text-sm font-medium text-md3-on-surface">{item.name}</span>
@@ -106,12 +106,12 @@
                 {#if opening}
                   <ProgressRing size={16} strokeWidth={2.4} label={loadingLabel} />
                 {:else}
-                  <Icon name={item.type === 'directory' ? 'folderOpen' : 'download'} size="18px" />
+                  <Icon name={item.type === 'directory' ? 'folderOpen' : 'arrowDownload'} size="18px" />
                 {/if}
               </span>
             {/if}
           </button>
-          <IconButton icon="close" label={removeLabel} size={18} onclick={() => onRemove(item)} />
+          <IconButton icon="dismiss" label={removeLabel} size={18} onclick={() => onRemove(item)} />
         </div>
       {/each}
     </div>

@@ -143,9 +143,9 @@ import { notificationStore, type NotificationEntry } from "#lib/shared/notificat
   }
 
   function iconFor(type: NotificationEntry['type']) {
-    if (type === 'success') return 'checkCircle';
-    if (type === 'error') return 'errorFilled';
-    if (type === 'warning') return 'warningAmber';
+    if (type === 'success') return 'checkmarkCircle';
+    if (type === 'error') return 'errorCircle';
+    if (type === 'warning') return 'warning';
     return 'info';
   }
 
@@ -231,12 +231,12 @@ import { notificationStore, type NotificationEntry } from "#lib/shared/notificat
                 aria-controls={expandedIds.has(entry.id) ? `snackbar-details-${entry.id}` : undefined}
                 onclick={() => toggleExpanded(entry.id)}>
                 {entry.items.length}
-                <Icon name={expandedIds.has(entry.id) ? 'expandLess' : 'expandMore'} size={16} />
+                <Icon name={expandedIds.has(entry.id) ? 'chevronUp' : 'chevronDown'} size={16} />
               </FluentButton>
             {/if}
             <FluentButton data-fluent-owner="lib-components-snack-bar-host" appearance="subtle" iconOnly
               aria-label={$t('common.close')} onclick={() => remove(entry.id)}>
-              <Icon name="close" size={20} />
+              <Icon name="dismiss" size={20} />
             </FluentButton>
           </div>
         </div>

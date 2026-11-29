@@ -91,19 +91,19 @@
           value: 'day',
           label: $t('settings.updates.pauseOneDay'),
           description: $t('settings.updates.pauseOneDayHint'),
-          icon: 'calendarToday',
+          icon: 'calendar',
         },
         {
           value: 'week',
           label: $t('settings.updates.pauseSevenDays'),
           description: $t('settings.updates.pauseSevenDaysHint'),
-          icon: 'calendarToday',
+          icon: 'calendar',
         },
         {
           value: 'month',
           label: $t('settings.updates.pauseThirtyDays'),
           description: $t('settings.updates.pauseThirtyDaysHint'),
-          icon: 'schedule',
+          icon: 'clock',
         },
         {
           value: 'indefinite',
@@ -164,7 +164,7 @@
   <SettingsPageHeader
     title={$t('settings.updates.title')}
     description={$t('settings.updates.description')}
-    icon="browserUpdated"
+    icon="windowArrowUp"
     resetDisabled={loading || autoSave.saving}
     onReset={resetSettings}
   />
@@ -183,7 +183,7 @@
         aria-busy={loading || autoSave.saving}
       >
         <span class="status-icon" aria-hidden="true">
-          <Icon name={automaticChecksPaused ? 'pauseCircle' : 'update'} size="22px" />
+          <Icon name={automaticChecksPaused ? 'pauseCircle' : 'arrowSync'} size="22px" />
         </span>
         <span class="status-copy">
           <strong>{automaticCheckStatus}</strong>
@@ -204,7 +204,7 @@
             appearance="subtle"
             class="primary-action"
           >
-            <Icon name="resume" size="18px" />
+            <Icon name="play" size="18px" />
             {$t('settings.updates.resumeAutomaticChecks')}
           </FluentButton>
           <FluentButton data-fluent-owner="routes-home-settings-updates-page"
@@ -214,7 +214,7 @@
             appearance="subtle"
             class="text-action"
           >
-            <Icon name="schedule" size="18px" />
+            <Icon name="clock" size="18px" />
             {$t('settings.updates.changePauseDuration')}
           </FluentButton>
         {:else}
@@ -258,7 +258,7 @@
             onclick={() => applyChannel(item)}
           >
             <span class="channel-icon" aria-hidden="true">
-              <Icon name={channel === item ? 'radioChecked' : 'radioUnchecked'} filled={channel === item} size="20px" />
+              <Icon name={channel === item ? 'radioButton' : 'circle'} filled={channel === item} size="20px" />
             </span>
             <span class="channel-copy">
               <span class="channel-name">{$t(`settings.updates.${item}`)}</span>
@@ -274,7 +274,7 @@
           appearance="outline"
           onclick={() => goto('/home/about')}
         >
-          <Icon name="update" size="18px" />
+          <Icon name="arrowSync" size="18px" />
           {$t('settings.updates.checkInAbout')}
         </FluentButton>
       </div>
@@ -287,7 +287,7 @@
       <a href="/home/settings/github-api">{$t('settings.updates.githubApiLink')}</a>
     </p>
     <p class="update-footnote">
-      <Icon name="verified" size="17px" />
+      <Icon name="shieldCheckmark" size="17px" />
       {$t('settings.updates.signedUpdateHint')}
     </p>
   </div>

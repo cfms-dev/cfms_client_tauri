@@ -54,7 +54,7 @@ function renderTable(
       selectedFolderIds: options.selectedFolderIds ?? new Set<string>(),
       selectedDocumentIds: options.selectedDocumentIds ?? new Set<string>(),
       sortTitle: (field) => field,
-      sortIcon: () => 'swapVert',
+      sortIcon: () => 'arrowSort',
       onSort: vi.fn(),
       onMarqueeSelection,
       onFolderClick,

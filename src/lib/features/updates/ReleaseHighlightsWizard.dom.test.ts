@@ -190,7 +190,7 @@ describe('ReleaseHighlightsWizard', () => {
 
 describe('LottieScene', () => {
   it('loads bundled animation data without a runtime path and plays only once', async () => {
-    render(LottieScene, { props: { loadAnimationData, fallbackIcon: 'download' } });
+    render(LottieScene, { props: { loadAnimationData, fallbackIcon: 'arrowDownload' } });
 
     await waitFor(() => expect(lottieMocks.loadAnimation).toHaveBeenCalledTimes(1));
     const config = lottieMocks.loadAnimation.mock.calls[0][0] as Record<string, unknown>;
@@ -200,7 +200,7 @@ describe('LottieScene', () => {
 
   it('freezes on the final frame when reduced motion is enabled', async () => {
     render(LottieScene, {
-      props: { loadAnimationData, fallbackIcon: 'download', reducedMotion: true },
+      props: { loadAnimationData, fallbackIcon: 'arrowDownload', reducedMotion: true },
     });
 
     await waitFor(() => expect(lottieMocks.loadAnimation).toHaveBeenCalledTimes(1));
@@ -210,7 +210,7 @@ describe('LottieScene', () => {
   });
 
   it('pauses while hidden, resumes when visible, and destroys the player on cleanup', async () => {
-    const result = render(LottieScene, { props: { loadAnimationData, fallbackIcon: 'download' } });
+    const result = render(LottieScene, { props: { loadAnimationData, fallbackIcon: 'arrowDownload' } });
     await waitFor(() => expect(lottieMocks.loadAnimation).toHaveBeenCalledTimes(1));
     lottieMocks.listeners.get('DOMLoaded')?.();
 
@@ -238,17 +238,17 @@ describe('LottieScene', () => {
       throw new Error('missing animation module');
     });
     const { container } = render(LottieScene, {
-      props: { loadAnimationData: rejectedLoader, fallbackIcon: 'download' },
+      props: { loadAnimationData: rejectedLoader, fallbackIcon: 'arrowDownload' },
     });
 
-    await waitFor(() => expect(container.querySelector('[data-icon="download"]')).toBeTruthy());
+    await waitFor(() => expect(container.querySelector('[data-icon="arrowDownload"]')).toBeTruthy());
     expect(lottieMocks.loadAnimation).not.toHaveBeenCalled();
   });
 
   it('shows the composed fallback when Lottie reports invalid data', async () => {
-    const { container } = render(LottieScene, { props: { loadAnimationData, fallbackIcon: 'download' } });
+    const { container } = render(LottieScene, { props: { loadAnimationData, fallbackIcon: 'arrowDownload' } });
     await waitFor(() => expect(lottieMocks.loadAnimation).toHaveBeenCalledTimes(1));
     lottieMocks.listeners.get('data_failed')?.();
-    await waitFor(() => expect(container.querySelector('[data-icon="download"]')).toBeTruthy());
+    await waitFor(() => expect(container.querySelector('[data-icon="arrowDownload"]')).toBeTruthy());
   });
 });

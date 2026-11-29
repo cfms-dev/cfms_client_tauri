@@ -176,7 +176,7 @@
           disabled={disabled}
           onclick={() => pickUser(user.user_id)}
         >
-          <Icon name="manageAccounts" size="15px" />
+          <Icon name="person" size="15px" />
           <span class="suggestion-primary">
             @{user.username}{#if user.nickname} · {user.nickname}{/if}
           </span>
@@ -193,7 +193,7 @@
           disabled={disabled}
           onclick={() => pickGroup(group.name)}
         >
-          <Icon name="groups" size="15px" />
+          <Icon name="people" size="15px" />
           <span class="suggestion-primary">
             {group.name}{#if group.display_name} · {group.display_name}{/if}
           </span>

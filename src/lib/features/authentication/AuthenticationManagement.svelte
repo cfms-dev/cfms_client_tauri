@@ -262,7 +262,7 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
     <div class="auth-heading">
       <div class="auth-toolbar">
         <h2>{$t('authManagement.title')}</h2>
-        <IconButton icon="refresh" label={$t('common.refresh')} disabled={busy || methodBusy || loading} onclick={reload} />
+        <IconButton icon="arrowClockwise" label={$t('common.refresh')} disabled={busy || methodBusy || loading} onclick={reload} />
       </div>
       <p>{$t('authManagement.description')}</p>
     </div>

@@ -106,7 +106,7 @@
                       flex items-center justify-center"
           >
             <span class="text-md3-on-surface-variant">
-              <Icon name="accountCircle" size="64px" />
+              <Icon name="personCircle" size="64px" />
             </span>
           </div>
         {/if}
@@ -142,7 +142,7 @@
               }
             }}
           >
-            {#snippet start()}<Icon name="accountCircle" size={20} />{/snippet}
+            {#snippet start()}<Icon name="personCircle" size={20} />{/snippet}
           </FluentTextInput>
           {#if workspace.fieldErrors.username}
             <p id="login-username-error" role="alert" class="text-xs text-md3-error mt-1 ml-1">
@@ -185,7 +185,7 @@
                 aria-label={workspace.passwordVisible ? $t('login.hidePassword') : $t('login.showPassword')}
               >
                 <Icon
-                  name={workspace.passwordVisible ? "visibility" : "visibility"}
+                  name={workspace.passwordVisible ? "eye" : "eye"}
                   size="18px"
                 />
               </button>
@@ -218,7 +218,7 @@
           >
             <div class="flex items-start gap-2">
               <span class="cfms-icon-text__icon shrink-0"
-                ><Icon name="lockPerson" size="18px" /></span
+                ><Icon name="personLock" size="18px" /></span
               >
               <div>
                 <p class="font-medium">{$t('login.passwordChangeRequired')}</p>
@@ -237,7 +237,7 @@
               onclick={() => (workspace.showChangePassword = true)}
               disabled={workspace.busy}
             >
-              <Icon name="lockPerson" size="16px" />
+              <Icon name="personLock" size="16px" />
               {$t('login.changePassword')}
             </button>
           </div>
@@ -250,7 +250,7 @@
                    text-md3-on-surface text-sm rounded-xl p-3 flex items-start gap-2"
           >
             <span class="cfms-icon-text__icon shrink-0 text-md3-primary-emphasis"
-              ><Icon name="checkCircle" size="16px" /></span
+              ><Icon name="checkmarkCircle" size="16px" /></span
             >
             <span>{workspace.successMessage}</span>
           </div>
@@ -263,7 +263,7 @@
             {$t('common.signingIn')}
           {:else}
             {$t('login.login')}
-            <Icon name="arrowForward" size="19px" />
+            <Icon name="arrowRight" size="19px" />
           {/if}
         </FluentButton>
         </div>

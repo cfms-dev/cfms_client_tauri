@@ -12,14 +12,14 @@
         <SettingsPageHeader
           title={$t('authManagement.title')}
           description={$t('authManagement.description')}
-          icon="passkey"
+          icon="key"
           {onRefresh}
           {refreshDisabled}
         />
       {/snippet}
     </AuthenticationManagement>
   {:else}
-    <SettingsPageHeader title={$t('authManagement.title')} description={$t('authManagement.description')} icon="passkey" />
+    <SettingsPageHeader title={$t('authManagement.title')} description={$t('authManagement.description')} icon="key" />
     <p>{$t('authManagement.signInRequired')}</p>
   {/if}
 </div>

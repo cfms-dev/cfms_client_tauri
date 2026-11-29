@@ -125,7 +125,7 @@
     onclick={() => chooseManaged(key.keyId)}
   >
     <span class="key-picker-icon" aria-hidden="true">
-      <Icon name="passkey" size="22px" />
+      <Icon name="key" size="22px" />
     </span>
     <span class="key-picker-copy">
       <span class="key-picker-title-row">
@@ -157,7 +157,7 @@
       {#if choosingManagedId === key.keyId}
         <ProgressRing size={18} label={$t('common.loading')} />
       {:else if isSelected}
-        <Icon name="checkCircle" filled size="18px" />
+        <Icon name="checkmarkCircle" filled size="18px" />
       {/if}
     </span>
   </button>
@@ -186,7 +186,7 @@
     disabled={disabled || choosing || Boolean(choosingManagedId)}
     aria-describedby={`${id}-help${describedBy ? ` ${describedBy}` : ''}`}
   >
-    <span class="key-picker-icon" aria-hidden="true"><Icon name="passkey" size="22px" /></span>
+    <span class="key-picker-icon" aria-hidden="true"><Icon name="key" size="22px" /></span>
     <span class="key-picker-copy">
       <strong>{externalSelected ? selection?.filename : $t('publicKey.chooseFile')}</strong>
       <span class="key-picker-meta">{externalSelected ? selection?.algorithm : $t('publicKey.fileType')}</span>

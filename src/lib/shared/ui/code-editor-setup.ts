@@ -44,7 +44,7 @@ export const codeEditorSetup: Extension = [
       marker.className = 'cfms-icon';
       marker.setAttribute('aria-hidden', 'true');
       marker.title = open ? 'Fold line' : 'Unfold line';
-      marker.innerHTML = open ? ICONS.expandMore : ICONS.breadcrumbSep;
+      marker.innerHTML = open ? ICONS.chevronDown : ICONS.chevronRight;
       return marker;
     },
   }),

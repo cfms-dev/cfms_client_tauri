@@ -83,7 +83,7 @@ it.each(['/home/settings', '/home/about'])('returns from public %s to connection
   render(WorkspaceLayout, { children: createRawSnippet(() => ({ render: () => '<div>Workspace content</div>' })) });
   const close = screen.getByRole('button', { name: 'Return to connection' });
   expect(close.hasAttribute('icon-only')).toBe(true);
-  expect(close.querySelector('[data-icon="close"]')).toBeTruthy();
+  expect(close.querySelector('[data-icon="dismiss"]')).toBeTruthy();
   expect(close.textContent?.trim()).toBe('');
   expect(close.getAttribute('title')).toBe('Return to connection');
   expect(close.getAttribute('aria-keyshortcuts')).toBe('Escape');

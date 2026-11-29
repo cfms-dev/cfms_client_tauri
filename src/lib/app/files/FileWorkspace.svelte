@@ -65,7 +65,7 @@
     <div class="drop-upload-overlay pointer-events-none absolute inset-3 z-30 grid place-items-center border border-dashed border-md3-primary bg-md3-surface text-center ">
       <div class="grid gap-2 px-6 py-5">
         <span class="text-md3-primary-emphasis">
-          <Icon name="uploadFile" size="36px" />
+          <Icon name="documentArrowUp" size="36px" />
         </span>
         <p class="text-sm font-semibold text-md3-on-surface" style="font-family: var(--font-md3-sans);">
           {$t('files.dropUpload')}
@@ -148,7 +148,7 @@
               class="files-search-clear"
               iconOnly
             >
-              <Icon name="close" size="16px" />
+              <Icon name="dismiss" size="16px" />
             </FluentButton>
           {/if}
         <FluentButton data-fluent-owner="routes-home-files-page"
@@ -284,7 +284,7 @@
     secondary={workspace.statusBarSecondary}
     tone={workspace.directoryLoadPhase === 'partial-error' ? 'danger' : 'default'}
     actionLabel={workspace.directoryLoadPhase === 'partial-error' ? $t('workspace.retryLoading') : ''}
-    actionIcon={workspace.directoryLoadPhase === 'partial-error' ? 'refresh' : undefined}
+    actionIcon={workspace.directoryLoadPhase === 'partial-error' ? 'arrowClockwise' : undefined}
     onAction={workspace.retryDirectoryLoad}
   />
 </div>
@@ -631,7 +631,7 @@
   <ManageListEditorDialog
     title={$t('files.editTagsFor', { values: { name: workspace.documentTagsDialog.title } })}
     description={$t('files.editTagsDescription')}
-    icon="label"
+    icon="tag"
     items={workspace.documentTagsDialog.tags.map((tag) => ({ id: tag, label: tag }))}
     selected={workspace.documentTagsDialog.tags}
     allowAdd={true}
@@ -793,7 +793,7 @@
                       iconOnly
                       aria-label={$t('common.download')}
                     >
-                      <Icon name="download" size="18px" />
+                      <Icon name="arrowDownload" size="18px" />
                     </FluentButton>
                   {/if}
                   {#if !row.revision.is_current && workspace.canSetCurrentRevision}
@@ -806,7 +806,7 @@
                       iconOnly
                       aria-label={$t('files.setCurrentRevision')}
                     >
-                      <Icon name="pushPin" size="18px" />
+                      <Icon name="numberSymbol" size="18px" />
                     </FluentButton>
                   {/if}
                   {#if !row.revision.is_current && workspace.canDeleteRevision}

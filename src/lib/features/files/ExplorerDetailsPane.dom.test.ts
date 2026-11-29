@@ -154,7 +154,7 @@ describe('ExplorerDetailsPane resizing', () => {
 
     await rerender({
       ...props,
-      model: { title: 'Report', icon: 'filePresent', loading: true, rows: [] },
+      model: { title: 'Report', icon: 'document', loading: true, rows: [] },
     });
 
     expect(paneWidth(pane)).toBe('336px');

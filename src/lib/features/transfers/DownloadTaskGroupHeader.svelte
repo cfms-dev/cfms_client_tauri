@@ -61,12 +61,12 @@
   const menuItems = $derived<ContextMenuItem[]>([
     ...transferControlMenu({ count: controlCount, run: action => runAction(action === 'retry' ? onRetry : onCancel), translate: $t, busy: isBusy }),
     { type: 'divider' },
-    { id: 'remove', label: $t('tasks.removeBatchRecords') + ' (' + group.tasks.length + ')', icon: 'clearTransferRecords',
+    { id: 'remove', label: $t('tasks.removeBatchRecords') + ' (' + group.tasks.length + ')', icon: 'broom',
       hidden: !canRemoveRecords, disabled: isBusy, onSelect: () => runAction(onRemoveRecords) },
     { type: 'divider' },
     { id: 'delete', label: $t('tasks.deleteBatchFiles') + ' (' + group.tasks.filter(task => task.status === 'completed').length + ')', icon: 'delete',
       hidden: !canDeleteFiles, disabled: isBusy, danger: true, onSelect: () => runAction(onDeleteFiles) },
-    { id: 'stop', label: $t('tasks.cleanup.active') + ' (' + controlCount('cancel_and_remove') + ')', icon: 'stopAndClearTransfers',
+    { id: 'stop', label: $t('tasks.cleanup.active') + ' (' + controlCount('cancel_and_remove') + ')', icon: 'textBulletListDismiss',
       hidden: !controlCount('cancel_and_remove'), disabled: isBusy, danger: true, onSelect: () => runAction(onStopAndClear) },
   ]);
 
@@ -151,12 +151,12 @@
       {/each}
       <FluentButton appearance="subtle" iconOnly title={moreLabel} aria-label={moreLabel} onclick={openMenu}
         disabled={isBusy || !menuItems.some(item => !('type' in item) && !item.hidden)} aria-haspopup="menu" aria-expanded={menu.open}>
-        <Icon name="more" size="20px" />
+        <Icon name="moreHorizontal" size="20px" />
       </FluentButton>
     {/snippet}
     {#snippet status()}
       <span class="batch-state" class:batch-state-warning={isRateLimited}>
-        {#if isRateLimited}<span class="cfms-icon-text__icon" aria-hidden="true"><Icon name="warningAmber" size="15px" /></span>{/if}
+        {#if isRateLimited}<span class="cfms-icon-text__icon" aria-hidden="true"><Icon name="warning" size="15px" /></span>{/if}
         <span>{statusText || (group.total > 0 && group.completed === group.total ? $t('tasks.completed') : $t('tasks.batchProgressPending'))}</span>
       </span>
     {/snippet}

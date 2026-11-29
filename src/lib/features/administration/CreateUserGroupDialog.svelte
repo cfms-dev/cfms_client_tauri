@@ -65,7 +65,7 @@
   >
     <div class="flex items-start gap-3 rounded-lg border border-md3-outline/60 bg-md3-surface-container-high p-3">
       <span class="rounded-lg bg-md3-primary-container/70 p-2 text-md3-primary-emphasis">
-        <Icon name="groups" size="20px" />
+        <Icon name="people" size="20px" />
       </span>
       <p class="text-sm text-md3-on-surface-variant">{$t('manage.createGroupDescription')}</p>
     </div>
@@ -74,7 +74,7 @@
       <MdOutlinedField inputId={`${outlinedId}-1`} label={$t('manage.groupNamePrompt')} disabled={busy}>
         <div data-outlined-content class="relative">
           <span class="absolute left-3 top-1/2 -translate-y-1/2 text-md3-on-surface-variant">
-            <Icon name="groups" size="18px" />
+            <Icon name="people" size="18px" />
           </span>
           <input id={`${outlinedId}-1`} data-focus-ring="delegated"
             bind:this={groupNameInput}
@@ -106,7 +106,7 @@
 
     {#if error}
       <div class="flex items-start gap-2 rounded-lg border border-md3-error/35 bg-md3-error-container/25 p-3 text-sm text-md3-on-error-container">
-        <span class="cfms-icon-text__icon"><Icon name="errorFilled" size="16px" /></span>
+        <span class="cfms-icon-text__icon"><Icon name="errorCircle" size="16px" /></span>
         <p class="min-w-0 break-words">{error}</p>
       </div>
     {/if}
@@ -124,7 +124,7 @@
           <ProgressRing size={16} strokeWidth={2.4} label={$t('common.saving')} />
           {$t('common.saving')}
         {:else}
-          <Icon name="done" size="16px" />
+          <Icon name="checkmark" size="16px" />
           {$t('common.add')}
         {/if}
       </DialogActionButton>

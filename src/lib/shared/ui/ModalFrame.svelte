@@ -808,7 +808,7 @@
                 title={maximized ? $t('common.restoreDialog') : $t('common.maximizeDialog')}
                 onclick={() => { void toggleMaximized(); }}
               >
-                <Icon name={maximized ? 'restoreDialog' : 'maximizeDialog'} size="18px" />
+                <Icon name={maximized ? 'squareMultiple' : 'maximize'} size="18px" />
               </button>
             {/if}
             <button
@@ -818,7 +818,7 @@
               disabled={!dismissible}
               onclick={onClose}
             >
-              <Icon name="close" size="20px" />
+              <Icon name="dismiss" size="20px" />
             </button>
           </div>
         </div>

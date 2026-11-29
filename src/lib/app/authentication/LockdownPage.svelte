@@ -187,7 +187,7 @@
           appearance="subtle"
           onclick={handleAppLock}
         >
-          <Icon name="lock" size="16px" />
+          <Icon name="lockClosed" size="16px" />
           {$t('appLock.lockNow')}
         </FluentButton>
       {/if}
@@ -203,7 +203,7 @@
 
       <header class="lockdown-status-line">
         <span class="lockdown-symbol" aria-hidden="true">
-          <Icon name="emergencyHome" size="24px" />
+          <Icon name="lockClosed" size="24px" />
         </span>
         <div class="lockdown-status-copy">
           <h1 id="lockdown-title">{$t('lockdown.title')}</h1>
@@ -236,7 +236,7 @@
             {#if authStore.isLoggedIn}
               <Icon name="pauseCircle" size="20px" />
             {:else}
-              <Icon name="warningAmber" size="20px" tone="warning" />
+              <Icon name="warning" size="20px" tone="warning" />
             {/if}
           </span>
           <div class="lockdown-session-copy">
@@ -270,7 +270,7 @@
             {#if busyAction === 'disconnect'}
               <ProgressRing size={16} strokeWidth={2.25} label={$t('common.loadingEllipsis')} />
             {:else}
-              <Icon name="linkOff" size="16px" />
+              <Icon name="linkDismiss" size="16px" />
             {/if}
             {$t('lockdown.disconnect')}
           </FluentButton>
@@ -286,7 +286,7 @@
               {#if busyAction === 'logout'}
                 <ProgressRing size={16} strokeWidth={2.25} label={$t('common.loadingEllipsis')} />
               {:else}
-                <Icon name="logout" size="16px" />
+                <Icon name="arrowExit" size="16px" />
               {/if}
               {$t('lockdown.logout')}
             </FluentButton>
@@ -301,7 +301,7 @@
               {#if busyAction === 'backToSignIn'}
                 <ProgressRing size={16} strokeWidth={2.25} label={$t('common.loadingEllipsis')} />
               {:else}
-                <Icon name="arrowBack" size="16px" />
+                <Icon name="arrowLeft" size="16px" />
               {/if}
               {$t('lockdown.backToSignIn')}
             </FluentButton>
@@ -318,7 +318,7 @@
             {#if busyAction === 'quit'}
               <ProgressRing size={16} strokeWidth={2.25} label={$t('common.loadingEllipsis')} />
             {:else}
-              <Icon name="close" size="16px" />
+              <Icon name="dismiss" size="16px" />
             {/if}
             {$t('lockdown.quit')}
           </FluentButton>

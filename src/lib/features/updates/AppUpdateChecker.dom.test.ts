@@ -121,7 +121,7 @@ describe('AppUpdateChecker', () => {
     const button = await screen.findByRole('button', { name: 'Feature tour' });
 
     expect(button.classList.contains('text-action')).toBe(true);
-    expect(container.querySelector('[data-icon="wandStars"]')).toBeTruthy();
+    expect(container.querySelector('[data-icon="wand"]')).toBeTruthy();
     await fireEvent.click(button);
     expect(onOpenFeatureTour).toHaveBeenCalledTimes(1);
   });

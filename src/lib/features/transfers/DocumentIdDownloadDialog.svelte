@@ -53,7 +53,7 @@
     <form class="space-y-5 p-5" aria-busy={busy} onsubmit={handleSubmit}>
       <div class="flex items-start gap-3 text-md3-on-surface-variant">
         <span class="cfms-icon-text__icon shrink-0 text-md3-primary-emphasis" style="--cfms-icon-line-height: 24px">
-          <Icon name="download" size="22px" />
+          <Icon name="arrowDownload" size="22px" />
         </span>
         <p id="document-id-download-description" class="text-sm leading-6">
           {$t('tasks.downloadByIdDescription')}
@@ -84,7 +84,7 @@
           class="flex items-start gap-2 rounded-lg bg-md3-error-container/55 px-3 py-2.5 text-sm leading-5 text-md3-on-error-container"
           role="alert"
         >
-          <span class="cfms-icon-text__icon shrink-0"><Icon name="errorFilled" size="18px" /></span>
+          <span class="cfms-icon-text__icon shrink-0"><Icon name="errorCircle" size="18px" /></span>
           <span class="min-w-0 break-words">{error}</span>
         </div>
       {/if}
@@ -106,7 +106,7 @@
               label={$t('tasks.downloadByIdSubmitting')}
             />
           {:else}
-            <Icon name="download" size="18px" />
+            <Icon name="arrowDownload" size="18px" />
           {/if}
           {$t(busy ? 'tasks.downloadByIdSubmitting' : 'tasks.downloadByIdAction')}
         </DialogActionButton>

@@ -34,7 +34,7 @@
         appearance="subtle"
         class="text-action"
       >
-        <Icon name={expanded ? 'expandLess' : 'expandMore'} size="18px" />
+        <Icon name={expanded ? 'chevronUp' : 'chevronDown'} size="18px" />
         {expanded ? $t('changelog.showLess') : $t('changelog.showAll')}
       </FluentButton>
     {/if}

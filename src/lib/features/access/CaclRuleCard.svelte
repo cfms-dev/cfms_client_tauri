@@ -167,7 +167,7 @@
       onclick={onToggleExpand}
     >
       <span class="rule-chevron" class:rule-chevron--open={expanded} aria-hidden="true">
-        <Icon name="breadcrumbSep" size="16px" />
+        <Icon name="chevronRight" size="16px" />
       </span>
       <span class="rule-index">#{index + 1}</span>
       <span class="effect-badge" class:effect-badge--deny={rule.effect === 'deny'}>
@@ -198,7 +198,7 @@
         iconOnly
         onclick={onDuplicate}
       >
-        <Icon name="contentCopy" size="16px" />
+        <Icon name="copy" size="16px" />
       </FluentButton>
       <FluentButton
         data-fluent-owner="cacl-rule-card"
@@ -295,7 +295,7 @@
           onclick={() => { showAtomicMatrix = !showAtomicMatrix; }}
         >
           <span class="matrix-chevron" class:matrix-chevron--open={showAtomicMatrix} aria-hidden="true">
-            <Icon name="expandMore" size="15px" />
+            <Icon name="chevronDown" size="15px" />
           </span>
           <span>{$t(showAtomicMatrix ? 'files.cacl.hideAtomicOps' : 'files.cacl.showAtomicOps')}</span>
         </button>
@@ -376,7 +376,7 @@
                     animate:flip={{ duration: isReducedMotionEnabled() ? 0 : 180, easing: cubicOut }}
                     transition:scale={{ start: 0.9, duration: isReducedMotionEnabled() ? 0 : 140, easing: cubicOut }}
                   >
-                    <Icon name={principal.kind === 'user' ? 'manageAccounts' : 'groups'} size="14px" />
+                    <Icon name={principal.kind === 'user' ? 'person' : 'people'} size="14px" />
                     <span title={principal.value}>{formatPrincipalLabel(principal)}</span>
                     <button
                       type="button"
@@ -385,7 +385,7 @@
                       aria-label={$t('files.removeEntry')}
                       onclick={() => removePrincipal(pIdx)}
                     >
-                      <Icon name="close" size="13px" />
+                      <Icon name="dismiss" size="13px" />
                     </button>
                   </span>
                 {/each}
@@ -455,7 +455,7 @@
                   aria-label={$t('common.clear')}
                   onclick={() => patch({ validFrom: null })}
                 >
-                  <Icon name="close" size="15px" />
+                  <Icon name="dismiss" size="15px" />
                 </button>
               {/if}
             {/snippet}
@@ -486,7 +486,7 @@
                   aria-label={$t('common.clear')}
                   onclick={() => patch({ validUntil: null })}
                 >
-                  <Icon name="close" size="15px" />
+                  <Icon name="dismiss" size="15px" />
                 </button>
               {/if}
             {/snippet}

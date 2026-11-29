@@ -346,7 +346,7 @@
                 onmousedown={(event) => event.preventDefault()}
                 onclick={handleClearQuery}
               >
-                <Icon name="close" size="18px" />
+                <Icon name="dismiss" size="18px" />
               </button>
             </div>
           {/if}
@@ -374,7 +374,7 @@
                 onmousedown={(event) => event.preventDefault()}
               >
                 <span class="search-box-submit-icon">
-                  <Icon name="arrowForward" size="18px" />
+                  <Icon name="arrowRight" size="18px" />
                 </span>
               </button>
             </div>
@@ -421,7 +421,7 @@
 
       <div class="search-sort-controls">
         <span class="search-sort-label">
-          <Icon name="sort" size="16px" />
+          <Icon name="arrowSortDownLines" size="16px" />
           <span>{$t('workspace.sort')}</span>
         </span>
         <span class="search-sort-divider" aria-hidden="true"></span>
@@ -532,7 +532,7 @@
                     onclick={() => onSelectDocument(row.document)}
                   >
                     <span class="search-result-icon">
-                      <Icon name="filePresent" size="20px" />
+                      <Icon name="document" size="20px" />
                     </span>
                     <span class="search-result-main">
                       <span class="search-result-name">

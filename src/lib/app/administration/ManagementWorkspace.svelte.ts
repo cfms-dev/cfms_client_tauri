@@ -89,10 +89,10 @@ export function createManagementWorkspace() {
 
   const tabs: ManageTab[] = [
     { key: 'settings', labelKey: 'serverSettings.title', icon: 'appsSettings' },
-    { key: 'accounts', labelKey: 'manage.accounts', icon: 'supervisorAccount' },
-    { key: 'groups', labelKey: 'manage.groups', icon: 'groups' },
-    { key: 'security', labelKey: 'manage.security.title', icon: 'security' },
-    { key: 'logs', labelKey: 'manage.logs', icon: 'article' },
+    { key: 'accounts', labelKey: 'manage.accounts', icon: 'peopleTeam' },
+    { key: 'groups', labelKey: 'manage.groups', icon: 'people' },
+    { key: 'security', labelKey: 'manage.security.title', icon: 'shieldLock' },
+    { key: 'logs', labelKey: 'manage.logs', icon: 'documentText' },
   ];
 
   let activeTab = $state<ManageTabKey>('accounts');
@@ -458,7 +458,7 @@ export function createManagementWorkspace() {
       {
         id: 'copy-user-id',
         label: translator.current('manage.copyUserId'),
-        icon: 'contentCopy',
+        icon: 'copy',
         onSelect: () => handleCopyUserId(user),
       },
       { type: 'divider' },
@@ -480,14 +480,14 @@ export function createManagementWorkspace() {
       {
         id: 'edit-user-groups',
         label: translator.current('manage.editGroups'),
-        icon: 'formatListBulleted',
+        icon: 'textBulletListLtr',
         onSelect: () => handleEditUserGroups(user),
         disabled,
       },
       {
         id: 'edit-user-permissions',
         label: translator.current('manage.editPermissions'),
-        icon: 'adminPanelSettings',
+        icon: 'shieldSettings',
         onSelect: () => handleEditUserPermissions(user),
         disabled,
         hidden: !canSetUserPermissions,
@@ -503,7 +503,7 @@ export function createManagementWorkspace() {
       {
         id: 'change-user-avatar',
         label: translator.current('manage.changeUserAvatar'),
-        icon: 'accountCircle',
+        icon: 'personCircle',
         onSelect: () => handleChangeUserAvatar(user),
         disabled,
         hidden: !canManageUserAvatars,
@@ -511,7 +511,7 @@ export function createManagementWorkspace() {
       {
         id: 'manage-account',
         label: translator.current('manage.accountManagement'),
-        icon: 'manageAccounts',
+        icon: 'person',
         onSelect: () => handleManageAccount(user),
         disabled,
         hidden: !canManageUserStatus && !canManage2fa && !canReadUserAuthentication(user),
@@ -519,7 +519,7 @@ export function createManagementWorkspace() {
       {
         id: 'user-authentication',
         label: translator.current('authManagement.title'),
-        icon: 'passkey',
+        icon: 'key',
         onSelect: () => { activeDialog = { kind: 'user-authentication', user }; },
         disabled,
         hidden: !canReadUserAuthentication(user),
@@ -558,7 +558,7 @@ export function createManagementWorkspace() {
       {
         id: 'edit-group-permissions',
         label: translator.current('manage.setPermissions'),
-        icon: 'adminPanelSettings',
+        icon: 'shieldSettings',
         onSelect: () => handleEditGroupPermissions(group),
         disabled,
       },
@@ -566,7 +566,7 @@ export function createManagementWorkspace() {
       {
         id: 'delete-group',
         label: translator.current('common.delete'),
-        icon: 'groupRemove',
+        icon: 'peopleSubtract',
         onSelect: () => handleDeleteGroup(group),
         disabled,
         danger: true,

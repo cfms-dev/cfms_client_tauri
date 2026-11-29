@@ -122,7 +122,7 @@
 
 {#snippet separator()}
   <span class="cfms-breadcrumb__separator" data-breadcrumb-separator aria-hidden="true">
-    <Icon name="breadcrumbSep" size="14px" />
+    <Icon name="chevronRight" size="14px" />
   </span>
 {/snippet}
 
@@ -167,7 +167,7 @@
         if (event.key === 'ArrowDown') { event.preventDefault(); openOverflow(); }
       }}
     >
-      <Icon name="more" size="16px" />
+      <Icon name="moreHorizontal" size="16px" />
     </button>
   {/if}
 
@@ -199,7 +199,7 @@
 {#if collapseOverflow}
   <div bind:this={measurement} class="cfms-breadcrumb-measure text-sm" aria-hidden="true" inert>
     <span class="cfms-breadcrumb__target cfms-breadcrumb__icon"><Icon name="home" size="16px" /></span>
-    <span class="cfms-breadcrumb__target cfms-breadcrumb__icon"><Icon name="more" size="16px" /></span>
+    <span class="cfms-breadcrumb__target cfms-breadcrumb__icon"><Icon name="moreHorizontal" size="16px" /></span>
     {@render separator()}
     {#each segments as seg, i}
       <span class={i === segments.length - 1 ? 'cfms-breadcrumb__current' : 'cfms-breadcrumb__target'}>{seg.label}</span>

@@ -430,7 +430,7 @@ describe('management audit logs', () => {
     expect(screen.getByRole('button', { name: 'Remove excluded action core.setting.get' })).toBeTruthy();
     const retry = screen.getByRole('button', { name: 'Retry' });
     expect(retry.hasAttribute('icon-only')).toBe(false);
-    expect(retry.querySelector('[data-icon="refresh"]')).toBeTruthy();
+    expect(retry.querySelector('[data-icon="arrowClockwise"]')).toBeTruthy();
     await fireEvent.click(retry);
     await waitFor(() => expect(mocks.viewAuditLogs).toHaveBeenCalledTimes(2));
     expect(mocks.viewAuditLogs).toHaveBeenLastCalledWith(null, 128, [], defaultExclusions);

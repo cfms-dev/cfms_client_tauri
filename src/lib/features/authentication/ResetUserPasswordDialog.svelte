@@ -123,7 +123,7 @@
             iconOnly
             aria-label={$t('dialog.changePassword.generateStrongPassword')}
           >
-            <Icon name="ifl" size="18px" />
+            <Icon name="wand" size="18px" />
           </FluentButton>
           <FluentButton data-fluent-owner="lib-components-reset-user-password-dialog"
             type="button"
@@ -134,7 +134,7 @@
             class="rounded p-1 text-md3-on-surface-variant transition-colors hover:text-md3-on-surface disabled:opacity-45"
             iconOnly
           >
-            <Icon name="visibility" size="18px" />
+            <Icon name="eye" size="18px" />
           </FluentButton>
         {/snippet}
       </MdOutlinedField>
@@ -192,7 +192,7 @@
 
     {#if error}
       <div class="flex items-start gap-2 rounded-lg border border-md3-error/35 bg-md3-error-container/25 p-3 text-sm text-md3-on-error-container">
-        <span class="cfms-icon-text__icon"><Icon name="errorFilled" size="16px" /></span>
+        <span class="cfms-icon-text__icon"><Icon name="errorCircle" size="16px" /></span>
         <p class="min-w-0 break-words">{error}</p>
       </div>
     {/if}
@@ -210,7 +210,7 @@
           <ProgressRing size={16} strokeWidth={2.4} label={$t('common.loadingEllipsis')} />
           {$t('common.saving')}
         {:else}
-          <Icon name="done" size="16px" />
+          <Icon name="checkmark" size="16px" />
           {$t('manage.resetPassword')}
         {/if}
       </DialogActionButton>

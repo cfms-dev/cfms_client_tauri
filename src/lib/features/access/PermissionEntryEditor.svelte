@@ -67,7 +67,7 @@
 <section class="entry-editor-pane" aria-labelledby="permission-rule-editor-title">
   {#if row === null}
     <div class="editor-empty">
-      <span class="editor-empty-icon"><Icon name="rule" size="30px" /></span>
+      <span class="editor-empty-icon"><Icon name="documentBulletList" size="30px" /></span>
       <h3 id="permission-rule-editor-title">{$t('manage.selectPermissionEntryTitle')}</h3>
       <p>{$t('manage.selectPermissionEntryDescription')}</p>
     </div>
@@ -82,7 +82,7 @@
           })}</p>
         </div>
         <button data-fluent-owner="lib-components-permission-entry-editor" bind:this={undoButton} type="button" disabled={disabled} onclick={onUndo}>
-          <Icon name="undo" size="17px" />
+          <Icon name="arrowUndo" size="17px" />
           {$t('manage.undoDeletePermissionEntry')}
         </button>
       </div>
@@ -142,7 +142,7 @@
             </datalist>
             {#if validation?.permission}
               <span id="permission-name-error" class="validation-message" role="alert">
-                <Icon name="errorFilled" size="14px" />
+                <Icon name="errorCircle" size="14px" />
                 {$t('manage.permissionNameRequired')}
               </span>
             {/if}
@@ -160,7 +160,7 @@
                 appearance="subtle"
                 class={((row.entry.granted) ? " active" : '')}
               >
-                <Icon name="approvalDelegation" size="17px" />
+                <Icon name="personArrowRight" size="17px" />
                 <span>{$t('manage.permissionGrant')}</span>
               </FluentButton>
               <FluentButton data-fluent-owner="lib-components-permission-entry-editor"
@@ -171,7 +171,7 @@
                 appearance="subtle"
                 class={((!row.entry.granted) ? " active" : '') + ((!row.entry.granted) ? " danger-active" : '')}
               >
-                <Icon name="block" size="17px" />
+                <Icon name="prohibited" size="17px" />
                 <span>{$t('manage.permissionRevoke')}</span>
               </FluentButton>
             </div>
@@ -189,7 +189,7 @@
                 appearance="subtle"
                 class={((row.startMode === 'immediate') ? " active" : '')}
               >
-                <Icon name="today" size="16px" />
+                <Icon name="calendarToday" size="16px" />
                 <span>{$t('manage.permissionStartImmediately')}</span>
               </FluentButton>
               <FluentButton data-fluent-owner="lib-components-permission-entry-editor"
@@ -200,7 +200,7 @@
                 appearance="subtle"
                 class={((row.startMode === 'specified') ? " active" : '')}
               >
-                <Icon name="eventUpcoming" size="16px" />
+                <Icon name="calendarClock" size="16px" />
                 <span>{$t('manage.permissionStartSpecified')}</span>
               </FluentButton>
             </div>
@@ -217,13 +217,13 @@
               />
             {:else}
               <div class="mode-summary">
-                <Icon name="accessTime" size="16px" />
+                <Icon name="clock" size="16px" />
                 {$t('manage.permissionImmediateSummary')}
               </div>
             {/if}
             {#if validation?.startTime}
               <span id="permission-start-error" class="validation-message" role="alert">
-                <Icon name="errorFilled" size="14px" />
+                <Icon name="errorCircle" size="14px" />
                 {$t('manage.permissionStartInvalid')}
               </span>
             {/if}
@@ -234,7 +234,7 @@
             <span class="field-description">{$t('manage.permissionEndModeHelp')}</span>
             <div class="expiry-switch-row">
               <span class="expiry-switch-label">
-                <Icon name="allInclusive" size="18px" />
+                <Icon name="arrowRepeatAll" size="18px" />
                 <span>{$t('manage.permissionNeverExpires')}</span>
               </span>
               <MdSwitch
@@ -262,7 +262,7 @@
             {/if}
             {#if validation?.endTime}
               <span id="permission-end-error" class="validation-message" role="alert">
-                <Icon name="errorFilled" size="14px" />
+                <Icon name="errorCircle" size="14px" />
                 {$t(validation.endTime === 'before-start'
                   ? 'manage.permissionIntervalInvalid'
                   : 'manage.permissionEndInvalid')}

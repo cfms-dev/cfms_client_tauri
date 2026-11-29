@@ -31,7 +31,7 @@ describe('SettingsPageHeader', () => {
     render(SettingsPageHeader, {
       title: 'Appearance',
       description: 'Theme and motion preferences',
-      icon: 'appearance',
+      icon: 'color',
       onReset,
       onBack: () => mocks.navigateUp('/home/settings/appearance'),
     });
@@ -59,7 +59,7 @@ describe('SettingsPageHeader', () => {
   it('groups the title and description beside the icon and keeps refresh and reset independent', async () => {
     const onRefresh = vi.fn();
     const onReset = vi.fn();
-    render(SettingsPageHeader, { title: 'Authentication', description: 'Manage methods', icon: 'passkey', onRefresh, onReset });
+    render(SettingsPageHeader, { title: 'Authentication', description: 'Manage methods', icon: 'key', onRefresh, onReset });
 
     const refresh = screen.getByRole('button', { name: 'common.refresh' });
     const row = screen.getByRole('heading', { name: 'Authentication' }).closest('.settings-heading-row')!;
@@ -69,7 +69,7 @@ describe('SettingsPageHeader', () => {
     expect(copy.parentElement?.querySelector('.settings-heading-icon')).toBeTruthy();
     expect(copy.contains(refresh)).toBe(false);
     expect(refresh.hasAttribute('icon-only')).toBe(true);
-    expect(refresh.querySelector('[data-icon="refresh"]')).toBeTruthy();
+    expect(refresh.querySelector('[data-icon="arrowClockwise"]')).toBeTruthy();
     await fireEvent.click(refresh);
     expect(onRefresh).toHaveBeenCalledOnce();
     expect(onReset).not.toHaveBeenCalled();

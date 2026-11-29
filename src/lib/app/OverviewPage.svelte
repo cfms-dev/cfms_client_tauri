@@ -638,7 +638,7 @@
                 title={activeMode === 'search' ? $t('files.serverSearch') : $t('home.submitJump')}
                 disabled={jumping}
               >
-                <Icon name="arrowForward" size="18px" />
+                <Icon name="arrowRight" size="18px" />
               </button>
             {/if}
           </form>

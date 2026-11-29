@@ -98,7 +98,7 @@
             <FluentButton appearance="subtle" class="namespace-tag" data-fluent-owner="server-settings"
               aria-label={$t('serverSettings.removeFilter', { values: { namespace: ns } })}
               onclick={() => { workspace.selectedNamespaces = workspace.selectedNamespaces.filter((value) => value !== ns); }}>
-              <code>{ns}</code><Icon name="close" size={16} />
+              <code>{ns}</code><Icon name="dismiss" size={16} />
             </FluentButton>
           {/each}
         </div>
@@ -106,7 +106,7 @@
       {#if !workspace.canWrite}<p class="notice">{$t('serverSettings.readOnly')}</p>{/if}
       {#if workspace.error}
         <div role="alert" class="error notice"><p>{workspace.error}</p>
-          {#if !workspace.discovered}<FluentButton disabled={refreshState.disabled} onclick={() => void refresh()}><Icon name="refresh" size={16} />{$t('serverSettings.retry')}</FluentButton>{/if}
+          {#if !workspace.discovered}<FluentButton disabled={refreshState.disabled} onclick={() => void refresh()}><Icon name="arrowClockwise" size={16} />{$t('serverSettings.retry')}</FluentButton>{/if}
         </div>
       {/if}
       {#if workspace.failedNamespaces.length}
@@ -115,11 +115,11 @@
           <ul>
             {#each workspace.failedNamespaces as ns (ns)}
               <li><span><code>{ns}</code> · {workspace.entries[ns].error}</span>
-                <FluentButton appearance="subtle" iconOnly class="inline-icon-action" data-fluent-owner="server-settings" disabled={workspace.saving} aria-label={$t('serverSettings.retryNamespace', { values: { namespace: ns } })} title={$t('serverSettings.retryNamespace', { values: { namespace: ns } })} onclick={() => workspace.retry([ns])}><Icon name="refresh" size={18} /></FluentButton>
+                <FluentButton appearance="subtle" iconOnly class="inline-icon-action" data-fluent-owner="server-settings" disabled={workspace.saving} aria-label={$t('serverSettings.retryNamespace', { values: { namespace: ns } })} title={$t('serverSettings.retryNamespace', { values: { namespace: ns } })} onclick={() => workspace.retry([ns])}><Icon name="arrowClockwise" size={18} /></FluentButton>
               </li>
             {/each}
           </ul>
-          {#if workspace.failedNamespaces.length > 1}<FluentButton disabled={workspace.saving} onclick={() => workspace.retry()}><Icon name="refresh" size={16} />{$t('serverSettings.retryFailed')}</FluentButton>{/if}
+          {#if workspace.failedNamespaces.length > 1}<FluentButton disabled={workspace.saving} onclick={() => workspace.retry()}><Icon name="arrowClockwise" size={16} />{$t('serverSettings.retryFailed')}</FluentButton>{/if}
         </div>
       {/if}
       {#if workspace.invalid}

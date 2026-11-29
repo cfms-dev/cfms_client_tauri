@@ -199,7 +199,7 @@
   >
     <div class="relative px-5 pb-5 pt-6 sm:px-8 sm:pb-7">
       <div class="twofa-icon mx-auto mb-4 grid h-16 w-16 place-items-center rounded-xl bg-md3-primary-container text-md3-primary-emphasis">
-        <Icon name="approvalDelegation" size="42px" />
+        <Icon name="personArrowRight" size="42px" />
       </div>
 
       <div class="mx-auto max-w-[430px] text-center">
@@ -281,7 +281,7 @@
             class="mt-3 flex items-center justify-center gap-1.5 text-sm text-md3-error"
             class:twofa-error-shake={errorShake}
           >
-            <Icon name="errorFilled" size="17px" />
+            <Icon name="errorCircle" size="17px" />
             {error}
           </p>
         {/if}
@@ -289,7 +289,7 @@
 
       <div class="mt-7 flex flex-col gap-3 border-t border-md3-outline pt-5 sm:flex-row sm:items-center sm:justify-between">
         <DialogActionButton onclick={handleToggle} disabled={busy}>
-          <Icon name={useRecoveryCode ? 'pin' : 'password'} size="18px" />
+          <Icon name={useRecoveryCode ? 'numberSymbol' : 'password'} size="18px" />
           {toggleLabel}
         </DialogActionButton>
 
@@ -310,7 +310,7 @@
               <ProgressRing tone="inherit" size={16} strokeWidth={2.4} label={$t('common.verifying')} />
               {$t('common.verifying')}
             {:else}
-              <Icon name="check" size="18px" />
+              <Icon name="checkmark" size="18px" />
               {$t('dialog.twoFactor.verify')}
             {/if}
           </DialogActionButton>

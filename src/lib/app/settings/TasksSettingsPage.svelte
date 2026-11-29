@@ -110,7 +110,7 @@ import { uploadStore } from "#lib/features/transfers/upload-state.svelte.ts";
   <SettingsPageHeader
     title={$t('settings.tasks.title')}
     description={$t('settings.tasks.description')}
-    icon="tasks"
+    icon="cloudSync"
     resetDisabled={loading || !preferences}
     onReset={resetTaskPreference}
   />

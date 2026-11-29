@@ -310,7 +310,7 @@
         appearance="subtle"
         class="px-4 py-2 rounded-md font-medium text-sm\r\n               bg-md3-secondary-container text-md3-on-secondary-container\r\n                disabled:opacity-50 transition-all flex items-center gap-2"
       >
-        <Icon name="refresh" size="18px" />
+        <Icon name="arrowClockwise" size="18px" />
         {caUpdating ? $t('common.checking') : $t('settings.connection.caUpdateNow')}
       </FluentButton>
 
@@ -325,9 +325,9 @@
         href="/home/settings/github-api"
         class="inline-flex min-h-10 w-fit items-center gap-2 rounded-md px-2 text-sm font-semibold text-md3-primary-emphasis hover:bg-md3-primary-emphasis/10"
       >
-        <Icon name="api" size="18px" />
+        <Icon name="dataPie" size="18px" />
         {$t('settings.connection.githubApiLink')}
-        <Icon name="navigateNext" size="18px" />
+        <Icon name="chevronRight" size="18px" />
       </a>
     </section>
 

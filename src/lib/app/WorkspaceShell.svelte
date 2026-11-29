@@ -90,19 +90,19 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
   const primaryNavigation = $derived<WorkspaceNavItem[]>([
     { id: 'home', label: $t('nav.home'), href: '/home/overview', icon: 'home', exact: true },
     { id: 'files', label: $t('workspace.fileManagement'), href: '/home/files', icon: 'folder', exact: true },
-    { id: 'tasks', label: $t('workspace.transfers'), href: '/home/tasks', icon: 'tasks', badge: activeTaskCount, exact: true },
+    { id: 'tasks', label: $t('workspace.transfers'), href: '/home/tasks', icon: 'cloudSync', badge: activeTaskCount, exact: true },
   ]);
 
   const bottomNavigation = $derived<WorkspaceNavItem[]>([
     ...(canViewSchedules
-      ? [{ id: 'schedules', label: $t('workspace.schedules'), href: '/home/schedules', icon: 'schedules' as const, exact: true }]
+      ? [{ id: 'schedules', label: $t('workspace.schedules'), href: '/home/schedules', icon: 'calendarClock' as const, exact: true }]
       : []),
     ...(isAdmin
-      ? [{ id: 'manage', label: $t('workspace.administration'), href: '/home/manage', icon: 'adminPanelSettings' as const }]
+      ? [{ id: 'manage', label: $t('workspace.administration'), href: '/home/manage', icon: 'shieldSettings' as const }]
       : []),
     { id: 'settings', label: $t('workspace.settings'), href: '/home/settings', icon: 'settings' },
     ...(canViewDiagnostics
-      ? [{ id: 'diagnostics', label: $t('workspace.diagnostics'), href: '/home/diagnostics', icon: 'bugReport' as const, exact: true }]
+      ? [{ id: 'diagnostics', label: $t('workspace.diagnostics'), href: '/home/diagnostics', icon: 'bug' as const, exact: true }]
       : []),
     { id: 'about', label: $t('workspace.about'), href: '/home/about', icon: 'info' },
   ]);
@@ -366,7 +366,7 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
         aria-expanded={drawerOpen}
         onclick={(event) => { event.stopPropagation(); drawerOpen = !drawerOpen; }}
       >
-        <Icon name="sidebarToggle" size="20px" />
+        <Icon name="panelLeft" size="20px" />
       </FluentButton>
 
       {#if isSettingsRoute}
@@ -427,7 +427,7 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
               <Icon name="warning" size="16px" />
             </span>
           {/if}
-          <Icon name="expandMore" size="16px" />
+          <Icon name="chevronDown" size="16px" />
         </button>
 
         {#if accountMenuOpen}
@@ -469,7 +469,7 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
                   aria-keyshortcuts="Control+L Meta+L"
                   onclick={lockApp}
                 >
-                  <Icon name="lock" size="18px" />
+                  <Icon name="lockClosed" size="18px" />
                 </button>
               {/if}
             </div>
@@ -478,7 +478,7 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
               <Icon name="contactCard" size="18px" /><span>{$t('settings.account.title')}</span>
             </button>
             <button data-menu-item role="menuitem" tabindex="-1" disabled={accountActionBusy} onclick={handleLogout}>
-              <Icon name="logout" size="18px" /><span>{$t('lockdown.logout')}</span>
+              <Icon name="arrowExit" size="18px" /><span>{$t('lockdown.logout')}</span>
             </button>
             <button data-menu-item role="menuitem" tabindex="-1" disabled={accountActionBusy} onclick={handleDisconnect}>
               <Icon name="plugDisconnected" size="18px" /><span>{$t('lockdown.disconnect')}</span>
@@ -498,7 +498,7 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
         aria-keyshortcuts="Escape"
         onclick={closePublicUtility}
       >
-        <Icon name="close" size="20px" />
+        <Icon name="dismiss" size="20px" />
       </FluentButton>
     {/if}
   </header>

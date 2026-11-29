@@ -30,19 +30,19 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
       value: 'light',
       labelKey: 'settings.appearance.light',
       descriptionKey: 'settings.appearance.lightHint',
-      icon: 'lightMode',
+      icon: 'weatherSunny',
     },
     {
       value: 'dark',
       labelKey: 'settings.appearance.dark',
       descriptionKey: 'settings.appearance.darkHint',
-      icon: 'darkMode',
+      icon: 'weatherMoon',
     },
     {
       value: 'system',
       labelKey: 'settings.appearance.system',
       descriptionKey: 'settings.appearance.systemHint',
-      icon: 'systemTheme',
+      icon: 'desktop',
     },
   ];
 
@@ -51,19 +51,19 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
       value: 'always',
       labelKey: 'settings.appearance.reduceMotionAlways',
       descriptionKey: 'settings.appearance.reduceMotionAlwaysHint',
-      icon: 'motionOff',
+      icon: 'accessibility',
     },
     {
       value: 'never',
       labelKey: 'settings.appearance.reduceMotionNever',
       descriptionKey: 'settings.appearance.reduceMotionNeverHint',
-      icon: 'motion',
+      icon: 'slideTransition',
     },
     {
       value: 'system',
       labelKey: 'settings.appearance.reduceMotionSystem',
       descriptionKey: 'settings.appearance.reduceMotionSystemHint',
-      icon: 'systemTheme',
+      icon: 'desktop',
     },
   ];
 
@@ -147,13 +147,13 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
   <SettingsPageHeader
     title={$t('settings.appearance.title')}
     description={$t('settings.appearance.description')}
-    icon="appearance"
+    icon="color"
     resetDisabled={loading || autoSave.saving}
     onReset={resetAppearance}
   />
 
   <p class="scope-note">
-    <Icon name={authStore.isLoggedIn ? 'accountCircle' : 'settings'} size="18px" />
+    <Icon name={authStore.isLoggedIn ? 'personCircle' : 'settings'} size="18px" />
     {$t(authStore.isLoggedIn
       ? 'settings.appearance.userScope'
       : 'settings.appearance.globalScope')}
@@ -214,7 +214,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
             <span class="preference-card__hint">{$t(option.descriptionKey)}</span>
           </span>
           <Icon
-            name={colorScheme === option.value ? 'radioChecked' : 'radioUnchecked'}
+            name={colorScheme === option.value ? 'radioButton' : 'circle'}
             filled={colorScheme === option.value}
             size="21px"
           />
@@ -256,7 +256,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
             <span class="preference-card__hint">{$t(option.descriptionKey)}</span>
           </span>
           <Icon
-            name={reduceMotion === option.value ? 'radioChecked' : 'radioUnchecked'}
+            name={reduceMotion === option.value ? 'radioButton' : 'circle'}
             filled={reduceMotion === option.value}
             size="21px"
           />

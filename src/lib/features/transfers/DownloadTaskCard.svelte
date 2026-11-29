@@ -45,9 +45,9 @@
   const displayError = $derived(transferFailureReason(task, $t));
 
   function statusIcon(status: DownloadTaskStatus): IconName {
-    return ({ pending: 'schedule', downloading: 'download', paused: 'pauseCircle', decrypting: 'lockOpen',
-      verifying: 'verified', completed: 'checkCircle', deleted: 'delete', failed: 'errorFilled',
-      cancelled: 'cancel', scheduled: 'accessTime' } satisfies Record<DownloadTaskStatus, IconName>)[status];
+    return ({ pending: 'clock', downloading: 'arrowDownload', paused: 'pauseCircle', decrypting: 'lockOpen',
+      verifying: 'shieldCheckmark', completed: 'checkmarkCircle', deleted: 'delete', failed: 'errorCircle',
+      cancelled: 'dismiss', scheduled: 'clock' } satisfies Record<DownloadTaskStatus, IconName>)[status];
   }
 
   function statusColor(status: DownloadTaskStatus) {
@@ -101,16 +101,16 @@
       {#if capabilities.pause}
         <TaskActionButton icon="pause" label={$t('tasks.pause')} tone="warning" onclick={() => run('pause', onPause)} disabled={Boolean(pendingAction)} />
       {:else if capabilities.resume}
-        <TaskActionButton icon="resume" label={$t('tasks.resume')} tone="primary" onclick={() => run('resume', onResume)} disabled={Boolean(pendingAction)} />
+        <TaskActionButton icon="play" label={$t('tasks.resume')} tone="primary" onclick={() => run('resume', onResume)} disabled={Boolean(pendingAction)} />
       {:else if capabilities.retry}
-        <TaskActionButton icon="restartAlt" label={$t('tasks.retryAction')} tone="primary" onclick={() => run('retry', onRetry)} disabled={Boolean(pendingAction)} />
+        <TaskActionButton icon="arrowCounterclockwise" label={$t('tasks.retryAction')} tone="primary" onclick={() => run('retry', onRetry)} disabled={Boolean(pendingAction)} />
       {:else if capabilities.open}
-        <TaskActionButton icon="openInNew" label={$t('common.open')} tone="primary" onclick={() => run('open', onOpen)} disabled={Boolean(pendingAction)} />
+        <TaskActionButton icon="open" label={$t('common.open')} tone="primary" onclick={() => run('open', onOpen)} disabled={Boolean(pendingAction)} />
       {:else if capabilities.cancel}
-        <TaskActionButton icon="stopTransfer" label={$t('tasks.cancelTransfer')} tone="danger" onclick={() => run('cancel', onCancel)} disabled={Boolean(pendingAction)} />
+        <TaskActionButton icon="stop" label={$t('tasks.cancelTransfer')} tone="danger" onclick={() => run('cancel', onCancel)} disabled={Boolean(pendingAction)} />
       {/if}
       <button class="row-disclosure" onclick={() => (expanded = !expanded)} aria-expanded={expanded} title={expanded ? $t('common.showLess') : $t('common.showMore')} aria-label={expanded ? $t('common.showLess') : $t('common.showMore')}>
-        <span class:row-chevron-expanded={expanded} class="row-chevron"><Icon name="expandMore" size="18px" /></span>
+        <span class:row-chevron-expanded={expanded} class="row-chevron"><Icon name="chevronDown" size="18px" /></span>
       </button>
     </div>
   </div>
@@ -123,12 +123,12 @@
         <div><dt>{$t('tasks.retryCount')}</dt><dd>{task.retry_count} / {task.max_retries}</dd></div>
         <div><dt>{$t('tasks.resumeSupport')}</dt><dd>{task.supports_resume ? $t('common.yes') : $t('common.no')}</dd></div>
       </dl>
-      {#if displayError}<p class="detail-error"><span class="cfms-icon-text__icon"><Icon name="errorFilled" size="16px" /></span><span class="error-text">{displayError}</span></p>{/if}
+      {#if displayError}<p class="detail-error"><span class="cfms-icon-text__icon"><Icon name="errorCircle" size="16px" /></span><span class="error-text">{displayError}</span></p>{/if}
       {#if capabilities.cancel && !capabilities.pause && task.status !== 'paused'}<p class="text-xs text-md3-on-surface-variant">{$t('tasks.pauseUnavailable')}</p>{/if}
       <div class="detail-actions">
-        {#if capabilities.cancel}<TaskActionButton presentation="labelled" icon="stopTransfer" label={$t('tasks.cancelTransfer')} tone="danger" onclick={() => run('cancel', onCancel)} disabled={Boolean(pendingAction)} />{/if}
+        {#if capabilities.cancel}<TaskActionButton presentation="labelled" icon="stop" label={$t('tasks.cancelTransfer')} tone="danger" onclick={() => run('cancel', onCancel)} disabled={Boolean(pendingAction)} />{/if}
         {#if capabilities.deleteFile}<TaskActionButton presentation="labelled" icon="delete" label={$t('tasks.deleteLocalFile')} tone="danger" onclick={() => run('delete', onDeleteFile)} disabled={Boolean(pendingAction)} />{/if}
-        {#if capabilities.removeRecord}<TaskActionButton presentation="labelled" icon="removeTransferRecord" label={$t('tasks.removeRecord')} onclick={() => run('remove', onRemove)} disabled={Boolean(pendingAction)} />{/if}
+        {#if capabilities.removeRecord}<TaskActionButton presentation="labelled" icon="documentDismiss" label={$t('tasks.removeRecord')} onclick={() => run('remove', onRemove)} disabled={Boolean(pendingAction)} />{/if}
       </div>
     </div>
   {/if}

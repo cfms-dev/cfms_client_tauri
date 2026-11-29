@@ -919,7 +919,7 @@
                   oncontextmenu={(event) => onFolderContextMenu(event, row.folder)}
                 >
                   <span class="file-table-icon" class:file-table-icon--selected={isSelected(row)}>
-                    <Icon name={selectMode ? (isSelected(row) ? 'checkBox' : 'checkBoxBlank') : 'folder'} size="20px" />
+                    <Icon name={selectMode ? (isSelected(row) ? 'checkboxChecked' : 'checkboxUnchecked') : 'folder'} size="20px" />
                   </span>
                   <span
                     class="file-table-name file-table-folder-name file-table-drag-handle"
@@ -948,7 +948,7 @@
                   oncontextmenu={(event) => onDocumentContextMenu(event, row.document)}
                 >
                   <span class="file-table-icon" class:file-table-icon--selected={isSelected(row)}>
-                    <Icon name={selectMode ? (isSelected(row) ? 'checkBox' : 'checkBoxBlank') : 'filePresent'} size="20px" />
+                    <Icon name={selectMode ? (isSelected(row) ? 'checkboxChecked' : 'checkboxUnchecked') : 'document'} size="20px" />
                   </span>
                   <span
                     class="file-table-name file-table-drag-handle"

@@ -344,7 +344,7 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
     <PageHeading title={$t('trash.title')} description={$t('trash.description')} />
 
     <IconButton
-      icon="refresh"
+      icon="arrowClockwise"
       label={$t('common.refresh')}
       onclick={() => loadItems(currentFolderId)}
       disabled={loading}
@@ -390,7 +390,7 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
         appearance="subtle"
         class={"select-button" + ((selectMode) ? " active" : '')}
       >
-        <Icon name="checklist" size="18px" />
+        <Icon name="taskListSquareLtr" size="18px" />
         {$t('files.select')}
       </FluentButton>
     {/if}
@@ -404,7 +404,7 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
       <div class="selection-actions">
         <TaskActionButton
           presentation="labelled"
-          icon={allVisibleSelected ? 'clearAll' : 'selectAll'}
+          icon={allVisibleSelected ? 'dismissCircle' : 'selectAllOn'}
           label={allVisibleSelected ? $t('files.selectNone') : $t('files.selectAll')}
           tone="primary"
           disabled={totalVisibleSelectable === 0}
@@ -413,7 +413,7 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
         {#if anyRestorable && (totalSelected === 0 || canRestoreSelected)}
           <TaskActionButton
             presentation="labelled"
-            icon="restoreFromTrash"
+            icon="arrowUndo"
             label={$t('trash.restoreSelected')}
             tone="primary"
             disabled={totalSelected === 0 || batchBusy}
@@ -423,7 +423,7 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
         {#if anyPurgeable && (totalSelected === 0 || canPurgeSelected)}
           <TaskActionButton
             presentation="labelled"
-            icon="deleteForever"
+            icon="deleteDismiss"
             label={$t('trash.purgeSelected')}
             tone="danger"
             disabled={totalSelected === 0 || batchBusy}
@@ -432,7 +432,7 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
         {/if}
         <TaskActionButton
           presentation="labelled"
-          icon="close"
+          icon="dismiss"
           label={$t('common.clear')}
           onclick={clearSelection}
         />
@@ -496,11 +496,11 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
                     aria-pressed={isSelected(item)}
                     onclick={() => item.kind === 'directory' ? toggleSelectFolder(item.id) : toggleSelectDocument(item.id)}
                   >
-                    <Icon name={isSelected(item) ? 'checkBox' : 'checkBoxBlank'} size="22px" />
+                    <Icon name={isSelected(item) ? 'checkboxChecked' : 'checkboxUnchecked'} size="22px" />
                   </button>
                 {:else}
                   <span class="kind-icon" class:folder={item.kind === 'directory'} aria-hidden="true">
-                    <Icon name={item.kind === 'directory' ? 'folder' : 'filePresent'} size="20px" />
+                    <Icon name={item.kind === 'directory' ? 'folder' : 'document'} size="20px" />
                   </span>
                 {/if}
                 <div class="item-identity" role="cell">
@@ -516,7 +516,7 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
                 <div class="row-actions" role="cell">
                   {#if item.canRestore}
                     <TaskActionButton
-                      icon="restoreFromTrash"
+                      icon="arrowUndo"
                       label={$t('trash.restore')}
                       tone="primary"
                       onclick={() => handleRestore(item.kind, item.id, item.name)}
@@ -525,7 +525,7 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
                   {/if}
                   {#if item.canPurge}
                     <TaskActionButton
-                      icon="deleteForever"
+                      icon="deleteDismiss"
                       label={$t('trash.purge')}
                       tone="danger"
                       onclick={() => handlePurge(item.kind, item.id, item.name)}

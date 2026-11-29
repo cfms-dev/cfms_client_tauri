@@ -6,13 +6,13 @@ import Icon from '#lib/shared/ui/Icon.svelte';
 afterEach(cleanup);
 
 const subjects = [
-  ['createNewFolder', 'folder body', 0],
-  ['folderUpload', 'folder body', 0],
-  ['driveFileMove', 'folder body', 0],
-  ['adminPanelSettings', 'shield body', 0],
+  ['folderAdd', 'folder body', 0],
+  ['folderArrowUp', 'folder body', 0],
+  ['folderArrowRight', 'folder body', 0],
+  ['shieldSettings', 'shield body', 0],
   ['passwordReset', 'password panel', 0],
-  ['contentCopy', 'front copy sheet', 1],
-  ['accountCircle', 'person inside ring', 1],
+  ['copy', 'front copy sheet', 1],
+  ['personCircle', 'person inside ring', 1],
 ] as const;
 
 describe.each([20, 24])('duotone subjects at %spx', (size) => {

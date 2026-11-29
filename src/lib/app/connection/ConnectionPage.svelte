@@ -359,7 +359,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
                   disabled={busy}
                   onclick={toggleRecentAddresses}
                 >
-                <Icon name={recentAddressesOpen ? 'expandLess' : 'expandMore'} size="20px" />
+                <Icon name={recentAddressesOpen ? 'chevronUp' : 'chevronDown'} size="20px" />
                 </button>
               {/if}
             </MdOutlinedField>
@@ -391,7 +391,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
                     <span class="recent-address-option__label">{address}</span>
                     {#if hostPort === address}
                     <span class="recent-address-option__check" aria-hidden="true">
-                      <Icon name="done" size="17px" />
+                      <Icon name="checkmark" size="17px" />
                     </span>
                     {/if}
                   </button>
@@ -499,11 +499,11 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
                 <span
                   class="connect-submit-cancel-icon"
                   aria-hidden="true"
-                ><Icon name="close" size="22px" /></span>
+                ><Icon name="dismiss" size="22px" /></span>
               </span>
             {:else}
             <span class="connect-submit-content connect-submit-arrow">
-              <Icon name="arrowBack" size="24px" />
+              <Icon name="arrowLeft" size="24px" />
             </span>
             {/if}
           </button>

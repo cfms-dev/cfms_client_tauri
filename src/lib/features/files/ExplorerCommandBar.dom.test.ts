@@ -46,7 +46,7 @@ describe('ExplorerCommandBar', () => {
       props: {
         ariaLabel: 'File commands',
         actions: [
-          { id: 'create', label: 'Create folder', icon: 'createNewFolder', run: vi.fn() },
+          { id: 'create', label: 'Create folder', icon: 'folderAdd', run: vi.fn() },
           { id: 'details', label: 'Details', icon: 'info', compact: true, dividerBefore: true, run: vi.fn() },
         ],
       },
@@ -64,8 +64,8 @@ describe('ExplorerCommandBar', () => {
       props: {
         ariaLabel: 'File commands',
         actions: [
-          { id: 'create', label: 'Create folder', icon: 'createNewFolder', run: vi.fn() },
-          { id: 'upload', label: 'Upload file', icon: 'uploadFile', run: vi.fn() },
+          { id: 'create', label: 'Create folder', icon: 'folderAdd', run: vi.fn() },
+          { id: 'upload', label: 'Upload file', icon: 'documentArrowUp', run: vi.fn() },
         ],
       },
     });
@@ -84,8 +84,8 @@ describe('ExplorerCommandBar', () => {
       props: {
         ariaLabel: 'File commands',
         actions: [
-          { id: 'create', label: 'Create folder', icon: 'createNewFolder', visible: false, run: vi.fn() },
-          { id: 'select', label: 'Select', icon: 'checklist', dividerBefore: true, run: vi.fn() },
+          { id: 'create', label: 'Create folder', icon: 'folderAdd', visible: false, run: vi.fn() },
+          { id: 'select', label: 'Select', icon: 'taskListSquareLtr', dividerBefore: true, run: vi.fn() },
         ],
       },
     });

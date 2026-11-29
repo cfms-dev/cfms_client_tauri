@@ -118,7 +118,7 @@
   {#if error}<p role="alert" class="auth-error">{error}</p>{/if}
   {#if loading}<ProgressRing size={18} label={$t('common.loading')} />
   {:else if canRead && !status}
-    <div class="auth-row"><h3>{$t('authManagement.totpName')}</h3><IconButton icon="refresh" label={$t('common.refresh')} disabled={disabled || busy} onclick={refresh} /></div>
+    <div class="auth-row"><h3>{$t('authManagement.totpName')}</h3><IconButton icon="arrowClockwise" label={$t('common.refresh')} disabled={disabled || busy} onclick={refresh} /></div>
   {:else if canRead}
     <div class="auth-row"><span class="auth-state">{$t(status?.enabled ? 'common.enabled' : status?.configured ? 'authManagement.pendingTotp' : 'authManagement.notRegistered')}</span>{#if status?.enabled}<p>{$t('settings.twofa.backupCodesCount')}: {status.backup_codes_count}</p>{/if}</div>
     {#if managed}<p>{$t('authManagement.managedAuthenticator')}</p>{/if}

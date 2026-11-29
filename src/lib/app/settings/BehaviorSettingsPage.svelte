@@ -121,7 +121,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
   <SettingsPageHeader
     title={$t('settings.behavior.title')}
     description={$t('settings.behavior.description')}
-    icon="touchApp"
+    icon="handDraw"
     resetDisabled={loading}
     onReset={resetBehavior}
   />
@@ -143,7 +143,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
                  bg-md3-surface-container-high px-3 py-3 text-sm text-md3-on-surface"
         >
           <span class="shrink-0 text-md3-primary-emphasis">
-            <Icon name="warningAmber" size="20px" />
+            <Icon name="warning" size="20px" />
           </span>
           <span class="min-w-0 flex-1">
             <span class="block font-medium">{$t('settings.behavior.rootBackRequirementTitle')}</span>
@@ -156,7 +156,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
                    text-md3-primary-emphasis transition-colors hover:bg-md3-primary-container/30"
             href="/home/settings/app-lock"
           >
-            <Icon name="lockPerson" size="16px" />
+            <Icon name="personLock" size="16px" />
             {$t('settings.behavior.openAppLock')}
           </a>
         </div>
@@ -183,7 +183,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
             onkeydown={(event) => handleOptionKeydown(event, option.value)}
           >
             <span class="mt-0.5 shrink-0 {behavior === option.value ? 'text-md3-primary-emphasis' : 'text-md3-on-surface-variant'}" aria-hidden="true">
-              <Icon name={behavior === option.value ? 'radioChecked' : 'radioUnchecked'} filled={behavior === option.value} size="22px" />
+              <Icon name={behavior === option.value ? 'radioButton' : 'circle'} filled={behavior === option.value} size="22px" />
             </span>
             <span class="min-w-0">
               <span class="block font-medium">{$t(option.labelKey)}</span>

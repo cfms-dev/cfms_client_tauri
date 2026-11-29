@@ -41,7 +41,7 @@
                 border border-md3-outline p-8 text-center space-y-5">
       <div class="flex justify-center">
         <span class="text-md3-primary-emphasis">
-          <Icon name="security" size="48px" />
+          <Icon name="shieldLock" size="48px" />
         </span>
       </div>
 
@@ -62,7 +62,7 @@
         </div>
       {:else}
         <div class="flex justify-center text-md3-success">
-          <Icon name="checkCircle" size="32px" />
+          <Icon name="checkmarkCircle" size="32px" />
         </div>
       {/if}
 

@@ -5,15 +5,15 @@ import type { CleanupKind } from '#lib/features/transfers/transfer-batches.ts';
 
 export const TRANSFER_ACTIONS = {
   pause: { icon: 'pause', label: 'tasks.pause' },
-  resume: { icon: 'resume', label: 'tasks.resume' },
-  retry: { icon: 'restartAlt', label: 'tasks.retryAvailable' },
-  cancel: { icon: 'stopTransfer', label: 'tasks.cancelTransfer' },
-  cancel_and_remove: { icon: 'stopAndClearTransfers', label: 'tasks.cleanup.active' },
+  resume: { icon: 'play', label: 'tasks.resume' },
+  retry: { icon: 'arrowCounterclockwise', label: 'tasks.retryAvailable' },
+  cancel: { icon: 'stop', label: 'tasks.cancelTransfer' },
+  cancel_and_remove: { icon: 'textBulletListDismiss', label: 'tasks.cleanup.active' },
 } as const satisfies Record<TransferControlAction, { icon: IconName; label: string }>;
 
 export const CLEANUP_ICONS = {
-  completed: 'checkCircle', failed: 'errorFilled', cancelled: 'cancelledTransfer',
-  finished: 'clearTransferRecords', active: 'stopAndClearTransfers',
+  completed: 'checkmarkCircle', failed: 'errorCircle', cancelled: 'dismissCircle',
+  finished: 'broom', active: 'textBulletListDismiss',
 } as const satisfies Record<CleanupKind, IconName>;
 
 const CLEANUP_LABELS = {

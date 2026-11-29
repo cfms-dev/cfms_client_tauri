@@ -90,7 +90,7 @@
     >
       <div class="flex items-start gap-3 rounded-lg border border-md3-outline/60 bg-md3-surface-container-high p-3">
         <span class="rounded-lg bg-md3-primary-container/70 p-2 text-md3-primary-emphasis">
-          <Icon name="lockPerson" size="20px" />
+          <Icon name="personLock" size="20px" />
         </span>
         <p class="text-sm text-md3-on-surface-variant">
           {$t('dialog.changePassword.changingFor', { values: { username } })}
@@ -126,7 +126,7 @@
               class="text-md3-on-surface-variant hover:text-md3-primary-emphasis\r\n                     transition-colors rounded p-1"
               iconOnly
             >
-              <Icon name="ifl" size="18px" />
+              <Icon name="wand" size="18px" />
             </FluentButton>
             <FluentButton data-fluent-owner="lib-components-change-password-dialog"
               type="button"
@@ -136,7 +136,7 @@
               class="text-md3-on-surface-variant hover:text-md3-on-surface\r\n                     transition-colors rounded p-1"
               iconOnly
             >
-              <Icon name="visibility" size="18px" />
+              <Icon name="eye" size="18px" />
             </FluentButton>
           {/snippet}
         </MdOutlinedField>
@@ -172,7 +172,7 @@
           class="bg-md3-error-container/60 border border-md3-error/30
                  text-md3-on-error-container text-sm rounded-xl p-3 flex items-start gap-2"
         >
-          <span class="cfms-icon-text__icon shrink-0"><Icon name="errorFilled" size="16px" /></span>
+          <span class="cfms-icon-text__icon shrink-0"><Icon name="errorCircle" size="16px" /></span>
           <span>{error}</span>
         </div>
       {/if}
@@ -191,7 +191,7 @@
             <ProgressRing size={16} strokeWidth={2.4} label={$t('common.changing')} />
             {$t('common.changing')}
           {:else}
-            <Icon name="done" size="16px" />
+            <Icon name="checkmark" size="16px" />
             {$t('dialog.changePassword.title')}
           {/if}
         </DialogActionButton>

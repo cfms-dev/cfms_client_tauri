@@ -149,7 +149,7 @@
     onclick={handleClick}
   >
     <span class="search-group-chevron" aria-hidden="true">
-      <Icon name="navigateNext" size="14px" />
+      <Icon name="chevronRight" size="14px" />
     </span>
 
     {#if revealing && resolvedName}

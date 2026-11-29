@@ -142,7 +142,7 @@
             iconOnly
             aria-label={$t('common.refresh')}
           >
-            <Icon name="refresh" size="18px" />
+            <Icon name="arrowClockwise" size="18px" />
           </FluentButton>
         </div>
       </div>
@@ -157,7 +157,7 @@
       {:else if loadError}
         <div class="rounded-lg border border-md3-error/35 bg-md3-error-container/20 p-4 text-sm text-md3-on-error-container">
           <div class="mb-3 flex items-start gap-2">
-            <span class="cfms-icon-text__icon"><Icon name="warningAmber" size="18px" /></span>
+            <span class="cfms-icon-text__icon"><Icon name="warning" size="18px" /></span>
             <p class="min-w-0 break-words">{loadError}</p>
           </div>
           <FluentButton data-fluent-owner="lib-components-server-document-picker"
@@ -167,7 +167,7 @@
             tone="danger"
             class="rounded bg-md3-error-container px-3 py-1.5 text-xs font-medium transition-all "
           >
-            <Icon name="refresh" size="16px" />
+            <Icon name="arrowClockwise" size="16px" />
             {$t('common.refresh')}
           </FluentButton>
         </div>
@@ -180,7 +180,7 @@
               class="server-picker-row server-picker-parent"
               onclick={navigateToParent}
             >
-              <span class="text-md3-primary-emphasis"><Icon name="arrowUpward" size="20px" /></span>
+              <span class="text-md3-primary-emphasis"><Icon name="arrowUp" size="20px" /></span>
               <span class="min-w-0 truncate">{$t('files.parentDirectory')}</span>
             </button>
           {/if}
@@ -223,9 +223,9 @@
                   class="server-picker-row server-picker-document"
                   class:server-picker-row--last={index === pickerRows.length - 1}
                 >
-                  <span class="text-md3-on-surface-variant"><Icon name="filePresent" size="20px" /></span>
+                  <span class="text-md3-on-surface-variant"><Icon name="document" size="20px" /></span>
                   <span class="min-w-0 truncate text-sm text-md3-on-surface">{row.document.title}</span>
-                  <span class="text-md3-primary-emphasis"><Icon name="done" size="18px" /></span>
+                  <span class="text-md3-primary-emphasis"><Icon name="checkmark" size="18px" /></span>
                 </button>
               {/if}
             {/snippet}

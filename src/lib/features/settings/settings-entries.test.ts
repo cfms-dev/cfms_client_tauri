@@ -59,7 +59,7 @@ describe('settings entry visibility', () => {
 
     expect(signedOut.some((entry) => entry.href === '/home/settings/data')).toBe(true);
     expect(signedIn.some((entry) => entry.href === '/home/settings/data')).toBe(true);
-    expect(signedOut.find((entry) => entry.href === '/home/settings/data')?.icon).toBe('backup');
+    expect(signedOut.find((entry) => entry.href === '/home/settings/data')?.icon).toBe('bookDatabase');
     expect(signedOut.find((entry) => entry.href === '/home/settings/data')?.tone).toBe('danger');
   });
 

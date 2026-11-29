@@ -305,7 +305,7 @@
           class={'mode-tab ' + (activeView === 'visual' ? 'mode-tab--active' : '')}
           onclick={() => selectView('visual')}
         >
-          <Icon name="rule" size="16px" />
+          <Icon name="documentBulletList" size="16px" />
           <span>{$t('files.accessRulesVisualization')}</span>
         </FluentButton>
 
@@ -340,7 +340,7 @@
       <div class="topbar-meta">
         {#if targetObjectType}
           <span class="target-pill">
-            <Icon name={targetObjectType === 'directory' ? 'folder' : 'filePresent'} size="14px" />
+            <Icon name={targetObjectType === 'directory' ? 'folder' : 'document'} size="14px" />
             {$t(`files.${targetObjectType}`)}
           </span>
         {/if}
@@ -359,7 +359,7 @@
 
     {#if switchError}
       <div class="banner-alert" role="alert" transition:inlineNotice>
-        <span class="cfms-icon-text__icon"><Icon name="errorFilled" size="16px" /></span>
+        <span class="cfms-icon-text__icon"><Icon name="errorCircle" size="16px" /></span>
         <span>{switchError}</span>
       </div>
     {/if}
@@ -399,7 +399,7 @@
                   disabled={saving}
                   onclick={() => { showPrincipalInsert = !showPrincipalInsert; }}
                 >
-                  <Icon name="manageAccounts" size="15px" />
+                  <Icon name="person" size="15px" />
                   <span>{$t('files.cacl.insertPrincipal')}</span>
                 </FluentButton>
 
@@ -480,14 +480,14 @@
       <section class="diagnostics-bar" aria-live="polite" transition:inlineNotice>
         {#snippet diagnosticSummaryContent()}
           {#if lengthExceeded}
-            <Icon name="errorFilled" size="15px" />
+            <Icon name="errorCircle" size="15px" />
             <span class="diag-status diag-status--error">
               {$t('files.cacl.lengthExceeded', {
                 values: { length: sourceText.length, max: DACL_SOURCE_MAX_LENGTH },
               })}
             </span>
           {:else if clientErrors.length > 0}
-            <Icon name="errorFilled" size="15px" />
+            <Icon name="errorCircle" size="15px" />
             <span class="diag-status diag-status--error">
               {$t('files.cacl.diagnosticsErrors', { values: { count: clientErrors.length } })}
             </span>
@@ -526,7 +526,7 @@
 
           {#if hasDiagnosticItems}
             <span class="diag-chevron" class:diag-chevron--open={showDiagnosticsPanel} aria-hidden="true">
-              <Icon name="expandMore" size="15px" />
+              <Icon name="chevronDown" size="15px" />
             </span>
           {/if}
         {/snippet}
@@ -589,7 +589,7 @@
             <ProgressRing size={17} strokeWidth={2.4} label={$t('common.loadingEllipsis')} />
             {$t('common.saving')}
           {:else}
-            <Icon name="done" size="17px" />
+            <Icon name="checkmark" size="17px" />
             {submitLabel ?? $t('common.save')}
           {/if}
         </DialogActionButton>

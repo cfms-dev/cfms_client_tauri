@@ -265,7 +265,7 @@ describe('schedules page', () => {
     expect(screen.getByText('No matching schedules')).toBeTruthy();
     const clear = screen.getByRole('button', { name: 'Clear' });
     expect(clear.hasAttribute('icon-only')).toBe(true);
-    expect(clear.querySelector('[data-icon="close"]')).toBeTruthy();
+    expect(clear.querySelector('[data-icon="dismiss"]')).toBeTruthy();
     await fireEvent.click(clear);
     expect(input.value).toBe('');
     expect(screen.getByText('reports.weekly')).toBeTruthy();

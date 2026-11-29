@@ -28,9 +28,9 @@
   aria-live="polite"
 >
   <div class="access-denied-icon" aria-hidden="true">
-    <Icon name="lock" size={presentation === 'dialog' ? '44px' : '54px'} />
+    <Icon name="lockClosed" size={presentation === 'dialog' ? '44px' : '54px'} />
     <span class="access-denied-badge">
-      <Icon name="remove" size={presentation === 'dialog' ? '13px' : '15px'} />
+      <Icon name="subtract" size={presentation === 'dialog' ? '13px' : '15px'} />
     </span>
   </div>
 
@@ -41,7 +41,7 @@
 
   {#if subject}
     <div class="access-denied-subject" title={subject}>
-      <Icon name="filePresent" size="18px" />
+      <Icon name="document" size="18px" />
       <span>{subject}</span>
     </div>
   {/if}
@@ -65,7 +65,7 @@
       class="access-denied-action"
     >
       {#if presentation === 'page'}
-        <Icon name="arrowBack" size="18px" />
+        <Icon name="arrowLeft" size="18px" />
       {/if}
       <span>{actionLabel}</span>
     </FluentButton>

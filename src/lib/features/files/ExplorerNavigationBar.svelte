@@ -19,12 +19,12 @@
 </script>
 
 <div class="explorer-navigation-bar" class:explorer-navigation-bar--without-search={!search}>
-  <IconButton icon="arrowBack" label={$t('files.goBack')} disabled={!canGoBack || busy} onclick={onBack} />
-  <IconButton icon="arrowForward" label={$t('files.goForward')} disabled={!canGoForward || busy} onclick={onForward} />
-  <IconButton icon="arrowUpward" label={$t('files.parentDirectory')} disabled={!canGoToParent || busy} onclick={onParent} />
+  <IconButton icon="arrowLeft" label={$t('files.goBack')} disabled={!canGoBack || busy} onclick={onBack} />
+  <IconButton icon="arrowRight" label={$t('files.goForward')} disabled={!canGoForward || busy} onclick={onForward} />
+  <IconButton icon="arrowUp" label={$t('files.parentDirectory')} disabled={!canGoToParent || busy} onclick={onParent} />
   <div class="explorer-navigation-address">{@render address()}</div>
   {#if search}<div class="explorer-navigation-search">{@render search()}</div>{/if}
-  <div class="explorer-navigation-refresh"><IconButton icon="refresh" label={$t('common.refresh')} disabled={busy} onclick={onRefresh} /></div>
+  <div class="explorer-navigation-refresh"><IconButton icon="arrowClockwise" label={$t('common.refresh')} disabled={busy} onclick={onRefresh} /></div>
 </div>
 
 <style>

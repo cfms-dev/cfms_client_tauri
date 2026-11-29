@@ -24,7 +24,7 @@
     onClosed?: () => void;
     allowPublicKey?: boolean;
   } = $props();
-  const methodIcons: Record<string, IconName> = { password: 'password', totp: 'personPasskey', publickey: 'passkey' };
+  const methodIcons: Record<string, IconName> = { password: 'password', totp: 'personPasskey', publickey: 'key' };
   const available = $derived(methods.filter((method) => supportedVerificationMethods.includes(method) || (allowPublicKey && method === 'publickey')));
   let selected = $state<string | null>(untrack(() => available.length === 1 ? available[0] : null));
   let password = $state('');

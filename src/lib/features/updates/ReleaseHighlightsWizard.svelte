@@ -235,7 +235,7 @@
           appearance="subtle"
           class="back-action"
         >
-          <Icon name="arrowBack" size="18px" />
+          <Icon name="arrowLeft" size="18px" />
           <span class="back-label">{$t('common.back')}</span>
         </FluentButton>
         <FluentButton data-fluent-owner="lib-components-release-highlights-wizard"
@@ -245,7 +245,7 @@
           class="next-action"
         >
           <span>{isLast ? $t('releaseHighlights.startUsing') : $t('common.next')}</span>
-          <Icon name={isLast ? 'done' : 'navigateNext'} size="19px" />
+          <Icon name={isLast ? 'checkmark' : 'chevronRight'} size="19px" />
         </FluentButton>
       </div>
     </footer>

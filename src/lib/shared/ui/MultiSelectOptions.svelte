@@ -68,7 +68,7 @@
               class="cfms-control-action"
               iconOnly
             >
-              <Icon name="close" size="15px" />
+              <Icon name="dismiss" size="15px" />
             </FluentButton>
           </span>
         {/if}
@@ -101,14 +101,14 @@
             onclick={() => onToggle(action)}
           >
             <span class="filter-option__icon">
-              <Icon name={selectedOptions.includes(action) ? 'checkBox' : 'checkBoxBlank'} size="18px" />
+              <Icon name={selectedOptions.includes(action) ? 'checkboxChecked' : 'checkboxUnchecked'} size="18px" />
             </span>
             <code>{action}</code>
           </button>
         {:else}
           {#if !customActionAvailable}
             <div class="filter-empty">
-              <Icon name={trimmedQuery ? 'search' : 'filterList'} size="22px" />
+              <Icon name={trimmedQuery ? 'search' : 'filter'} size="22px" />
               <p>{trimmedQuery ? labels.noMatches : labels.noSuggestions}</p>
             </div>
           {/if}

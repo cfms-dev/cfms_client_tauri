@@ -31,7 +31,7 @@
   <main class="disclaimer-shell" aria-labelledby="disclaimer-title">
     <section class="disclaimer-header" aria-describedby="disclaimer-intro">
       <span class="warning-symbol" aria-hidden="true">
-        <Icon name="warningAmber" size="100%" />
+        <Icon name="warning" size="100%" />
       </span>
       <h1 id="disclaimer-title">{$t('disclaimer.title')}</h1>
       <p id="disclaimer-intro">{$t('disclaimer.intro')}</p>

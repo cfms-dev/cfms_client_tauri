@@ -69,7 +69,7 @@
 <div class="workspace-page settings-page-shell">
   <SettingsPageHeader
     title={$t('settings.language.title')}
-    icon="language"
+    icon="localLanguageGlobe"
     resetDisabled={loading}
     onReset={resetLanguage}
   />
@@ -103,7 +103,7 @@
             class="{language === option.value ? 'text-md3-primary-emphasis' : 'text-md3-on-surface-variant'}"
             aria-hidden="true"
           >
-            <Icon name={language === option.value ? 'radioChecked' : 'radioUnchecked'} filled={language === option.value} size="22px" />
+            <Icon name={language === option.value ? 'radioButton' : 'circle'} filled={language === option.value} size="22px" />
           </span>
           {$t(option.labelKey)}
         </button>

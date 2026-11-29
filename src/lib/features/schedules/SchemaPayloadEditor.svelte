@@ -318,7 +318,7 @@
       </button>
     </div>
     <span class:valid={valid} class:error={!valid} class="validation-state" aria-live="polite">
-      <Icon name={valid ? 'checkCircle' : 'errorFilled'} size="15px" />
+      <Icon name={valid ? 'checkmarkCircle' : 'errorCircle'} size="15px" />
       {valid ? $t('schedules.payloadValid') : $t('schedules.payloadInvalid')}
     </span>
   </div>
@@ -330,7 +330,7 @@
     </div>
   {:else if prepared.root && !valueCanRender(prepared.root, value)}
     <div class="editor-notice" role="status">
-      <span class="cfms-icon-text__icon"><Icon name="warningAmber" size="18px" /></span>
+      <span class="cfms-icon-text__icon"><Icon name="warning" size="18px" /></span>
       <span>{$t('schedules.payloadFormTypeMismatch')}</span>
     </div>
   {/if}
@@ -339,7 +339,7 @@
     <div id="schedule-payload-form" role="tabpanel" class="schema-form">
       {#if (prepared.root.properties?.length ?? 0) === 0}
         <div class="empty-payload">
-          <Icon name="checkCircle" size="20px" />
+          <Icon name="checkmarkCircle" size="20px" />
           <span>{$t('schedules.payloadEmptyContract')}</span>
         </div>
       {:else}
@@ -361,7 +361,7 @@
           onclick={formatSource}
           appearance="subtle"
         >
-          <Icon name="formatListBulleted" size="16px" />{$t('schedules.formatJson')}
+          <Icon name="textBulletListLtr" size="16px" />{$t('schedules.formatJson')}
         </FluentButton>
       </div>
       <JsonCodeEditor
@@ -559,7 +559,7 @@
                     onclick={() => moveArrayItem(path, index, -1)}
                     appearance="subtle"
                     iconOnly
-                  ><Icon name="arrowUpward" size="16px" /></FluentButton>
+                  ><Icon name="arrowUp" size="16px" /></FluentButton>
                   <FluentButton data-fluent-owner="lib-components-schema-payload-editor"
                     type="button"
                     aria-label={$t('schedules.payloadMoveDown')}
@@ -567,7 +567,7 @@
                     onclick={() => moveArrayItem(path, index, 1)}
                     appearance="subtle"
                     iconOnly
-                  ><Icon name="arrowDownward" size="16px" /></FluentButton>
+                  ><Icon name="arrowDown" size="16px" /></FluentButton>
                   <FluentButton data-fluent-owner="lib-components-schema-payload-editor"
                     type="button"
                     aria-label={$t('schedules.payloadRemoveItem')}

@@ -42,7 +42,7 @@
     appearance="transparent"
     class="settings-back-button"
   >
-    <Icon name="arrowBack" size="18px" />
+    <Icon name="arrowLeft" size="18px" />
     {$t('common.back')}
   </FluentButton>
 
@@ -60,7 +60,7 @@
       {#if onRefresh || onReset}
         <div class="settings-heading-actions">
           {#if onRefresh}
-            <IconButton icon="refresh" label={$t('common.refresh')} disabled={refreshDisabled} onclick={onRefresh} />
+            <IconButton icon="arrowClockwise" label={$t('common.refresh')} disabled={refreshDisabled} onclick={onRefresh} />
           {/if}
           {#if onReset}
             <FluentButton data-fluent-owner="lib-components-settings-page-header"
@@ -73,7 +73,7 @@
               class="settings-reset-button"
               iconOnly
             >
-              <Icon name="resetSettings" size="20px" />
+              <Icon name="arrowReset" size="20px" />
             </FluentButton>
           {/if}
         </div>

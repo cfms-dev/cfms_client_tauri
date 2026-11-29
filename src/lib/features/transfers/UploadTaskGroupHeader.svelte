@@ -46,7 +46,7 @@
     {/each}
     <FluentButton appearance="subtle" iconOnly title={moreLabel} aria-label={moreLabel} onclick={openMenu}
       disabled={pending || !menuItems.some(item => !('type' in item) && !item.hidden)} aria-haspopup="menu" aria-expanded={menu.open}>
-      <Icon name="more" size="20px" />
+      <Icon name="moreHorizontal" size="20px" />
     </FluentButton>
   {/snippet}
   {#snippet status()}

@@ -77,7 +77,7 @@ describe('public-key verification', () => {
     render(PublicKeyVerification, { username: 'alice', onVerify: verify, onCancel: vi.fn() });
 
     const boundButton = await screen.findByRole('button', { name: /Primary TPM Key/ });
-    expect(boundButton.querySelector('.key-picker-icon [data-icon]')?.getAttribute('data-icon')).toBe('passkey');
+    expect(boundButton.querySelector('.key-picker-icon [data-icon]')?.getAttribute('data-icon')).toBe('key');
     const hardwareBadge = boundButton.querySelector('.key-trust-badge');
     expect(hardwareBadge?.classList.contains('key-trust-badge--hardware')).toBe(true);
     expect(hardwareBadge?.getAttribute('data-trust-tier')).toBe('hardware');
@@ -89,7 +89,7 @@ describe('public-key verification', () => {
     await waitFor(() => expect(mocks.selectManaged).toHaveBeenCalledWith('bound-1'));
 
     const rescueButton = screen.getByRole('button', { name: /Migrated Key/ });
-    expect(rescueButton.querySelector('.key-picker-icon [data-icon]')?.getAttribute('data-icon')).toBe('passkey');
+    expect(rescueButton.querySelector('.key-picker-icon [data-icon]')?.getAttribute('data-icon')).toBe('key');
     const deviceBadge = rescueButton.querySelector('.key-trust-badge');
     expect(deviceBadge?.classList.contains('key-trust-badge--hardware')).toBe(false);
     expect(deviceBadge?.getAttribute('data-trust-tier')).toBe('device');

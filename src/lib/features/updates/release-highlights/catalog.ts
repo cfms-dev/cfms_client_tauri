@@ -23,7 +23,7 @@ export const releaseTours: readonly ReleaseTour[] = [
           light: () => import('#lib/features/updates/release-highlights/animations/v0.46/permission-management.light.json'),
           dark: () => import('#lib/features/updates/release-highlights/animations/v0.46/permission-management.dark.json'),
         },
-        fallbackIcon: 'rule',
+        fallbackIcon: 'documentBulletList',
         requiredAnyPermission: managementPermissions,
       },
     ],
@@ -40,7 +40,7 @@ export const releaseTours: readonly ReleaseTour[] = [
           light: () => import('#lib/features/updates/release-highlights/animations/v0.45/fullscreen-tour.light.json'),
           dark: () => import('#lib/features/updates/release-highlights/animations/v0.45/fullscreen-tour.dark.json'),
         },
-        fallbackIcon: 'maximizeDialog',
+        fallbackIcon: 'maximize',
       },
       {
         id: 'document-id-download',
@@ -50,7 +50,7 @@ export const releaseTours: readonly ReleaseTour[] = [
           light: () => import('#lib/features/updates/release-highlights/animations/v0.43/document-download.light.json'),
           dark: () => import('#lib/features/updates/release-highlights/animations/v0.43/document-download.dark.json'),
         },
-        fallbackIcon: 'download',
+        fallbackIcon: 'arrowDownload',
       },
       {
         id: 'flexible-workspace',
@@ -60,7 +60,7 @@ export const releaseTours: readonly ReleaseTour[] = [
           light: () => import('#lib/features/updates/release-highlights/animations/v0.43/flexible-workspace.light.json'),
           dark: () => import('#lib/features/updates/release-highlights/animations/v0.43/flexible-workspace.dark.json'),
         },
-        fallbackIcon: 'maximizeDialog',
+        fallbackIcon: 'maximize',
       },
       {
         id: 'server-diagnostics',
@@ -70,7 +70,7 @@ export const releaseTours: readonly ReleaseTour[] = [
           light: () => import('#lib/features/updates/release-highlights/animations/v0.43/server-diagnostics.light.json'),
           dark: () => import('#lib/features/updates/release-highlights/animations/v0.43/server-diagnostics.dark.json'),
         },
-        fallbackIcon: 'bugReport',
+        fallbackIcon: 'bug',
         requiredAnyPermission: ['diagnostics'],
       },
       {
@@ -81,7 +81,7 @@ export const releaseTours: readonly ReleaseTour[] = [
           light: () => import('#lib/features/updates/release-highlights/animations/v0.43/account-administration.light.json'),
           dark: () => import('#lib/features/updates/release-highlights/animations/v0.43/account-administration.dark.json'),
         },
-        fallbackIcon: 'manageAccounts',
+        fallbackIcon: 'person',
         requiredAnyPermission: managementPermissions,
       },
     ],

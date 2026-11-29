@@ -26,7 +26,7 @@
   let {
     title,
     description,
-    icon = 'checklist',
+    icon = 'taskListSquareLtr',
     items = [],
     selected = [],
     allowAdd = false,
@@ -170,7 +170,7 @@
             iconOnly
             aria-label={$t('common.refresh')}
           >
-            <Icon name="refresh" size="18px" />
+            <Icon name="arrowClockwise" size="18px" />
           </FluentButton>
         {/if}
       </div>
@@ -227,7 +227,7 @@
       {:else if error}
         <div class="rounded-lg border border-md3-error/35 bg-md3-error-container/20 p-4 text-sm text-md3-on-error-container">
           <div class="flex items-start gap-2">
-            <span class="cfms-icon-text__icon"><Icon name="errorFilled" size="18px" /></span>
+            <span class="cfms-icon-text__icon"><Icon name="errorCircle" size="18px" /></span>
             <p class="min-w-0 break-words">{error}</p>
           </div>
         </div>
@@ -253,7 +253,7 @@
                          {selectedSet.has(item.id) ? 'text-md3-primary-emphasis' : 'text-md3-on-surface-variant'}"
                   aria-hidden="true"
                 >
-                  <Icon name={selectedSet.has(item.id) ? 'checkBox' : 'checkBoxBlank'} size="22px" />
+                  <Icon name={selectedSet.has(item.id) ? 'checkboxChecked' : 'checkboxUnchecked'} size="22px" />
                 </span>
                 <span class="min-w-0">
                   <span class="block truncate text-sm font-medium text-md3-on-surface">
@@ -285,7 +285,7 @@
           <ProgressRing size={16} strokeWidth={2.4} label={$t('common.saving')} />
           {$t('common.saving')}
         {:else}
-          <Icon name="done" size="16px" />
+          <Icon name="checkmark" size="16px" />
           {saveLabel || $t('common.save')}
         {/if}
       </DialogActionButton>

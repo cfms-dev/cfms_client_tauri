@@ -27,14 +27,14 @@
   <div class="account-disabled-heading">
     <h1 id="account-disabled-title">{title}</h1>
     <div class="account-disabled-identity" title={username}>
-      <Icon name="accountCircle" size="18px" />
+      <Icon name="personCircle" size="18px" />
       <span>{username}</span>
     </div>
   </div>
 
   <aside class="account-disabled-reason">
     <span class="cfms-icon-text__icon account-disabled-reason__icon">
-      <Icon name="warningAmber" size="21px" />
+      <Icon name="warning" size="21px" />
     </span>
     <p>{reason}</p>
   </aside>
@@ -57,7 +57,7 @@
     class="account-disabled-back"
   >
     <span class="account-disabled-back__icon">
-      <Icon name="arrowBack" size="20px" />
+      <Icon name="arrowLeft" size="20px" />
     </span>
     <span class="account-disabled-back__label">{backLabel}</span>
   </FluentButton>

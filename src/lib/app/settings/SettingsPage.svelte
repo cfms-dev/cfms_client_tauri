@@ -58,27 +58,27 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
       return {
         label: $t('settings.overview.security.attention', { values: { count: attentionCount } }),
         tone: 'attention',
-        icon: 'warningAmber',
+        icon: 'warning',
       };
     }
     if (states.some((state) => state === 'loading')) {
       return {
         label: $t('settings.overview.security.checking'),
         tone: 'loading',
-        icon: 'schedule',
+        icon: 'clock',
       };
     }
     if (states.some((state) => state === 'unavailable')) {
       return {
         label: $t('settings.overview.security.unavailable'),
         tone: 'unavailable',
-        icon: 'help',
+        icon: 'questionCircle',
       };
     }
     return {
       label: $t('settings.overview.security.allEnabled'),
       tone: 'enabled',
-      icon: 'verified',
+      icon: 'shieldCheckmark',
     };
   });
 
@@ -88,7 +88,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
         ? $t('settings.overview.status.connected')
         : $t('settings.overview.status.disconnected'),
       tone: serverStateStore.connected ? 'enabled' : 'neutral',
-      icon: serverStateStore.connected ? 'verified' : 'info',
+      icon: serverStateStore.connected ? 'shieldCheckmark' : 'info',
     },
     '/home/settings/authentication': statusForTwoFactor(twoFactorState),
     '/home/settings/privacy': statusForScreenProtection(screenProtectionState),
@@ -123,41 +123,41 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
 
   function statusForTwoFactor(state: ProtectionState): EntryStatus {
     if (state === 'enabled') {
-      return { label: $t('settings.overview.status.twoFactorEnabled'), tone: state, icon: 'verified' };
+      return { label: $t('settings.overview.status.twoFactorEnabled'), tone: state, icon: 'shieldCheckmark' };
     }
     if (state === 'attention') {
-      return { label: $t('settings.overview.status.twoFactorDisabled'), tone: state, icon: 'warningAmber' };
+      return { label: $t('settings.overview.status.twoFactorDisabled'), tone: state, icon: 'warning' };
     }
     return statusForPendingState(state);
   }
 
   function statusForScreenProtection(state: ProtectionState): EntryStatus {
     if (state === 'enabled') {
-      return { label: $t('settings.overview.status.screenProtectionEnabled'), tone: state, icon: 'verified' };
+      return { label: $t('settings.overview.status.screenProtectionEnabled'), tone: state, icon: 'shieldCheckmark' };
     }
     if (state === 'attention') {
       const label = screenProtectionStore.supported
         ? $t('settings.overview.status.screenProtectionDisabled')
         : $t('settings.overview.status.screenProtectionUnsupported');
-      return { label, tone: state, icon: 'warningAmber' };
+      return { label, tone: state, icon: 'warning' };
     }
     return statusForPendingState(state);
   }
 
   function statusForAppLock(state: ProtectionState): EntryStatus {
     if (state === 'enabled') {
-      return { label: $t('settings.overview.status.appLockEnabled'), tone: state, icon: 'verified' };
+      return { label: $t('settings.overview.status.appLockEnabled'), tone: state, icon: 'shieldCheckmark' };
     }
     if (state === 'attention') {
-      return { label: $t('settings.overview.status.appLockDisabled'), tone: state, icon: 'warningAmber' };
+      return { label: $t('settings.overview.status.appLockDisabled'), tone: state, icon: 'warning' };
     }
     return statusForPendingState(state);
   }
 
   function statusForPendingState(state: ProtectionState): EntryStatus {
     return state === 'loading'
-      ? { label: $t('settings.overview.status.checking'), tone: state, icon: 'schedule' }
-      : { label: $t('settings.overview.status.unavailable'), tone: state, icon: 'help' };
+      ? { label: $t('settings.overview.status.checking'), tone: state, icon: 'clock' }
+      : { label: $t('settings.overview.status.unavailable'), tone: state, icon: 'questionCircle' };
   }
 </script>
 
@@ -220,7 +220,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
                   </span>
                 {/if}
                 <span class="settings-entry__arrow" aria-hidden="true">
-                  <Icon name="breadcrumbSep" size="19px" />
+                  <Icon name="chevronRight" size="19px" />
                 </span>
               </button>
             </li>

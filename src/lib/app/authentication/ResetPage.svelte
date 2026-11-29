@@ -52,7 +52,7 @@
   <main class="w-full max-w-xl overflow-hidden rounded-xl border border-md3-error/40 bg-md3-surface-container shadow-2xl ">
     <div class="space-y-4 p-6 sm:p-8">
       <span class="grid size-14 place-items-center rounded-xl bg-md3-error-container text-md3-on-error-container">
-        <Icon name="warningAmber" size="32px" />
+        <Icon name="warning" size="32px" />
       </span>
       <div>
         <h1 class="text-xl font-bold text-md3-on-surface">{$t('settings.localData.recoveryTitle')}</h1>

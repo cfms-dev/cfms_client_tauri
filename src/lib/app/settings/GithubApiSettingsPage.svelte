@@ -25,7 +25,7 @@
 
   const canSave = $derived(!loading && !busy && mode !== 'unavailable' && token.trim().length > 0);
   const canRemove = $derived(!loading && !busy && (mode === 'configured' || mode === 'needs_attention'));
-  const stateIcon = $derived(mode === 'configured' ? 'verified' : mode === 'needs_attention' ? 'warning' : mode === 'unavailable' ? 'help' : 'info');
+  const stateIcon = $derived(mode === 'configured' ? 'shieldCheckmark' : mode === 'needs_attention' ? 'warning' : mode === 'unavailable' ? 'questionCircle' : 'info');
 
   onMount(() => {
     void refreshStatus();
@@ -89,7 +89,7 @@
   <SettingsPageHeader
     title={$t('settings.githubApi.title')}
     description={$t('settings.githubApi.description')}
-    icon="api"
+    icon="dataPie"
     onRefresh={refreshStatus}
     refreshDisabled={loading || busy}
   />
@@ -137,7 +137,7 @@
             appearance="subtle"
             class="primary-action"
           >
-            <Icon name="check" size="18px" />
+            <Icon name="checkmark" size="18px" />
             {$t(mode === 'none' ? 'settings.githubApi.save' : 'settings.githubApi.replace')}
           </FluentButton>
           {#if mode === 'configured' || mode === 'needs_attention'}

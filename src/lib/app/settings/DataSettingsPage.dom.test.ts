@@ -33,7 +33,7 @@ describe('local data settings page', () => {
       level: 1,
       name: 'settings.localData.title',
     });
-    expect(pageHeading.parentElement?.parentElement?.querySelector('[data-icon="backup"]')).toBeTruthy();
+    expect(pageHeading.parentElement?.parentElement?.querySelector('[data-icon="bookDatabase"]')).toBeTruthy();
 
     const cardHeading = screen.getByRole('heading', {
       level: 2,
@@ -44,6 +44,6 @@ describe('local data settings page', () => {
     const resetButton = screen.getByRole('button', {
       name: 'settings.localData.openAction',
     });
-    expect(resetButton.querySelector('[data-icon="restartAlt"]')).toBeTruthy();
+    expect(resetButton.querySelector('[data-icon="arrowCounterclockwise"]')).toBeTruthy();
   });
 });

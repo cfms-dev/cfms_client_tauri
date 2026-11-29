@@ -46,12 +46,12 @@ describe('PermissionEntriesDialog', () => {
       },
     });
 
-    expect(container.querySelector('.change-summary [data-icon="checkCircle"]')).toBeTruthy();
+    expect(container.querySelector('.change-summary [data-icon="checkmarkCircle"]')).toBeTruthy();
     await fireEvent.click(screen.getAllByRole('button', { name: 'manage.addPermissionEntry' })[0]);
-    expect(container.querySelector('[data-icon="approvalDelegation"]')).toBeTruthy();
-    expect(container.querySelector('[data-icon="today"]')).toBeTruthy();
-    expect(container.querySelector('[data-icon="eventUpcoming"]')).toBeTruthy();
-    expect(container.querySelector('[data-icon="allInclusive"]')).toBeTruthy();
+    expect(container.querySelector('[data-icon="personArrowRight"]')).toBeTruthy();
+    expect(container.querySelector('[data-icon="calendarToday"]')).toBeTruthy();
+    expect(container.querySelector('[data-icon="calendarClock"]')).toBeTruthy();
+    expect(container.querySelector('[data-icon="arrowRepeatAll"]')).toBeTruthy();
     await fireEvent.input(screen.getByLabelText('manage.permissionName'), {
       target: { value: 'list_users' },
     });
@@ -100,7 +100,7 @@ describe('PermissionEntriesDialog', () => {
       target: { value: 'search_archive' },
     });
     expect(screen.getByRole('button', { name: 'manage.undoPermissionEntryChanges' })).toBeTruthy();
-    expect(document.querySelector('[data-icon="undo"]')).toBeTruthy();
+    expect(document.querySelector('[data-icon="arrowUndo"]')).toBeTruthy();
     const modifiedRow = screen.getByText('search_archive', { selector: 'strong' }).closest('li')!;
     expect(within(modifiedRow.querySelector('.entry-actions')!).getAllByRole('button')
       .map((button) => button.getAttribute('aria-label')))

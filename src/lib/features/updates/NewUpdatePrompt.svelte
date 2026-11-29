@@ -98,7 +98,7 @@
   >
     <div class="prompt-content" transition:flyScale|global={{ y: 18, duration: 320 }}>
       <div class="release-icon" aria-hidden="true">
-        <Icon name="newReleases" size="58px" />
+        <Icon name="megaphone" size="58px" />
       </div>
 
       <div class="copy">
@@ -131,7 +131,7 @@
           {#if appUpdateState.installing}
             <ProgressRing size={18} strokeWidth={2.4} label={$t('settings.updates.installing')} />
           {:else}
-            <Icon name="download" size="18px" />
+            <Icon name="arrowDownload" size="18px" />
           {/if}
           {installButtonLabel}
         </FluentButton>
@@ -143,7 +143,7 @@
           appearance="subtle"
           class="tonal-action"
         >
-          <Icon name="openInNew" size="18px" />
+          <Icon name="open" size="18px" />
           {$t('settings.updates.openRelease')}
         </FluentButton>
 

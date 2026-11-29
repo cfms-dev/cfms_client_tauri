@@ -22,7 +22,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
     <ServerDiagnosticsPanel />
   {:else}
     <section class="unavailable-state" aria-labelledby="diagnostics-unavailable-title">
-      <span class="cfms-icon-text__icon" style="--cfms-icon-line-height: calc(14px * 1.25)"><Icon name="lock" size="22px" /></span>
+      <span class="cfms-icon-text__icon" style="--cfms-icon-line-height: calc(14px * 1.25)"><Icon name="lockClosed" size="22px" /></span>
       <div>
         <h2 id="diagnostics-unavailable-title">{$t('diagnostics.unavailableTitle')}</h2>
         <p>{$t('diagnostics.unavailableDescription')}</p>

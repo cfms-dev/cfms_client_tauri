@@ -46,21 +46,21 @@ export const SETTINGS_ENTRIES: readonly SettingsEntry[] = [
   {
     labelKey: 'settings.language.title',
     descriptionKey: 'settings.language.description',
-    icon: 'language',
+    icon: 'localLanguageGlobe',
     href: '/home/settings/language',
     group: 'personalization',
   },
   {
     labelKey: 'settings.appearance.title',
     descriptionKey: 'settings.appearance.description',
-    icon: 'appearance',
+    icon: 'color',
     href: '/home/settings/appearance',
     group: 'personalization',
   },
   {
     labelKey: 'settings.behavior.title',
     descriptionKey: 'settings.behavior.description',
-    icon: 'touchApp',
+    icon: 'handDraw',
     href: '/home/settings/behavior',
     group: 'personalization',
     requiresAuth: true,
@@ -86,7 +86,7 @@ export const SETTINGS_ENTRIES: readonly SettingsEntry[] = [
   {
     labelKey: 'authManagement.title',
     descriptionKey: 'authManagement.description',
-    icon: 'passkey',
+    icon: 'key',
     href: '/home/settings/authentication',
     group: 'accessSecurity',
     scopeKey: 'settings.overview.scope.account',
@@ -95,7 +95,7 @@ export const SETTINGS_ENTRIES: readonly SettingsEntry[] = [
   {
     labelKey: 'settings.privacy.title',
     descriptionKey: 'settings.privacy.description',
-    icon: 'inPrivateAccount',
+    icon: 'inprivateAccount',
     href: '/home/settings/privacy',
     group: 'accessSecurity',
     scopeKey: 'settings.overview.scope.accountDevice',
@@ -104,7 +104,7 @@ export const SETTINGS_ENTRIES: readonly SettingsEntry[] = [
   {
     labelKey: 'appLock.settings.title',
     descriptionKey: 'appLock.settings.description',
-    icon: 'lockPerson',
+    icon: 'personLock',
     href: '/home/settings/app-lock',
     group: 'accessSecurity',
     scopeKey: 'settings.overview.scope.accountDevice',
@@ -113,7 +113,7 @@ export const SETTINGS_ENTRIES: readonly SettingsEntry[] = [
   {
     labelKey: 'settings.storage.title',
     descriptionKey: 'settings.storage.description',
-    icon: 'storage',
+    icon: 'database',
     href: '/home/settings/storage',
     group: 'dataOperations',
     requiresAuth: true,
@@ -129,7 +129,7 @@ export const SETTINGS_ENTRIES: readonly SettingsEntry[] = [
   {
     labelKey: 'settings.tasks.title',
     descriptionKey: 'settings.tasks.description',
-    icon: 'tasks',
+    icon: 'cloudSync',
     href: '/home/settings/tasks',
     group: 'dataOperations',
     requiresAuth: true,
@@ -145,14 +145,14 @@ export const SETTINGS_ENTRIES: readonly SettingsEntry[] = [
   {
     labelKey: 'settings.updates.title',
     descriptionKey: 'settings.updates.description',
-    icon: 'browserUpdated',
+    icon: 'windowArrowUp',
     href: '/home/settings/updates',
     group: 'maintenance',
   },
   {
     labelKey: 'settings.githubApi.title',
     descriptionKey: 'settings.githubApi.description',
-    icon: 'api',
+    icon: 'dataPie',
     href: '/home/settings/github-api',
     group: 'maintenance',
     scopeKey: 'settings.overview.scope.device',

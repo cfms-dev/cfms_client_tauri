@@ -87,7 +87,7 @@
           class="search-preview-icon"
           class:search-preview-icon--directory={row.kind === 'directory'}
         >
-          <Icon name={row.kind === 'directory' ? 'folder' : 'filePresent'} size="20px" />
+          <Icon name={row.kind === 'directory' ? 'folder' : 'document'} size="20px" />
         </span>
         <span class="search-preview-main">
           <span

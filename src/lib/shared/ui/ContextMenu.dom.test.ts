@@ -22,7 +22,7 @@ Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); });
 
 describe('ContextMenu keyboard interaction', () => {
-  it.each(['createNewFolder', 'folderUpload', 'driveFileMove', 'contentCopy', 'adminPanelSettings', 'passwordReset', 'accountCircle'] as const)(
+  it.each(['folderAdd', 'folderArrowUp', 'folderArrowRight', 'copy', 'shieldSettings', 'passwordReset', 'personCircle'] as const)(
     'uses %s duotone channels only for enabled, non-dangerous actions', (icon) => {
       render(ContextMenu, {
         open: true, x: 10, y: 10, onClose: vi.fn(),
@@ -50,10 +50,10 @@ describe('ContextMenu keyboard interaction', () => {
       onClose: () => { order.push('close'); },
       items: [
         { type: 'divider' },
-        { id: 'hidden', label: 'Restricted', icon: 'lock', requiredPermissions: ['admin'], onSelect: vi.fn() },
-        { id: 'disabled', label: 'Disabled', icon: 'folderUpload', disabled: true, onSelect: disabledAction },
+        { id: 'hidden', label: 'Restricted', icon: 'lockClosed', requiredPermissions: ['admin'], onSelect: vi.fn() },
+        { id: 'disabled', label: 'Disabled', icon: 'folderArrowUp', disabled: true, onSelect: disabledAction },
         { type: 'divider' },
-        { id: 'upload', label: 'Upload folder', icon: 'folderUpload', onSelect: () => { order.push('select'); } },
+        { id: 'upload', label: 'Upload folder', icon: 'folderArrowUp', onSelect: () => { order.push('select'); } },
         { type: 'divider' },
       ],
     });
@@ -117,8 +117,8 @@ describe('context menu hints', () => {
   it('shows the first shortcut beside its action and leaves unbound actions without a hint', () => {
     render(ContextMenu, {
       open: true, x: 10, y: 10, onClose: vi.fn(), items: [
-        { id: 'refresh', label: 'Refresh', icon: 'refresh', shortcuts: [{ key: 'F5' }, { key: 'r', primary: true }], onSelect: vi.fn() },
-        { id: 'download', label: 'Download folder', icon: 'download', onSelect: vi.fn() },
+        { id: 'refresh', label: 'Refresh', icon: 'arrowClockwise', shortcuts: [{ key: 'F5' }, { key: 'r', primary: true }], onSelect: vi.fn() },
+        { id: 'download', label: 'Download folder', icon: 'arrowDownload', onSelect: vi.fn() },
       ],
     });
     expect(within(screen.getByRole('menuitem', { name: /Refresh/ })).getByText('F5')).toBeTruthy();

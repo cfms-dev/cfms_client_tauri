@@ -425,7 +425,7 @@ it('retries only failed reads and preserves ready drafts', async () => {
   const retryNamespace = screen.getByRole('button', { name: 'serverSettings.retryNamespace' });
   expect(retryNamespace.hasAttribute('icon-only')).toBe(true);
   expect(retryNamespace.getAttribute('title')).toBe('serverSettings.retryNamespace');
-  expect(retryNamespace.querySelector('[data-icon="refresh"]')).toBeTruthy();
+  expect(retryNamespace.querySelector('[data-icon="arrowClockwise"]')).toBeTruthy();
   await fireEvent.click(retryNamespace);
   await screen.findByRole('spinbutton', { name: 'Limit b' });
   expect((a as HTMLInputElement).value).toBe('7');

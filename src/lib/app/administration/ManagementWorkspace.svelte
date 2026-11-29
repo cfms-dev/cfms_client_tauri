@@ -50,7 +50,7 @@
         {#if workspace.refreshBusy}
           <ProgressRing size={20} label={$t('common.loading')} />
         {:else}
-          <Icon name="refresh" size="20px" />
+          <Icon name="arrowClockwise" size="20px" />
         {/if}
       </FluentButton>
     {/if}
@@ -102,7 +102,7 @@
             appearance="subtle"
             class="px-3 py-1.5 text-xs rounded font-medium\n                   bg-md3-primary-container text-md3-on-primary-container\n                    disabled:opacity-50 transition-all flex items-center gap-1.5"
           >
-            <Icon name="groupAdd" size="14px" />
+            <Icon name="peopleAdd" size="14px" />
             {$t('manage.addAccount')}
           </FluentButton>
         </div>
@@ -133,7 +133,7 @@
                 oncontextmenu={(event) => workspace.showUserContextMenu(event, user)}
               >
                 <span class="manage-list-icon text-md3-primary-emphasis">
-                  <Icon name="accountCircle" size="24px" />
+                  <Icon name="personCircle" size="24px" />
                 </span>
                 <div class="manage-identity min-w-0">
                   <p class="truncate text-sm font-medium leading-snug text-md3-on-surface">
@@ -161,18 +161,18 @@
                   class="manage-action-toggle rounded p-1.5 text-md3-on-surface-variant transition-colors hover:bg-md3-primary-container/40 hover:text-md3-primary-emphasis"
                   iconOnly
                 >
-                  <Icon name={workspace.expandedActionRow === actionKey ? 'expandLess' : 'moreVert'} size="20px" />
+                  <Icon name={workspace.expandedActionRow === actionKey ? 'chevronUp' : 'moreVertical'} size="20px" />
                 </FluentButton>
                 <div class="manage-list-actions">
                   {@render ActionButton('info', $t('manage.properties'), () => workspace.handleViewUser(user), workspace.busyKey !== null)}
                   {@render ActionButton('mention', $t('manage.changeUsername'), () => workspace.handleSetUsername(user), workspace.busyKey !== null || !workspace.canChangeUsername(user))}
                   {@render ActionButton('scanPerson', $t('manage.changeNickname'), () => workspace.handleRenameUser(user), workspace.busyKey !== null || !workspace.canChangeNickname(user))}
-                  {@render ActionButton('formatListBulleted', $t('manage.editGroups'), () => workspace.handleEditUserGroups(user), workspace.busyKey !== null)}
-                  {@render ActionButton('accountCircle', workspace.canManageUserAvatars ? $t('manage.changeUserAvatar') : $t('manage.avatarPermissionRequired'), () => workspace.handleChangeUserAvatar(user), !workspace.canManageUserAvatars || workspace.busyKey !== null)}
-                  {@render ActionButton('adminPanelSettings', $t('manage.editPermissions'), () => workspace.handleEditUserPermissions(user), !workspace.canSetUserPermissions || workspace.busyKey !== null)}
+                  {@render ActionButton('textBulletListLtr', $t('manage.editGroups'), () => workspace.handleEditUserGroups(user), workspace.busyKey !== null)}
+                  {@render ActionButton('personCircle', workspace.canManageUserAvatars ? $t('manage.changeUserAvatar') : $t('manage.avatarPermissionRequired'), () => workspace.handleChangeUserAvatar(user), !workspace.canManageUserAvatars || workspace.busyKey !== null)}
+                  {@render ActionButton('shieldSettings', $t('manage.editPermissions'), () => workspace.handleEditUserPermissions(user), !workspace.canSetUserPermissions || workspace.busyKey !== null)}
                   {@render ActionButton('passwordReset', $t('manage.resetPassword'), () => workspace.handleResetPassword(user), !workspace.canResetPassword(user) || workspace.busyKey !== null)}
-                  {#if workspace.canReadUserAuthentication(user)}{@render ActionButton('passkey', $t('authManagement.title'), () => { workspace.activeDialog = { kind: 'user-authentication', user }; }, workspace.busyKey !== null)}{/if}
-                  {@render ActionButton('manageAccounts', $t('manage.accountManagement'), () => workspace.handleManageAccount(user), (!workspace.canManageUserStatus && !workspace.canManage2fa && !workspace.canReadUserAuthentication(user)) || workspace.busyKey !== null)}
+                  {#if workspace.canReadUserAuthentication(user)}{@render ActionButton('key', $t('authManagement.title'), () => { workspace.activeDialog = { kind: 'user-authentication', user }; }, workspace.busyKey !== null)}{/if}
+                  {@render ActionButton('person', $t('manage.accountManagement'), () => workspace.handleManageAccount(user), (!workspace.canManageUserStatus && !workspace.canManage2fa && !workspace.canReadUserAuthentication(user)) || workspace.busyKey !== null)}
                   {@render ActionButton('delete', $t('common.delete'), () => workspace.handleDeleteUser(user), workspace.busyKey !== null, true)}
                 </div>
                 {#if workspace.expandedActionRow === actionKey}
@@ -181,12 +181,12 @@
                       {@render ActionButton('info', $t('manage.properties'), () => workspace.handleViewUser(user), workspace.busyKey !== null)}
                       {@render ActionButton('mention', $t('manage.changeUsername'), () => workspace.handleSetUsername(user), workspace.busyKey !== null || !workspace.canChangeUsername(user))}
                   {@render ActionButton('scanPerson', $t('manage.changeNickname'), () => workspace.handleRenameUser(user), workspace.busyKey !== null || !workspace.canChangeNickname(user))}
-                      {@render ActionButton('formatListBulleted', $t('manage.editGroups'), () => workspace.handleEditUserGroups(user), workspace.busyKey !== null)}
-                      {@render ActionButton('accountCircle', workspace.canManageUserAvatars ? $t('manage.changeUserAvatar') : $t('manage.avatarPermissionRequired'), () => workspace.handleChangeUserAvatar(user), !workspace.canManageUserAvatars || workspace.busyKey !== null)}
-                      {@render ActionButton('adminPanelSettings', $t('manage.editPermissions'), () => workspace.handleEditUserPermissions(user), !workspace.canSetUserPermissions || workspace.busyKey !== null)}
+                      {@render ActionButton('textBulletListLtr', $t('manage.editGroups'), () => workspace.handleEditUserGroups(user), workspace.busyKey !== null)}
+                      {@render ActionButton('personCircle', workspace.canManageUserAvatars ? $t('manage.changeUserAvatar') : $t('manage.avatarPermissionRequired'), () => workspace.handleChangeUserAvatar(user), !workspace.canManageUserAvatars || workspace.busyKey !== null)}
+                      {@render ActionButton('shieldSettings', $t('manage.editPermissions'), () => workspace.handleEditUserPermissions(user), !workspace.canSetUserPermissions || workspace.busyKey !== null)}
                       {@render ActionButton('passwordReset', $t('manage.resetPassword'), () => workspace.handleResetPassword(user), !workspace.canResetPassword(user) || workspace.busyKey !== null)}
-                      {#if workspace.canReadUserAuthentication(user)}{@render ActionButton('passkey', $t('authManagement.title'), () => { workspace.activeDialog = { kind: 'user-authentication', user }; }, workspace.busyKey !== null)}{/if}
-                      {@render ActionButton('manageAccounts', $t('manage.accountManagement'), () => workspace.handleManageAccount(user), (!workspace.canManageUserStatus && !workspace.canManage2fa && !workspace.canReadUserAuthentication(user)) || workspace.busyKey !== null)}
+                      {#if workspace.canReadUserAuthentication(user)}{@render ActionButton('key', $t('authManagement.title'), () => { workspace.activeDialog = { kind: 'user-authentication', user }; }, workspace.busyKey !== null)}{/if}
+                      {@render ActionButton('person', $t('manage.accountManagement'), () => workspace.handleManageAccount(user), (!workspace.canManageUserStatus && !workspace.canManage2fa && !workspace.canReadUserAuthentication(user)) || workspace.busyKey !== null)}
                       {@render ActionButton('delete', $t('common.delete'), () => workspace.handleDeleteUser(user), workspace.busyKey !== null, true)}
                     </div>
                   </div>
@@ -208,7 +208,7 @@
             appearance="subtle"
             class="px-3 py-1.5 text-xs rounded font-medium\n                   bg-md3-primary-container text-md3-on-primary-container\n                    disabled:opacity-50 transition-all flex items-center gap-1.5"
           >
-            <Icon name="groupAdd" size="14px" />
+            <Icon name="peopleAdd" size="14px" />
             {$t('manage.addGroup')}
           </FluentButton>
         </div>
@@ -239,7 +239,7 @@
                 oncontextmenu={(event) => workspace.showGroupContextMenu(event, group)}
               >
                 <span class="manage-list-icon text-md3-primary-emphasis">
-                  <Icon name="groups" size="24px" />
+                  <Icon name="people" size="24px" />
                 </span>
                 <div class="manage-identity min-w-0">
                   <p class="truncate text-sm font-medium leading-snug text-md3-on-surface">
@@ -266,19 +266,19 @@
                   class="manage-action-toggle rounded p-1.5 text-md3-on-surface-variant transition-colors hover:bg-md3-primary-container/40 hover:text-md3-primary-emphasis"
                   iconOnly
                 >
-                  <Icon name={workspace.expandedActionRow === actionKey ? 'expandLess' : 'moreVert'} size="20px" />
+                  <Icon name={workspace.expandedActionRow === actionKey ? 'chevronUp' : 'moreVertical'} size="20px" />
                 </FluentButton>
                 <div class="manage-list-actions">
                   {@render ActionButton('edit', $t('manage.rename'), () => workspace.handleRenameGroup(group), workspace.busyKey !== null)}
                   {@render ActionButton('settings', $t('manage.setPermissions'), () => workspace.handleEditGroupPermissions(group), workspace.busyKey !== null)}
-                  {@render ActionButton('groupRemove', $t('common.delete'), () => workspace.handleDeleteGroup(group), workspace.busyKey !== null, true)}
+                  {@render ActionButton('peopleSubtract', $t('common.delete'), () => workspace.handleDeleteGroup(group), workspace.busyKey !== null, true)}
                 </div>
                 {#if workspace.expandedActionRow === actionKey}
                   <div class="manage-list-expanded rounded-lg border border-md3-outline/50 bg-md3-surface-container-high px-2 py-2 animate-fade-scale-in">
                     <div class="flex flex-wrap justify-end gap-1">
                       {@render ActionButton('edit', $t('manage.rename'), () => workspace.handleRenameGroup(group), workspace.busyKey !== null)}
                       {@render ActionButton('settings', $t('manage.setPermissions'), () => workspace.handleEditGroupPermissions(group), workspace.busyKey !== null)}
-                      {@render ActionButton('groupRemove', $t('common.delete'), () => workspace.handleDeleteGroup(group), workspace.busyKey !== null, true)}
+                      {@render ActionButton('peopleSubtract', $t('common.delete'), () => workspace.handleDeleteGroup(group), workspace.busyKey !== null, true)}
                     </div>
                   </div>
                 {/if}
@@ -328,7 +328,7 @@
               iconOnly
               aria-label={$t('common.previous')}
             >
-              <Icon name="navigateBefore" size="18px" />
+              <Icon name="chevronLeft" size="18px" />
             </FluentButton>
             <FluentButton data-fluent-owner="routes-home-manage-page"
               title={$t('common.next')}
@@ -340,7 +340,7 @@
               iconOnly
               aria-label={$t('common.next')}
             >
-              <Icon name="navigateNext" size="18px" />
+              <Icon name="chevronRight" size="18px" />
             </FluentButton>
           </div>
         </div>
@@ -351,7 +351,7 @@
               {#if workspace.auditFilters[side].length > 0}
                 <div class="audit-filter-group" role="group" aria-label={$t(side === 'include' ? 'manage.auditInclude' : 'manage.auditExclude')}>
                 <span class="audit-active-filters__label">
-                  <Icon name="filterList" size="16px" />
+                  <Icon name="filter" size="16px" />
                   {$t(side === 'include' ? 'manage.auditInclude' : 'manage.auditExclude')}
                 </span>
                 <div class="audit-filter-chips">
@@ -362,7 +362,7 @@
                         aria-label={$t(side === 'include' ? 'manage.auditFilterRemoveInclude' : 'manage.auditFilterRemoveExclude', { values: { action } })}
                         disabled={workspace.loadingLogs} onclick={() => workspace.removeAuditFilter(side, action)}
                         appearance="subtle" iconOnly>
-                        <Icon name="close" size="14px" />
+                        <Icon name="dismiss" size="14px" />
                       </FluentButton>
                     </span>
                   {/each}
@@ -412,14 +412,14 @@
             <p>{$t('manage.auditLoadFailed')}</p>
             <FluentButton data-fluent-owner="routes-home-manage-page" type="button" appearance="subtle"
               onclick={() => workspace.loadAuditLogPage(null, 'reset')}>
-              <Icon name="refresh" size="16px" />
+              <Icon name="arrowClockwise" size="16px" />
               {$t('common.retry')}
             </FluentButton>
           </div>
         {:else if workspace.auditEntries.length === 0}
           {#if workspace.hasAuditFilters}
             <div class="audit-filter-empty">
-              <span class="audit-filter-empty__icon"><Icon name="filterList" size="22px" /></span>
+              <span class="audit-filter-empty__icon"><Icon name="filter" size="22px" /></span>
               <p>{$t('manage.noAuditLogsMatchingFilters')}</p>
               <FluentButton data-fluent-owner="routes-home-manage-page"
                 type="button"
@@ -523,7 +523,7 @@
   <ManageListEditorDialog
     title={$t('manage.editUserGroupsTitle', { values: { username: workspace.activeDialog.user.username } })}
     description={$t('manage.editUserGroupsDescription')}
-    icon="formatListBulleted"
+    icon="textBulletListLtr"
     items={(workspace.activeDialog.user.groups ?? []).map((group) => ({ id: group, label: group }))}
     selected={workspace.activeDialog.user.groups ?? []}
     emptyMessage={$t('manage.noGroups')}
@@ -597,7 +597,7 @@
               appearance="subtle"
               class="flex items-center gap-2 rounded bg-md3-surface-container-high px-4 py-2 text-sm font-medium text-md3-on-surface transition-colors hover:bg-md3-surface-container-highest disabled:opacity-50"
             >
-              <Icon name={workspace.activeDialog.info.status === 'disabled' ? 'verifiedUser' : 'block'} size="18px" />
+              <Icon name={workspace.activeDialog.info.status === 'disabled' ? 'personSquareCheckmark' : 'prohibited'} size="18px" />
               {workspace.activeDialog.info.status === 'disabled' ? $t('manage.enableAccountAction') : $t('manage.disableAccountAction')}
             </FluentButton>
           </div>
