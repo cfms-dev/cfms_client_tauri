@@ -15,6 +15,7 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
 import { serverStateStore } from "#lib/features/connection/connection-state.svelte.ts";
   import Icon from '#lib/shared/ui/Icon.svelte';
   import SettingsPageHeader from '#lib/shared/ui/SettingsPageHeader.svelte';
+  import SettingsRadioGroup, { type SettingsRadioOption } from '#lib/shared/ui/SettingsRadioGroup.svelte';
   import { focusRovingItem } from '#lib/shared/ui/keyboard.ts';
   import type { IconName } from '#lib/shared/ui/icons.ts';
 
@@ -71,6 +72,14 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
   let reduceMotion = $state<ReduceMotionPreference>('system');
   let loading = $state(true);
   let error = $state<string | null>(null);
+  const reduceMotionRadioOptions = $derived<SettingsRadioOption<ReduceMotionPreference>[]>(
+    reduceMotionOptions.map((option) => ({
+      value: option.value,
+      label: $t(option.labelKey),
+      description: $t(option.descriptionKey),
+      trailingIcon: option.icon,
+    })),
+  );
   const scopeKey = $derived(
     authStore.isLoggedIn && authStore.username
       ? `user:${serverStateStore.remoteAddress ?? 'local'}:${authStore.userId}`
@@ -239,38 +248,14 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
         <p>{$t('settings.appearance.reduceMotionHint')}</p>
       </div>
 
-      <div
-        class="settings-radio-list"
-        role="radiogroup"
-        tabindex="-1"
-        aria-label={$t('settings.appearance.reduceMotion')}
-        onkeydown={handlePreferenceKeydown}
-      >
-        {#each reduceMotionOptions as option}
-          {@const selected = reduceMotion === option.value}
-          <button
-            data-radio-item
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            tabindex={selected ? 0 : -1}
-            class="settings-radio-row"
-            disabled={loading}
-            onclick={() => selectReduceMotion(option.value)}
-          >
-            <span class="settings-radio-row__indicator" aria-hidden="true">
-              <Icon name={selected ? 'radioButton' : 'circle'} filled={selected} size="20px" />
-            </span>
-            <span class="settings-radio-row__copy">
-              <span class="settings-radio-row__title">{$t(option.labelKey)}</span>
-              <span class="settings-radio-row__description">{$t(option.descriptionKey)}</span>
-            </span>
-            <span class="settings-radio-row__trailing" aria-hidden="true">
-              <Icon name={option.icon} size="18px" />
-            </span>
-          </button>
-        {/each}
-      </div>
+      <SettingsRadioGroup
+        options={reduceMotionRadioOptions}
+        value={reduceMotion}
+        ariaLabel={$t('settings.appearance.reduceMotion')}
+        disabled={loading}
+        {loading}
+        onSelect={selectReduceMotion}
+      />
     </section>
   </div>
 </div>

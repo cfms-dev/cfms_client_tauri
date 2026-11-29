@@ -62,15 +62,10 @@
         <p>{$t('settings.localData.managedKeysCardDescription')}</p>
       </div>
 
-      <a href="/home/settings/managed-keys" class="settings-link-row">
-        <span class="settings-link-row__icon" aria-hidden="true">
-          <Icon name="vault" size="20px" />
-        </span>
-        <span class="settings-link-row__copy">
-          <span class="settings-link-row__title">{$t('settings.localData.managedKeysLink')}</span>
-        </span>
-        <span class="settings-link-row__arrow" aria-hidden="true">
-          <Icon name="chevronRight" size="18px" />
+      <a href="/home/settings/managed-keys" class="settings-text-link">
+        <span>{$t('settings.localData.managedKeysLink')}</span>
+        <span class="settings-text-link__arrow" aria-hidden="true">
+          <Icon name="chevronRight" size="14px" />
         </span>
       </a>
     </section>

@@ -6,9 +6,8 @@
   import { createAutoSave } from '#lib/features/settings/settings-autosave.svelte.ts';
   import { formatUserFacingError } from '#lib/shared/errors/user-facing-errors.ts';
   import { notificationStore } from "#lib/shared/notifications/notifications.svelte.ts";
-  import Icon from '#lib/shared/ui/Icon.svelte';
   import SettingsPageHeader from '#lib/shared/ui/SettingsPageHeader.svelte';
-  import { focusRovingItem } from '#lib/shared/ui/keyboard.ts';
+  import SettingsRadioGroup, { type SettingsRadioOption } from '#lib/shared/ui/SettingsRadioGroup.svelte';
 
   const languages: Array<{ value: AppLocale; labelKey: string }> = [
     { value: 'zh_CN', labelKey: 'settings.language.chinese' },
@@ -18,6 +17,12 @@
   let language = $state<AppLocale>('zh_CN');
   let loading = $state(true);
   let error = $state<string | null>(null);
+  const languageOptions = $derived<SettingsRadioOption<AppLocale>[]>(
+    languages.map((option) => ({
+      value: option.value,
+      label: $t(option.labelKey),
+    })),
+  );
   const autoSave = createAutoSave({
     onError: (message) => {
       error = message;
@@ -56,14 +61,6 @@
   function resetLanguage() {
     selectLanguage('zh_CN');
   }
-
-  function handleLanguageKeydown(event: KeyboardEvent) {
-    const next = focusRovingItem(event, event.currentTarget as HTMLElement, {
-      selector: '[data-radio-item]',
-      orientation: 'both',
-    });
-    next?.click();
-  }
 </script>
 
 <div class="workspace-page settings-page-shell">
@@ -82,33 +79,14 @@
         <p>{$t('settings.language.current', { values: { language: selectedLanguageLabel } })}</p>
       </div>
 
-      <div
-        class="settings-radio-list"
-        role="radiogroup"
-        tabindex="-1"
-        aria-label={$t('settings.language.display')}
-        onkeydown={handleLanguageKeydown}
-      >
-        {#each languages as option}
-          <button
-            data-radio-item
-            type="button"
-            role="radio"
-            aria-checked={language === option.value}
-            tabindex={language === option.value ? 0 : -1}
-            class="settings-radio-row"
-            disabled={loading}
-            onclick={() => selectLanguage(option.value)}
-          >
-            <span class="settings-radio-row__indicator" aria-hidden="true">
-              <Icon name={language === option.value ? 'radioButton' : 'circle'} filled={language === option.value} size="20px" />
-            </span>
-            <span class="settings-radio-row__copy">
-              <span class="settings-radio-row__title">{$t(option.labelKey)}</span>
-            </span>
-          </button>
-        {/each}
-      </div>
+      <SettingsRadioGroup
+        options={languageOptions}
+        value={language}
+        ariaLabel={$t('settings.language.display')}
+        disabled={loading}
+        {loading}
+        onSelect={selectLanguage}
+      />
 
       <p class="settings-footnote">
         {$t('settings.language.restart')}

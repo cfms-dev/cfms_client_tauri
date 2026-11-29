@@ -16,7 +16,7 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
 import { serverStateStore } from "#lib/features/connection/connection-state.svelte.ts";
   import Icon from '#lib/shared/ui/Icon.svelte';
   import SettingsPageHeader from '#lib/shared/ui/SettingsPageHeader.svelte';
-  import { focusRovingItem } from '#lib/shared/ui/keyboard.ts';
+  import SettingsRadioGroup, { type SettingsRadioOption } from '#lib/shared/ui/SettingsRadioGroup.svelte';
 
   const behaviorOptions: Array<{ value: RootBackButtonBehavior; labelKey: string; descriptionKey: string }> = [
     {
@@ -97,23 +97,18 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
     applyBehavior(DEFAULT_ROOT_BACK_BUTTON_BEHAVIOR);
   }
 
-  function handleOptionKeydown(event: KeyboardEvent, nextBehavior: RootBackButtonBehavior) {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    event.preventDefault();
-    applyBehavior(nextBehavior);
-  }
-
-  function handleBehaviorGroupKeydown(event: KeyboardEvent) {
-    const next = focusRovingItem(event, event.currentTarget as HTMLElement, {
-      selector: '[data-radio-item]',
-      orientation: 'both',
-    });
-    next?.click();
-  }
-
   function isOptionUnavailable(value: RootBackButtonBehavior) {
     return value === 'background' && backgroundBehaviorUnavailable;
   }
+
+  const behaviorRadioOptions = $derived<SettingsRadioOption<RootBackButtonBehavior>[]>(
+    behaviorOptions.map((option) => ({
+      value: option.value,
+      label: $t(option.labelKey),
+      description: $t(option.descriptionKey),
+      disabled: isOptionUnavailable(option.value),
+    })),
+  );
 </script>
 
 {#if authStore.isLoggedIn}
@@ -152,35 +147,14 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
         </div>
       {/if}
 
-      <div
-        class="settings-radio-list"
-        role="radiogroup"
-        tabindex="-1"
-        aria-label={$t('settings.behavior.rootBackTitle')}
-        onkeydown={handleBehaviorGroupKeydown}
-      >
-        {#each behaviorOptions as option}
-          {@const optionUnavailable = isOptionUnavailable(option.value)}
-          <div
-            data-radio-item
-            class="settings-radio-row"
-            role="radio"
-            aria-checked={behavior === option.value}
-            aria-disabled={loading || optionUnavailable}
-            tabindex={loading || optionUnavailable ? -1 : behavior === option.value ? 0 : -1}
-            onclick={() => applyBehavior(option.value)}
-            onkeydown={(event) => handleOptionKeydown(event, option.value)}
-          >
-            <span class="settings-radio-row__indicator" aria-hidden="true">
-              <Icon name={behavior === option.value ? 'radioButton' : 'circle'} filled={behavior === option.value} size="20px" />
-            </span>
-            <span class="settings-radio-row__copy">
-              <span class="settings-radio-row__title">{$t(option.labelKey)}</span>
-              <span class="settings-radio-row__description">{$t(option.descriptionKey)}</span>
-            </span>
-          </div>
-        {/each}
-      </div>
+      <SettingsRadioGroup
+        options={behaviorRadioOptions}
+        value={behavior}
+        ariaLabel={$t('settings.behavior.rootBackTitle')}
+        disabled={loading}
+        {loading}
+        onSelect={applyBehavior}
+      />
     </section>
   </div>
 </div>

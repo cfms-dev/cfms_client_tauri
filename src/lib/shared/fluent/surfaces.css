@@ -164,18 +164,55 @@
   display: grid;
   gap: 16px;
   max-inline-size: 34rem;
+  padding-top: var(--cfms-field-label-offset);
 }
 .settings-field-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
+  padding-top: var(--cfms-field-label-offset);
 }
 .settings-radio-list {
+  position: relative;
+  isolation: isolate;
   display: grid;
   gap: 2px;
 }
+.settings-radio-list__highlight {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: var(--borderRadiusLarge);
+  background: color-mix(in srgb, var(--colorBrandBackground2) 44%, transparent);
+  opacity: 0;
+  transform: translate3d(0, var(--radio-highlight-y, 0px), 0);
+  block-size: var(--radio-highlight-h, 0px);
+  will-change: transform, block-size;
+}
+.settings-radio-list__highlight::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  inline-size: 3px;
+  block-size: 22px;
+  border-radius: 999px;
+  background: var(--colorBrandBackground);
+  transform: translateY(-50%);
+}
+.settings-radio-list[data-highlight-ready] > .settings-radio-list__highlight {
+  opacity: 1;
+}
+.settings-radio-list[data-motion-ready] > .settings-radio-list__highlight {
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    block-size 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
 .settings-radio-row {
   position: relative;
+  z-index: 1;
   display: flex;
   inline-size: 100%;
   min-inline-size: 0;
@@ -218,6 +255,16 @@
 }
 .settings-radio-row[aria-checked="true"]::before {
   transform: translateY(-50%) scaleY(1);
+}
+.settings-radio-list[data-highlight-ready] > .settings-radio-row[aria-checked="true"] {
+  background: transparent;
+}
+.settings-radio-list[data-highlight-ready] > .settings-radio-row[aria-checked="true"]:hover:not(:is(:disabled, [disabled], [aria-disabled="true"])) {
+  background: color-mix(in srgb, var(--colorBrandForeground1) 4%, transparent);
+}
+.settings-radio-list[data-highlight-ready] > .settings-radio-row[aria-checked="true"]::before {
+  opacity: 0;
+  transform: translateY(-50%) scaleY(0);
 }
 .settings-radio-row:is(:disabled, [disabled], [aria-disabled="true"]) {
   cursor: not-allowed;
@@ -312,77 +359,45 @@
   align-items: center;
   gap: 8px;
 }
-.settings-link-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 18px;
+.settings-related-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0;
+}
+.settings-text-link {
+  display: inline-flex;
+  width: fit-content;
   align-items: center;
-  gap: 12px;
-  inline-size: 100%;
-  min-block-size: 48px;
-  padding: 10px 14px;
-  border: 0;
-  border-radius: var(--borderRadiusLarge);
-  background: transparent;
-  color: var(--colorNeutralForeground1);
-  font-family: var(--fontFamilyBase);
+  gap: 4px;
+  min-block-size: 24px;
+  padding: 2px 0;
+  border-radius: var(--borderRadiusSmall, 4px);
+  color: var(--colorBrandForegroundLink);
+  font: 500 13px/18px var(--fontFamilyBase);
   text-decoration: none;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    background-color var(--durationFaster, 120ms) var(--curveEasyEase, ease),
-    color var(--durationFaster, 120ms) var(--curveEasyEase, ease);
+  transition: color var(--durationFaster, 120ms) var(--curveEasyEase, ease);
 }
-.settings-link-row::before {
-  content: '';
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 0;
-  inline-size: 3px;
-  block-size: 22px;
-  border-radius: 999px;
-  background: var(--colorBrandBackground);
-  transform: translateY(-50%) scaleY(0);
-  transform-origin: center;
-  transition: transform var(--motion-duration-short4, 180ms) var(--motion-easing-emphasized-decelerate, cubic-bezier(0.2, 0, 0, 1));
+.settings-text-link:hover {
+  color: var(--colorBrandForegroundLinkHover);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
-.settings-link-row:hover,
-.settings-link-row:focus-visible {
-  background: color-mix(in srgb, var(--colorBrandForeground1) 6%, transparent);
+.settings-text-link:active {
+  color: var(--colorBrandForegroundLinkPressed);
 }
-.settings-link-row:hover::before,
-.settings-link-row:focus-visible::before {
-  transform: translateY(-50%) scaleY(1);
+.settings-text-link:focus-visible {
+  outline: 2px solid var(--colorStrokeFocus2);
+  outline-offset: 2px;
 }
-.settings-link-row__icon {
-  display: grid;
-  place-items: center;
-  color: var(--colorBrandForeground1);
+.settings-text-link__arrow {
+  display: inline-flex;
+  align-items: center;
+  transition: transform var(--durationFaster, 120ms) var(--curveEasyEase, ease);
 }
-.settings-link-row__copy {
-  display: grid;
-  min-inline-size: 0;
-  gap: 2px;
-}
-.settings-link-row__title {
-  color: var(--colorNeutralForeground1);
-  font: 600 14px/20px var(--fontFamilyBase);
-}
-.settings-link-row__description {
-  color: var(--colorNeutralForeground3);
-  font: 400 12px/18px var(--fontFamilyBase);
-}
-.settings-link-row__arrow {
-  display: grid;
-  place-items: center;
-  color: var(--colorNeutralForeground3);
-  transition:
-    color var(--durationFaster, 120ms) var(--curveEasyEase, ease),
-    transform var(--durationFaster, 120ms) var(--curveEasyEase, ease);
-}
-.settings-link-row:hover .settings-link-row__arrow,
-.settings-link-row:focus-visible .settings-link-row__arrow {
-  color: var(--colorBrandForeground1);
+.settings-text-link:hover .settings-text-link__arrow,
+.settings-text-link:focus-visible .settings-text-link__arrow {
   transform: translateX(2px);
 }
 .settings-footnote {
@@ -606,7 +621,8 @@
   }
   :root .cfms-native-field:not([data-focus-ring="delegated"]) { font-size: 16px; }
   .workspace-page [role="tablist"] > [role="tab"] { min-block-size: 44px; }
-  .settings-radio-row, .settings-link-row { min-block-size: 52px; }
+  .settings-radio-row { min-block-size: 52px; }
+  .settings-text-link { min-block-size: 44px; padding-block: 10px; }
 }
 @media (max-width: 640px) {
   .settings-row { flex-wrap: wrap; gap: 12px; }
@@ -619,12 +635,19 @@
   .settings-section { padding: 20px 0; gap: 14px; }
   .settings-row__copy { flex: 1 1 180px; }
 }
+:root[data-reduce-motion="true"] .settings-radio-list__highlight,
+:root[data-reduce-motion="true"] .settings-radio-row,
+:root[data-reduce-motion="true"] .settings-radio-row::before,
+:root[data-reduce-motion="true"] .settings-text-link,
+:root[data-reduce-motion="true"] .settings-text-link__arrow {
+  transition: none;
+}
 @media (prefers-reduced-motion: reduce) {
-  .settings-radio-row,
-  .settings-radio-row::before,
-  .settings-link-row,
-  .settings-link-row::before,
-  .settings-link-row__arrow {
+  :root:not([data-reduce-motion="false"]) .settings-radio-list__highlight,
+  :root:not([data-reduce-motion="false"]) .settings-radio-row,
+  :root:not([data-reduce-motion="false"]) .settings-radio-row::before,
+  :root:not([data-reduce-motion="false"]) .settings-text-link,
+  :root:not([data-reduce-motion="false"]) .settings-text-link__arrow {
     transition: none;
   }
 }
@@ -635,8 +658,11 @@
   .cfms-acrylic-surface { color: CanvasText; border-color: CanvasText; background: Canvas; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .settings-section-list, .settings-section, .settings-item-list > :is(.settings-row, .settings-item) { border-color: CanvasText; }
   .settings-callout { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
+  .settings-radio-list__highlight { display: none; }
   .settings-radio-row[aria-checked="true"] { outline: 1px solid Highlight; }
-  .settings-radio-row::before, .settings-link-row::before { background: Highlight; }
+  .settings-radio-row[aria-checked="true"]::before { opacity: 1; transform: translateY(-50%) scaleY(1); background: Highlight; }
+  .settings-radio-row::before { background: Highlight; }
+  .settings-text-link { color: LinkText; text-decoration: underline; }
   :root .cfms-native-field:not([data-focus-ring="delegated"]) { color: FieldText; background: Field; border-color: ButtonText; }
   :root .cfms-native-field:not([data-focus-ring="delegated"]):disabled { color: GrayText; border-color: GrayText; }
   .cfms-content-surface::before { background: Canvas; }

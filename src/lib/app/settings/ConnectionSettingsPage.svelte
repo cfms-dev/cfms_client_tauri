@@ -21,7 +21,11 @@
   import Icon from '#lib/shared/ui/Icon.svelte';
   import MdSwitch from '#lib/shared/ui/MdSwitch.svelte';
   import SettingsPageHeader from '#lib/shared/ui/SettingsPageHeader.svelte';
+  import SettingsRadioGroup, { type SettingsRadioOption } from '#lib/shared/ui/SettingsRadioGroup.svelte';
   import FluentTextInput from '#lib/shared/ui/FluentTextInput.svelte';
+  import { inlineNotice } from '#lib/shared/motion/transitions.ts';
+
+  type ProxyMode = 'direct' | 'system' | 'custom';
 
   const defaultConfig: ConnectionSettings = {
     crl_allowed_hosts: [],
@@ -36,6 +40,7 @@
   };
 
   let config = $state<ConnectionSettings>({ ...defaultConfig });
+  let customProxyText = $state('');
   let crlHostsText = $state('');
   let caStatus = $state<CaCertificateStatus | null>(null);
   let caUpdating = $state(false);
@@ -49,7 +54,26 @@
     },
   });
 
-  const showCustomProxy = $derived(config.enable_proxy && !config.follow_system_proxy);
+  const proxyMode = $derived<ProxyMode>(
+    !config.enable_proxy ? 'direct' : config.follow_system_proxy ? 'system' : 'custom',
+  );
+  const proxyOptions = $derived<SettingsRadioOption<ProxyMode>[]>([
+    {
+      value: 'direct',
+      label: $t('settings.connection.proxyDirect'),
+      description: $t('settings.connection.proxyDirectHint'),
+    },
+    {
+      value: 'system',
+      label: $t('settings.connection.proxySystem'),
+      description: $t('settings.connection.proxySystemHint'),
+    },
+    {
+      value: 'custom',
+      label: $t('settings.connection.proxyCustom'),
+      description: $t('settings.connection.proxyCustomHint'),
+    },
+  ]);
 
   $effect(() => {
     if (!status) return;
@@ -70,6 +94,7 @@
         getCaCertificateStatus(),
       ]);
       config = connectionConfig;
+      customProxyText = connectionConfig.custom_proxy;
       crlHostsText = connectionConfig.crl_allowed_hosts.join(', ');
       caStatus = certificateStatus;
     } catch (err) {
@@ -102,10 +127,39 @@
   }
 
   function resetConnection() {
+    customProxyText = '';
     crlHostsText = '';
     caResult = null;
     error = null;
     applyConnection({ ...defaultConfig });
+  }
+
+  function applyProxyMode(mode: ProxyMode) {
+    if (loading || mode === proxyMode) return;
+    if (mode === 'direct') {
+      applyConnection({ ...config, enable_proxy: false, follow_system_proxy: false });
+    } else if (mode === 'system') {
+      applyConnection({ ...config, enable_proxy: true, follow_system_proxy: true });
+    } else {
+      applyConnection({
+        ...config,
+        enable_proxy: true,
+        follow_system_proxy: false,
+        custom_proxy: customProxyText,
+      });
+    }
+  }
+
+  function saveCustomProxy() {
+    if (loading || proxyMode !== 'custom') return;
+    const trimmed = customProxyText.trim();
+    if (trimmed === config.custom_proxy) return;
+    applyConnection({
+      ...config,
+      enable_proxy: true,
+      follow_system_proxy: false,
+      custom_proxy: trimmed,
+    });
   }
 
   function saveCrlHosts() {
@@ -170,77 +224,60 @@
   <ConnectionSecurity details />
 
   <div class="settings-section-list">
-    <section class="settings-section" aria-labelledby="connection-crl-heading">
+    <section class="settings-section" aria-labelledby="connection-proxy-heading">
       <div class="settings-section-heading">
-        <h2 id="connection-crl-heading">{$t('settings.connection.crlTitle')}</h2>
-        <p>{$t('settings.connection.crlHint')}</p>
+        <h2 id="connection-proxy-heading">{$t('settings.connection.proxyTitle')}</h2>
+        <p>{$t('settings.connection.proxyHint')}</p>
       </div>
-      <div class="settings-field-stack" role="group" aria-label={$t('settings.connection.crlAllowedHosts')} onfocusout={saveCrlHosts}>
-        <FluentTextInput
-          id="crl-allowed-hosts"
-          label={$t('settings.connection.crlAllowedHosts')}
-          value={crlHostsText}
-          disabled={loading}
-          oninput={(value) => { crlHostsText = value; }}
-          onkeydown={(event) => { if (event.key === 'Enter') { event.preventDefault(); saveCrlHosts(); } }}
-        />
-        <p class="settings-footnote">{$t('settings.connection.crlAllowedHostsHint')}</p>
-      </div>
+
+      <SettingsRadioGroup
+        options={proxyOptions}
+        value={proxyMode}
+        ariaLabel={$t('settings.connection.proxyTitle')}
+        disabled={loading}
+        {loading}
+        onSelect={applyProxyMode}
+      />
+
+      {#if proxyMode === 'custom'}
+        <div
+          class="custom-proxy-panel"
+          role="group"
+          aria-label={$t('settings.connection.customProxy')}
+          transition:inlineNotice
+          onfocusout={saveCustomProxy}
+        >
+          <div class="settings-field-stack">
+            <!-- Proxy URLs can contain credentials; keep the value in a native field. -->
+            <MdOutlinedField inputId="connection-custom-proxy" label={$t('settings.connection.customProxy')} disabled={loading}>
+              <input
+                data-focus-ring="delegated"
+                id="connection-custom-proxy"
+                class="cfms-native-field w-full"
+                type="text"
+                value={customProxyText}
+                oninput={(event) => { customProxyText = event.currentTarget.value; }}
+                onkeydown={(event) => { if (event.key === 'Enter') { event.preventDefault(); saveCustomProxy(); } }}
+                placeholder={$t('settings.connection.customProxyHint')}
+                disabled={loading}
+              />
+            </MdOutlinedField>
+            <p class="settings-footnote">{$t('settings.connection.customProxyProtocolsHint')}</p>
+          </div>
+        </div>
+      {/if}
     </section>
 
-    <section class="settings-section" aria-labelledby="connection-basic-heading">
+    <section class="settings-section" aria-labelledby="connection-network-heading">
       <div class="settings-section-heading">
-        <h2 id="connection-basic-heading">{$t('settings.connection.basic')}</h2>
+        <h2 id="connection-network-heading">{$t('settings.connection.networkTitle')}</h2>
       </div>
 
       <div class="settings-item-list">
         <div class="settings-row">
           <div class="settings-row__copy">
-            <span class="settings-row__title">{$t('settings.connection.enableProxy')}</span>
-          </div>
-          <MdSwitch
-            checked={config.enable_proxy}
-            disabled={loading}
-            ariaLabel={$t('settings.connection.enableProxy')}
-            onChange={(enabled) => applyConnection({ ...config, enable_proxy: enabled })}
-          />
-        </div>
-
-        <div class="settings-item">
-          <div class="settings-row">
-            <div class="settings-row__copy">
-              <span class="settings-row__title">{$t('settings.connection.followSystemProxy')}</span>
-            </div>
-            <MdSwitch
-              checked={config.follow_system_proxy}
-              disabled={loading || !config.enable_proxy}
-              ariaLabel={$t('settings.connection.followSystemProxy')}
-              onChange={(enabled) => applyConnection({ ...config, follow_system_proxy: enabled })}
-            />
-          </div>
-
-          {#if showCustomProxy}
-            <div class="settings-field-stack custom-proxy-field">
-              <!-- Proxy URLs can contain credentials; keep the value in a native field. -->
-              <MdOutlinedField inputId="connection-custom-proxy" label={$t('settings.connection.customProxy')} disabled={loading}>
-                <input
-                  data-focus-ring="delegated"
-                  id="connection-custom-proxy"
-                  class="cfms-native-field w-full"
-                  type="text"
-                  value={config.custom_proxy}
-                  oninput={(event) => applyConnection({ ...config, custom_proxy: event.currentTarget.value })}
-                  placeholder={$t('settings.connection.customProxyHint')}
-                  disabled={loading}
-                />
-              </MdOutlinedField>
-            </div>
-          {/if}
-        </div>
-
-        <div class="settings-row">
-          <div class="settings-row__copy">
             <span class="settings-row__title">{$t('settings.connection.forceIpv4')}</span>
+            <p class="settings-row__description">{$t('settings.connection.forceIpv4Hint')}</p>
           </div>
           <MdSwitch
             checked={config.force_ipv4}
@@ -249,21 +286,19 @@
             onChange={(enabled) => applyConnection({ ...config, force_ipv4: enabled })}
           />
         </div>
-      </div>
-    </section>
 
-    <section class="settings-section" aria-labelledby="connection-history-heading">
-      <div class="settings-row">
-        <div class="settings-section-heading settings-row__copy">
-          <h2 id="connection-history-heading">{$t('settings.connection.history')}</h2>
-          <p>{$t('settings.connection.historyHint')}</p>
+        <div class="settings-row">
+          <div class="settings-row__copy">
+            <span class="settings-row__title">{$t('settings.connection.history')}</span>
+            <p class="settings-row__description">{$t('settings.connection.historyHint')}</p>
+          </div>
+          <MdSwitch
+            checked={config.remember_connection_addresses}
+            disabled={loading}
+            ariaLabel={$t('settings.connection.rememberAddresses')}
+            onChange={setRememberConnectionAddresses}
+          />
         </div>
-        <MdSwitch
-          checked={config.remember_connection_addresses}
-          disabled={loading}
-          ariaLabel={$t('settings.connection.rememberAddresses')}
-          onChange={setRememberConnectionAddresses}
-        />
       </div>
     </section>
 
@@ -289,6 +324,24 @@
           oninput={(value) => applyConnection({ ...config, client_key_path: value })}
           disabled={loading}
         />
+      </div>
+    </section>
+
+    <section class="settings-section" aria-labelledby="connection-crl-heading">
+      <div class="settings-section-heading">
+        <h2 id="connection-crl-heading">{$t('settings.connection.crlTitle')}</h2>
+        <p>{$t('settings.connection.crlHint')}</p>
+      </div>
+      <div class="settings-field-stack" role="group" aria-label={$t('settings.connection.crlAllowedHosts')} onfocusout={saveCrlHosts}>
+        <FluentTextInput
+          id="crl-allowed-hosts"
+          label={$t('settings.connection.crlAllowedHosts')}
+          value={crlHostsText}
+          disabled={loading}
+          oninput={(value) => { crlHostsText = value; }}
+          onkeydown={(event) => { if (event.key === 'Enter') { event.preventDefault(); saveCrlHosts(); } }}
+        />
+        <p class="settings-footnote">{$t('settings.connection.crlAllowedHostsHint')}</p>
       </div>
     </section>
 
@@ -327,24 +380,27 @@
         <p class="settings-footnote">{caResult}</p>
       {/if}
 
-      <a href="/home/settings/github-api" class="settings-link-row">
-        <span class="settings-link-row__icon" aria-hidden="true">
-          <Icon name="dataPie" size="20px" />
-        </span>
-        <span class="settings-link-row__copy">
-          <span class="settings-link-row__title">{$t('settings.connection.githubApiLink')}</span>
-          <span class="settings-link-row__description">{$t('settings.connection.githubApiHint')}</span>
-        </span>
-        <span class="settings-link-row__arrow" aria-hidden="true">
-          <Icon name="chevronRight" size="18px" />
-        </span>
-      </a>
+      <div class="settings-related-note">
+        <span class="settings-footnote">{$t('settings.connection.githubApiHint')}</span>
+        <a href="/home/settings/github-api" class="settings-text-link">
+          <span>{$t('settings.connection.githubApiLink')}</span>
+          <span class="settings-text-link__arrow" aria-hidden="true">
+            <Icon name="chevronRight" size="14px" />
+          </span>
+        </a>
+      </div>
     </section>
   </div>
 </div>
 
 <style>
-  .custom-proxy-field {
-    margin-top: 14px;
+  .custom-proxy-panel {
+    padding-inline-start: 46px;
+  }
+
+  @media (max-width: 520px) {
+    .custom-proxy-panel {
+      padding-inline-start: 0;
+    }
   }
 </style>

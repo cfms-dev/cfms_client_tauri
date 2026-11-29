@@ -423,10 +423,11 @@
           <p class="managed-keys-empty__title">{$t('settings.managedKeys.emptyTitle')}</p>
           <p class="managed-keys-empty__body">{$t('settings.managedKeys.emptyDescription')}</p>
           {#if authStore.isLoggedIn}
-            <a class="managed-keys-link" href="/home/settings/authentication">
-              <Icon name="key" size="16px" />
+            <a class="settings-text-link" href="/home/settings/authentication">
               <span>{$t('settings.managedKeys.openAuthenticationLink')}</span>
-              <Icon name="chevronRight" size="16px" />
+              <span class="settings-text-link__arrow" aria-hidden="true">
+                <Icon name="chevronRight" size="14px" />
+              </span>
             </a>
           {/if}
         </div>
@@ -644,15 +645,10 @@
         <p>{$t('settings.managedKeys.notesEnumerationScope')}</p>
       </div>
       {#if authStore.isLoggedIn}
-        <a class="settings-link-row" href="/home/settings/authentication">
-          <span class="settings-link-row__icon" aria-hidden="true">
-            <Icon name="key" size="20px" />
-          </span>
-          <span class="settings-link-row__copy">
-            <span class="settings-link-row__title">{$t('settings.managedKeys.openAuthenticationLink')}</span>
-          </span>
-          <span class="settings-link-row__arrow" aria-hidden="true">
-            <Icon name="chevronRight" size="18px" />
+        <a class="settings-text-link" href="/home/settings/authentication">
+          <span>{$t('settings.managedKeys.openAuthenticationLink')}</span>
+          <span class="settings-text-link__arrow" aria-hidden="true">
+            <Icon name="chevronRight" size="14px" />
           </span>
         </a>
       {/if}
@@ -985,24 +981,6 @@
     gap: 8px;
   }
 
-  .managed-keys-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    width: fit-content;
-    min-height: 36px;
-    padding: 4px 8px;
-    border-radius: var(--borderRadiusMedium);
-    color: var(--colorBrandForeground1);
-    font: 600 13px/18px var(--fontFamilyBase);
-    text-decoration: none;
-    transition: background-color var(--durationFaster, 120ms) var(--curveEasyEase, ease);
-  }
-
-  .managed-keys-link:hover {
-    background: color-mix(in srgb, var(--colorBrandBackground2) 55%, transparent);
-  }
-
   @media (max-width: 600px) {
     .managed-key-row__top {
       grid-template-columns: auto minmax(0, 1fr);
@@ -1017,8 +995,7 @@
 
   @media (pointer: coarse) {
     .managed-keys-tabs button,
-    .managed-key-details summary,
-    .managed-keys-link {
+    .managed-key-details summary {
       min-height: 44px;
       display: inline-flex;
       align-items: center;
@@ -1040,8 +1017,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .managed-keys-tabs button,
-    .managed-key-row,
-    .managed-keys-link {
+    .managed-key-row {
       transition: none;
     }
   }

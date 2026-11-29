@@ -18,9 +18,16 @@
   import { notificationStore } from "#lib/shared/notifications/notifications.svelte.ts";
   import Icon from '#lib/shared/ui/Icon.svelte';
   import SettingsPageHeader from '#lib/shared/ui/SettingsPageHeader.svelte';
-  import { focusRovingItem } from '#lib/shared/ui/keyboard.ts';
+  import SettingsRadioGroup, { type SettingsRadioOption } from '#lib/shared/ui/SettingsRadioGroup.svelte';
 
   const channels: UpdateChannel[] = ['stable', 'beta', 'alpha'];
+  const channelOptions = $derived<SettingsRadioOption<UpdateChannel>[]>(
+    channels.map((item) => ({
+      value: item,
+      label: $t(`settings.updates.${item}`),
+      description: $t(`settings.updates.${item}Description`),
+    })),
+  );
 
   let channel = $state<UpdateChannel>('stable');
   let loading = $state(true);
@@ -149,14 +156,6 @@
       }
     });
   }
-
-  function handleChannelKeydown(event: KeyboardEvent) {
-    const next = focusRovingItem(event, event.currentTarget as HTMLElement, {
-      selector: '[data-radio-item]',
-      orientation: 'both',
-    });
-    next?.click();
-  }
 </script>
 
 <div class="workspace-page settings-page-shell update-settings-page">
@@ -233,34 +232,14 @@
         <h2 id="update-channel-heading">{$t('settings.updates.updateChannel')}</h2>
       </div>
 
-      <div
-        class="settings-radio-list"
-        role="radiogroup"
-        tabindex="-1"
-        aria-label={$t('settings.updates.updateChannel')}
-        onkeydown={handleChannelKeydown}
-      >
-        {#each channels as item}
-          <button
-            data-radio-item
-            type="button"
-            class="settings-radio-row"
-            role="radio"
-            aria-checked={channel === item}
-            tabindex={channel === item ? 0 : -1}
-            disabled={loading || autoSave.saving}
-            onclick={() => applyChannel(item)}
-          >
-            <span class="settings-radio-row__indicator" aria-hidden="true">
-              <Icon name={channel === item ? 'radioButton' : 'circle'} filled={channel === item} size="20px" />
-            </span>
-            <span class="settings-radio-row__copy">
-              <span class="settings-radio-row__title">{$t(`settings.updates.${item}`)}</span>
-              <span class="settings-radio-row__description">{$t(`settings.updates.${item}Description`)}</span>
-            </span>
-          </button>
-        {/each}
-      </div>
+      <SettingsRadioGroup
+        options={channelOptions}
+        value={channel}
+        ariaLabel={$t('settings.updates.updateChannel')}
+        disabled={loading || autoSave.saving}
+        {loading}
+        onSelect={applyChannel}
+      />
     </section>
 
     <section class="settings-section">
@@ -283,18 +262,15 @@
         </div>
       </div>
 
-      <a class="settings-link-row" href="/home/settings/github-api">
-        <span class="settings-link-row__icon" aria-hidden="true">
-          <Icon name="dataPie" size="20px" />
-        </span>
-        <span class="settings-link-row__copy">
-          <span class="settings-link-row__title">{$t('settings.updates.githubApiLink')}</span>
-          <span class="settings-link-row__description">{$t('settings.updates.githubApiHint')}</span>
-        </span>
-        <span class="settings-link-row__arrow" aria-hidden="true">
-          <Icon name="chevronRight" size="18px" />
-        </span>
-      </a>
+      <div class="settings-related-note">
+        <span class="settings-footnote">{$t('settings.updates.githubApiHint')}</span>
+        <a class="settings-text-link" href="/home/settings/github-api">
+          <span>{$t('settings.updates.githubApiLink')}</span>
+          <span class="settings-text-link__arrow" aria-hidden="true">
+            <Icon name="chevronRight" size="14px" />
+          </span>
+        </a>
+      </div>
     </section>
   </div>
 </div>

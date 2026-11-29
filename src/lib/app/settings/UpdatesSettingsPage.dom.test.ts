@@ -83,6 +83,11 @@ describe('update settings pause controls', () => {
     expect(mocks.goto).toHaveBeenCalledExactlyOnceWith('/home/about');
     expect(screen.queryByRole('button', { name: 'Check for Updates' })).toBeNull();
     expect(screen.queryByText('0.50.0')).toBeNull();
+
+    const githubLink = screen.getByRole('link', { name: /GitHub API credentials/ });
+    expect(githubLink.getAttribute('href')).toBe('/home/settings/github-api');
+    expect(githubLink.classList.contains('settings-text-link')).toBe(true);
+    expect(document.querySelector('.settings-link-row')).toBeNull();
   });
 
   it('persists release channel changes', async () => {

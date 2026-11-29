@@ -115,8 +115,8 @@ describe('GitHub API settings', () => {
     locale.set('zh-CN');
     render(GithubApiSettingsPage);
 
-    expect(await screen.findByText('尚未配置 token')).toBeTruthy();
+    expect(await screen.findByText('尚未配置令牌')).toBeTruthy();
     expect(screen.getByText(/匿名请求每小时 60 次/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: '保存 token' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '保存令牌' })).toBeTruthy();
   });
 });
