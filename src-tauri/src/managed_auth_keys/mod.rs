@@ -385,10 +385,10 @@ fn record_matches_current_user(
     current_user_id: Option<&str>,
     current_username: Option<&str>,
 ) -> bool {
-    if let Some(uid) = current_user_id.filter(|value| !value.trim().is_empty()) {
-        if !record.user_id.is_empty() {
-            return record.user_id == uid;
-        }
+    if let Some(uid) = current_user_id.filter(|value| !value.trim().is_empty())
+        && !record.user_id.is_empty()
+    {
+        return record.user_id == uid;
     }
     current_username
         .map(str::trim)
