@@ -6,12 +6,12 @@
   import type { ManagedUserInfo } from '#lib/api.ts';
   import type { AuditUserPreviewCache } from '#lib/features/authentication/audit-user-preview.ts';
   import { portal } from '#lib/shared/actions/portal.ts';
-  import { copyText } from '#lib/shared/platform/clipboard.ts';
   import { serverErrorStatus } from '#lib/api/server-errors.ts';
-  import { notificationStore } from "#lib/shared/notifications/notifications.svelte.ts";
   import { menuScale } from '#lib/shared/motion/transitions.ts';
   import { formatDate } from '#lib/shared/format/values.ts';
   import AvatarPreview from '#lib/features/authentication/AvatarPreview.svelte';
+  import CopyButton from '#lib/shared/ui/CopyButton.svelte';
+  import { createCopyFeedback } from '#lib/shared/ui/copy-feedback.svelte.ts';
   import FluentButton from '#lib/shared/ui/FluentButton.svelte';
   import Icon from '#lib/shared/ui/Icon.svelte';
 
@@ -34,12 +34,13 @@
   let top = $state(0);
   let maxHeight = $state(0);
   let ready = $state(false);
-  let copied = $state(false);
   const open = $derived(Boolean(value) && activeKey === previewKey);
   let openTimer: ReturnType<typeof setTimeout> | undefined;
   let closeTimer: ReturnType<typeof setTimeout> | undefined;
   let pressTimer: ReturnType<typeof setTimeout> | undefined;
-  let copiedTimer: ReturnType<typeof setTimeout> | undefined;
+  const copyFeedback = createCopyFeedback({
+    errorMessage: () => $t('manage.userIdCopyFailed'),
+  });
   let pointerFocusing = false;
   let keyboardFocus = false;
   let restoringFocus = false;
@@ -56,7 +57,7 @@
   }
   onDestroy(() => {
     clearTimers();
-    clearTimeout(copiedTimer);
+    copyFeedback.dispose();
   });
 
   function close(returnFocus = false) {
@@ -90,18 +91,8 @@
     if (!open) openTimer = setTimeout(show, 300);
   }
 
-  async function copy() {
-    if (!value) return;
-    try {
-      await copyText(value);
-      clearTimeout(copiedTimer);
-      copied = true;
-      copiedTimer = setTimeout(() => { copied = false; }, 1600);
-    } catch {
-      clearTimeout(copiedTimer);
-      copied = false;
-      notificationStore.error($t('manage.userIdCopyFailed'));
-    }
+  function copy() {
+    return copyFeedback.copy(value);
   }
 
   function actions() {
@@ -126,8 +117,7 @@
 
   $effect(() => {
     if (!open || !value) return;
-    clearTimeout(copiedTimer);
-    copied = false;
+    copyFeedback.reset();
     const userId = value;
     let current = true;
     info = null;
@@ -298,9 +288,13 @@
     </header>
     <div class="user-preview__id">
       <div><span>{$t('manage.userId')}</span><code>{value}</code></div>
-      <FluentButton appearance="subtle" iconOnly data-preview-action
-        aria-label={$t('manage.copyUserId')} title={$t('manage.copyUserId')} onclick={copy}
-      ><Icon name={copied ? 'checkmark' : 'copy'} size="18px" /></FluentButton>
+      <CopyButton
+        {value}
+        label={$t('manage.copyUserId')}
+        errorMessage={$t('manage.userIdCopyFailed')}
+        feedback={copyFeedback}
+        data-preview-action
+      />
     </div>
     <div class="user-preview__summary" aria-live="polite">
       {#if info}

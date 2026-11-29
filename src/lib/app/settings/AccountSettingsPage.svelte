@@ -12,10 +12,9 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
 import { serverStateStore } from "#lib/features/connection/connection-state.svelte.ts";
   import { canSetOwnAvatar } from '#lib/features/authentication/avatar-permissions.ts';
   import { formatAccountTimestamp } from '#lib/features/authentication/account-profile.ts';
-  import { copyText } from '#lib/shared/platform/clipboard.ts';
   import AccountPermissions from '#lib/features/authentication/AccountPermissions.svelte';
   import UserAvatarPicker from '#lib/features/authentication/UserAvatarPicker.svelte';
-  import IconButton from '#lib/shared/ui/IconButton.svelte';
+  import CopyButton from '#lib/shared/ui/CopyButton.svelte';
   import AvatarPreview from '#lib/features/authentication/AvatarPreview.svelte';
   import Icon from '#lib/shared/ui/Icon.svelte';
   import ProgressRing from '#lib/shared/ui/ProgressRing.svelte';
@@ -121,16 +120,6 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
         ? $t('settings.account.profileDenied') : formatUserFacingError(err);
     } finally {
       if (sequence === requestSequence && scope === accountScope) loading = false;
-    }
-  }
-
-  async function copyUserId() {
-    if (!info) return;
-    try {
-      await copyText(info.user_id);
-      notificationStore.success($t('settings.account.userIdCopied'));
-    } catch {
-      notificationStore.error($t('manage.userIdCopyFailed'));
     }
   }
 
@@ -381,7 +370,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
     <section class="account-section profile-section" aria-labelledby="account-basic-title">
       <h2 id="account-basic-title">{$t('settings.account.basicInfo')}</h2>
       <dl class="profile-fields">
-        <div class="profile-id"><dt>{$t('settings.account.userId')}</dt><dd><code>{info.user_id}</code><IconButton icon="copy" label={$t('manage.copyUserId')} onclick={copyUserId} /></dd></div>
+        <div class="profile-id"><dt>{$t('settings.account.userId')}</dt><dd><code>{info.user_id}</code><CopyButton value={info.user_id} label={$t('manage.copyUserId')} errorMessage={$t('manage.userIdCopyFailed')} /></dd></div>
         {#each profileFields as field}<div><dt>{field.label}</dt><dd>{field.value}</dd></div>{/each}
       </dl>
       <p class="section-hint">{$t('settings.account.lastLoginHint')}</p>

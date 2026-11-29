@@ -210,8 +210,32 @@ describe('personal account information', () => {
       expect(screen.getByText('settings.account.notProvided')).toBeTruthy();
       expect(authStore.permissions).toEqual(authStatus.permissions);
       expect(authStore.groups).toEqual([]);
-      await fireEvent.click(screen.getByRole('button', { name: 'manage.copyUserId' }));
+      const copyButton = screen.getByRole('button', { name: 'manage.copyUserId' });
+      await fireEvent.click(copyButton);
+      await waitFor(() => expect(copyButton.querySelector('[data-icon="checkmark"]')).toBeTruthy());
       expect(writeText).toHaveBeenCalledWith(profile.user_id);
+      expect(notificationStore.entries).toHaveLength(0);
+    } finally {
+      if (clipboard) Object.defineProperty(navigator, 'clipboard', clipboard);
+      else Reflect.deleteProperty(navigator, 'clipboard');
+    }
+  });
+
+  it('reports clipboard failure on user ID copy without showing a checkmark', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+    const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    try {
+      render(AccountSettingsPage);
+      await waitFor(() => expect(screen.getByText(profile.user_id)).toBeTruthy());
+      const copyButton = screen.getByRole('button', { name: 'manage.copyUserId' });
+      await fireEvent.click(copyButton);
+      await waitFor(() => expect(notificationStore.entries).toHaveLength(1));
+      expect(notificationStore.entries[0]).toMatchObject({
+        type: 'error',
+        text: 'manage.userIdCopyFailed',
+      });
+      expect(copyButton.querySelector('[data-icon="copy"]')).toBeTruthy();
     } finally {
       if (clipboard) Object.defineProperty(navigator, 'clipboard', clipboard);
       else Reflect.deleteProperty(navigator, 'clipboard');
