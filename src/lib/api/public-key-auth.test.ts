@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { invoke } from '@tauri-apps/api/core';
-import { generateUserAuthPublicKey, getManagedAuthKeys, loginWithPublicKey, preparePreferenceUnlock, selectManagedAuthKey, unlockPreferenceDek, respondPublicKeyInteraction } from './auth';
+import { deleteManagedAuthKeys, generateUserAuthPublicKey, getManagedAuthKeys, inspectManagedAuthKeys, loginWithPublicKey, preparePreferenceUnlock, selectManagedAuthKey, unlockPreferenceDek, respondPublicKeyInteraction } from './auth';
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn(), Channel: class { onmessage?: (event: unknown) => void } }));
 beforeEach(() => { vi.clearAllMocks(); vi.mocked(invoke).mockResolvedValue({ has_token: true }); });
 describe('native public-key bridge', () => {
@@ -31,5 +31,11 @@ describe('native public-key bridge', () => {
     expect(invoke).toHaveBeenNthCalledWith(3, 'select_managed_auth_key', { keyId: 'managed-1' });
     await generateUserAuthPublicKey('Laptop TPM');
     expect(invoke).toHaveBeenNthCalledWith(4, 'generate_user_auth_public_key', { label: 'Laptop TPM' });
+    await inspectManagedAuthKeys();
+    expect(invoke).toHaveBeenNthCalledWith(5, 'inspect_managed_auth_keys');
+    await deleteManagedAuthKeys([{ keyId: 'managed-1', backend: 'hardware_tpm' }]);
+    expect(invoke).toHaveBeenNthCalledWith(6, 'delete_managed_auth_keys', {
+      targets: [{ keyId: 'managed-1', backend: 'hardware_tpm' }],
+    });
   });
 });

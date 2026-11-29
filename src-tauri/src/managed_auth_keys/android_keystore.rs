@@ -23,6 +23,13 @@ struct SignResponse {
     signature: String,
 }
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ListKeysResponse {
+    #[serde(default)]
+    key_ids: Vec<String>,
+}
+
 pub fn probe_support<R: Runtime>(app: &AppHandle<R>) -> (bool, bool) {
     app.state::<crate::AndroidAuthKeyPlugin<R>>()
         .handle
@@ -103,4 +110,17 @@ pub fn delete_key<R: Runtime>(app: &AppHandle<R>, key_id: &str) -> Result<(), St
             serde_json::json!({ "keyId": key_id }),
         )
         .map_err(|_| crate::secure_store::UNAVAILABLE.into())
+}
+
+pub fn list_keys<R: Runtime>(app: &AppHandle<R>) -> Result<Vec<String>, String> {
+    let res = app
+        .state::<crate::AndroidAuthKeyPlugin<R>>()
+        .handle
+        .run_mobile_plugin::<ListKeysResponse>("listHardwareAuthKeys", serde_json::json!({}))
+        .map_err(|_| crate::secure_store::UNAVAILABLE.to_string())?;
+    Ok(res
+        .key_ids
+        .into_iter()
+        .filter(|id| super::types::validate_key_id(id).is_ok())
+        .collect())
 }

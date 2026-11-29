@@ -93,6 +93,14 @@ export const SETTINGS_ENTRIES: readonly SettingsEntry[] = [
     requiresAuth: true,
   },
   {
+    labelKey: 'settings.managedKeys.title',
+    descriptionKey: 'settings.managedKeys.description',
+    icon: 'vault',
+    href: '/home/settings/managed-keys',
+    group: 'accessSecurity',
+    scopeKey: 'settings.overview.scope.device',
+  },
+  {
     labelKey: 'settings.privacy.title',
     descriptionKey: 'settings.privacy.description',
     icon: 'inprivateAccount',

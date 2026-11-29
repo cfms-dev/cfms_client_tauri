@@ -55,6 +55,22 @@
         {$t('settings.localData.openAction')}
       </FluentButton>
     </section>
+
+    <section class="settings-section space-y-3">
+      <div class="settings-section-heading">
+        <h2>{$t('settings.localData.managedKeysCardTitle')}</h2>
+        <p>{$t('settings.localData.managedKeysCardDescription')}</p>
+      </div>
+
+      <a
+        href="/home/settings/managed-keys"
+        class="inline-flex min-h-10 w-fit items-center gap-2 rounded-md px-2 text-sm font-semibold text-md3-primary-emphasis hover:bg-md3-primary-emphasis/10"
+      >
+        <Icon name="vault" size="18px" />
+        {$t('settings.localData.managedKeysLink')}
+        <Icon name="chevronRight" size="18px" />
+      </a>
+    </section>
   </div>
 </div>
 

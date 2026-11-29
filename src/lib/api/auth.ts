@@ -53,9 +53,70 @@ export interface ManagedAuthKeyInventory {
   rescueKeys: ManagedAuthKeySummary[];
 }
 
+export type ManagedAuthKeyBackend =
+  | 'hardware_tpm'
+  | 'hardware_android_keystore'
+  | 'os_secure_store';
+
+export type ManagedAuthKeyStorageState = 'usable' | 'invalidated' | 'unavailable';
+
+export interface InspectedManagedAuthKey {
+  keyId: string;
+  backend: ManagedAuthKeyBackend;
+  hardwareBacked: boolean;
+  algorithm: string;
+  fingerprint: string;
+  publicKey: string;
+  label: string | null;
+  serverAddress: string;
+  credentialId: string | null;
+  createdAt: number;
+  storageState: ManagedAuthKeyStorageState;
+  matchesCurrentServer: boolean;
+  matchesCurrentUser: boolean;
+}
+
+export interface UnindexedManagedAuthKey {
+  keyId: string;
+  backend: ManagedAuthKeyBackend;
+  hardwareBacked: boolean;
+  algorithm: string | null;
+  fingerprint: string | null;
+}
+
+export interface ManagedAuthKeyInspection {
+  storageAvailable: boolean;
+  hardwareBacked: boolean;
+  indexCorrupted: boolean;
+  currentServerAddress: string | null;
+  indexedKeys: InspectedManagedAuthKey[];
+  unindexedKeys: UnindexedManagedAuthKey[];
+}
+
+export interface ManagedAuthKeyDeleteTarget {
+  keyId: string;
+  backend: ManagedAuthKeyBackend;
+}
+
+export interface ManagedAuthKeyDeleteFailure {
+  keyId: string;
+  error: string;
+}
+
+export interface DeleteManagedAuthKeysResult {
+  deletedKeyIds: string[];
+  failed: ManagedAuthKeyDeleteFailure[];
+}
+
 export type PublicKeyInteraction = { kind: 'signing' } | { kind: 'select_key'; interaction_id: string };
 export const getManagedAuthKeys = (username?: string | null): Promise<ManagedAuthKeyInventory> =>
   invoke('get_managed_auth_keys', { username: username ?? null });
+export const inspectManagedAuthKeys = (): Promise<ManagedAuthKeyInspection> =>
+  invoke('inspect_managed_auth_keys');
+export const deleteManagedAuthKeys = (
+  targets: ManagedAuthKeyDeleteTarget[],
+): Promise<DeleteManagedAuthKeysResult> =>
+  invoke('delete_managed_auth_keys', { targets });
 export const selectManagedAuthKey = (keyId: string): Promise<AuthPrivateKeyInfo> => invoke('select_managed_auth_key', { keyId });
 export const pickAuthPrivateKey = (): Promise<AuthPrivateKeyInfo | null> => invoke('pick_auth_private_key');
 export const releaseAuthPrivateKey = (keyRef: string): Promise<void> => invoke('release_auth_private_key', { keyRef });

@@ -172,6 +172,26 @@ impl PublicKeyState {
         self.keys.lock().unwrap().remove(key_ref);
     }
 
+    pub fn release_managed_keys(&self, key_ids: &[String]) {
+        if key_ids.is_empty() {
+            return;
+        }
+        let removed: std::collections::HashSet<&str> = key_ids.iter().map(String::as_str).collect();
+        self.keys.lock().unwrap().retain(|_, selected| {
+            !matches!(
+                &selected.handle,
+                SigningKeyHandle::Managed { key_id, .. } if removed.contains(key_id.as_str())
+            )
+        });
+        let mut deferred = self.deferred_rescue.lock().unwrap();
+        if let Some((_, ids)) = deferred.as_mut() {
+            ids.retain(|id| !removed.contains(id.as_str()));
+            if ids.is_empty() {
+                *deferred = None;
+            }
+        }
+    }
+
     pub fn defer_rescue_keys(&self, generation: u64, key_ids: Vec<String>) {
         if key_ids.is_empty() {
             return;
@@ -327,5 +347,14 @@ mod tests {
         state.defer_rescue_keys(5, vec!["k3".into()]);
         assert_eq!(state.take_deferred_rescue_keys(5), vec!["k3".to_string()]);
         assert!(state.take_deferred_rescue_keys(5).is_empty());
+
+        let selected = state.select_managed(&record, Some(&alpha_hash));
+        state.defer_rescue_keys(9, vec![record.key_id.clone(), "other_key_01".into()]);
+        state.release_managed_keys(std::slice::from_ref(&record.key_id));
+        assert!(state.take(&selected.key_ref, "").is_err());
+        assert_eq!(
+            state.take_deferred_rescue_keys(9),
+            vec!["other_key_01".to_string()]
+        );
     }
 }

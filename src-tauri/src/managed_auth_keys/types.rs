@@ -71,6 +71,74 @@ pub struct ManagedKeyInventory {
     pub rescue_keys: Vec<ManagedKeySummary>,
 }
 
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum ManagedKeyStorageState {
+    Usable,
+    Invalidated,
+    Unavailable,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct InspectedManagedKey {
+    pub key_id: String,
+    pub backend: ManagedKeyBackend,
+    pub hardware_backed: bool,
+    pub algorithm: String,
+    pub fingerprint: String,
+    pub public_key: String,
+    pub label: Option<String>,
+    pub server_address: String,
+    pub credential_id: Option<String>,
+    pub created_at: u64,
+    pub storage_state: ManagedKeyStorageState,
+    pub matches_current_server: bool,
+    pub matches_current_user: bool,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct UnindexedManagedKey {
+    pub key_id: String,
+    pub backend: ManagedKeyBackend,
+    pub hardware_backed: bool,
+    pub algorithm: Option<String>,
+    pub fingerprint: Option<String>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct ManagedKeyInspection {
+    pub storage_available: bool,
+    pub hardware_backed: bool,
+    pub index_corrupted: bool,
+    pub current_server_address: Option<String>,
+    pub indexed_keys: Vec<InspectedManagedKey>,
+    pub unindexed_keys: Vec<UnindexedManagedKey>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct ManagedKeyDeleteTarget {
+    pub key_id: String,
+    pub backend: ManagedKeyBackend,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct ManagedKeyDeleteFailure {
+    pub key_id: String,
+    pub error: String,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct DeleteManagedKeysResult {
+    pub deleted_key_ids: Vec<String>,
+    pub failed: Vec<ManagedKeyDeleteFailure>,
+}
+
 pub struct GeneratedManagedKey {
     pub key_id: String,
     pub backend: ManagedKeyBackend,

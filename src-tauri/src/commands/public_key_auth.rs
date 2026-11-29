@@ -139,6 +139,57 @@ pub async fn get_managed_auth_keys<R: Runtime>(
 }
 
 #[tauri::command]
+pub async fn inspect_managed_auth_keys<R: Runtime>(
+    app: tauri::AppHandle<R>,
+    state: tauri::State<'_, AppHandleState>,
+) -> Result<crate::managed_auth_keys::ManagedKeyInspection, String> {
+    let current_server = state.inner.server_address.read().await.clone();
+    let current_user_id = state.inner.user_id.read().await.clone();
+    let current_username = state.inner.username.read().await.clone();
+    if app
+        .state::<crate::local_data_reset::LocalDataResetRuntime>()
+        .in_progress
+        .load(std::sync::atomic::Ordering::SeqCst)
+    {
+        return Ok(crate::managed_auth_keys::ManagedKeyInspection {
+            storage_available: false,
+            hardware_backed: false,
+            index_corrupted: false,
+            current_server_address: current_server
+                .as_deref()
+                .map(crate::managed_auth_keys::display_server_address),
+            indexed_keys: Vec::new(),
+            unindexed_keys: Vec::new(),
+        });
+    }
+    run_managed_vault_op(&app, true, crate::secure_store::UNAVAILABLE, move |app| {
+        crate::managed_auth_keys::inspect_all(
+            app,
+            current_server.as_deref(),
+            current_user_id.as_deref(),
+            current_username.as_deref(),
+        )
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn delete_managed_auth_keys<R: Runtime>(
+    app: tauri::AppHandle<R>,
+    state: tauri::State<'_, AppHandleState>,
+    targets: Vec<crate::managed_auth_keys::ManagedKeyDeleteTarget>,
+) -> Result<crate::managed_auth_keys::DeleteManagedKeysResult, String> {
+    let result = run_managed_vault_op(&app, true, crate::secure_store::UNAVAILABLE, move |app| {
+        crate::managed_auth_keys::delete_keys(app, &targets)
+    })
+    .await?;
+    state
+        .public_keys
+        .release_managed_keys(&result.deleted_key_ids);
+    Ok(result)
+}
+
+#[tauri::command]
 pub async fn select_managed_auth_key<R: Runtime>(
     app: tauri::AppHandle<R>,
     state: tauri::State<'_, AppHandleState>,

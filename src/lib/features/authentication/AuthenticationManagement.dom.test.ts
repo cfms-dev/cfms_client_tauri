@@ -415,4 +415,30 @@ describe('authentication management', () => {
     expect(mocks.clear).not.toHaveBeenCalled();
     expect(authStore.isLoggedIn).toBe(true);
   });
+
+  it('surfaces a contextual cleanup notice when local managed keys are missing from the server inventory', async () => {
+    mocks.managedKeys.mockResolvedValue({
+      storageAvailable: true,
+      hardwareBacked: true,
+      boundKeys: [
+        {
+          keyId: 'orphan-1',
+          label: 'Stale Key',
+          algorithm: 'ecdsa-sha2-nistp256',
+          fingerprint: 'fp-stale',
+          hardwareBacked: true,
+          serverAddress: 'example.test:443',
+          usernameMatches: true,
+          credentialId: 'removed-cred-id',
+          createdAt: 1,
+        },
+      ],
+      rescueKeys: [],
+    });
+
+    render(AuthenticationManagement);
+    expect(await screen.findByText('authManagement.orphanedManagedKeysNotice')).toBeTruthy();
+    const cleanupLink = screen.getByRole('link', { name: /authManagement\.reviewOrphanedKeys/ });
+    expect(cleanupLink.getAttribute('href')).toBe('/home/settings/managed-keys');
+  });
 });

@@ -12,6 +12,7 @@ import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
 import app.tauri.annotation.TauriPlugin
 import app.tauri.plugin.Invoke
+import app.tauri.plugin.JSArray
 import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
 import java.math.BigInteger
@@ -37,6 +38,7 @@ class HardwareAuthKeyArgs {
 class AndroidAuthKeyPlugin(private val activity: Activity) : Plugin(activity) {
     companion object {
         private val KEY_ID_PATTERN = Regex("^[A-Za-z0-9_-]{8,128}$")
+        private const val HARDWARE_KEY_PREFIX = "cfms_auth_key_"
         private const val PROBE_ALIAS = "cfms_auth_hw_probe_temp"
 
         @Volatile
@@ -53,7 +55,7 @@ class AndroidAuthKeyPlugin(private val activity: Activity) : Plugin(activity) {
         return value
     }
 
-    private fun hardwareKeyAlias(keyId: String): String = "cfms_auth_key_$keyId"
+    private fun hardwareKeyAlias(keyId: String): String = "$HARDWARE_KEY_PREFIX$keyId"
 
     private fun fixed32Bytes(value: BigInteger): ByteArray {
         val raw = value.toByteArray()
@@ -255,6 +257,29 @@ class AndroidAuthKeyPlugin(private val activity: Activity) : Plugin(activity) {
                 store.deleteEntry(alias)
             }
             invoke.resolve()
+        } catch (_: Exception) {
+            invoke.reject("publicKey.storageUnavailable")
+        }
+    }
+
+    @Command
+    fun listHardwareAuthKeys(invoke: Invoke) {
+        try {
+            val store = keyStore()
+            val aliases = store.aliases()
+            val keyIds = JSArray()
+            while (aliases.hasMoreElements()) {
+                val alias = aliases.nextElement()
+                if (alias.startsWith(HARDWARE_KEY_PREFIX)) {
+                    val keyId = alias.removePrefix(HARDWARE_KEY_PREFIX)
+                    if (KEY_ID_PATTERN.matches(keyId)) {
+                        keyIds.put(keyId)
+                    }
+                }
+            }
+            invoke.resolve(JSObject().apply {
+                put("keyIds", keyIds)
+            })
         } catch (_: Exception) {
             invoke.reject("publicKey.storageUnavailable")
         }

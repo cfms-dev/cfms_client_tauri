@@ -4,6 +4,7 @@
   import { _ as t } from 'svelte-i18n';
   import type { ManagedAuthKeyInventory, ManagedAuthKeySummary, UserAuthentication } from '#lib/api.ts';
   import { AUTH_PURPOSES, authMethodName, credentialName, shortKeyIdentity, type AuthCredential } from '#lib/features/authentication/auth-policy-editor.ts';
+  import { countOrphanedKeysForCurrentAccount } from '#lib/features/authentication/managed-keys.ts';
   import Icon from '#lib/shared/ui/Icon.svelte';
   import DialogActionButton from '#lib/shared/ui/DialogActionButton.svelte';
   import ProgressRing from '#lib/shared/ui/ProgressRing.svelte';
@@ -71,6 +72,12 @@
     }
   }
   const outlinedId = $props.id();
+  const orphanedLocalKeyCount = $derived(
+    managed ? 0 : countOrphanedKeysForCurrentAccount(managedKeys, inventory),
+  );
+  const hasAnyLocalManagedKeys = $derived(
+    !managed && Boolean(managedKeys && (managedKeys.boundKeys.length > 0 || managedKeys.rescueKeys.length > 0)),
+  );
 </script>
 
 <div class="auth-method-list">
@@ -162,6 +169,28 @@
           </DialogActionButton>
         </div>
       </form>
+    {/if}
+    {#if orphanedLocalKeyCount > 0}
+      <div class="auth-orphan-notice" role="status">
+        <span class="cfms-icon-text__icon" aria-hidden="true">
+          <Icon name="warning" size="16px" />
+        </span>
+        <span class="auth-orphan-notice__copy">
+          {$t('authManagement.orphanedManagedKeysNotice', { values: { count: orphanedLocalKeyCount } })}
+        </span>
+        <a class="auth-device-keys-link" href="/home/settings/managed-keys">
+          <span>{$t('authManagement.reviewOrphanedKeys')}</span>
+          <Icon name="chevronRight" size="16px" />
+        </a>
+      </div>
+    {:else if hasAnyLocalManagedKeys}
+      <div class="auth-device-keys-footer">
+        <a class="auth-device-keys-link" href="/home/settings/managed-keys">
+          <Icon name="vault" size="16px" />
+          <span>{$t('authManagement.manageDeviceKeys')}</span>
+          <Icon name="chevronRight" size="16px" />
+        </a>
+      </div>
     {/if}
   </section>
   {#each inventory.credentials.filter((c) => !['password', 'totp', 'publickey'].includes(c.method)) as credential (credential.credential_id)}

@@ -45,5 +45,10 @@ describe('local data settings page', () => {
       name: 'settings.localData.openAction',
     });
     expect(resetButton.querySelector('[data-icon="arrowCounterclockwise"]')).toBeTruthy();
+
+    const managedKeysLink = screen.getByRole('link', {
+      name: /settings\.localData\.managedKeysLink/,
+    });
+    expect(managedKeysLink.getAttribute('href')).toBe('/home/settings/managed-keys');
   });
 });

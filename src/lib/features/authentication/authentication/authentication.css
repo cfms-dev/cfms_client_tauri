@@ -55,8 +55,13 @@
 .authentication-management .auth-qr { max-width: 100%; border-radius: var(--borderRadiusXLarge); }
 .authentication-management .auth-recovery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
 .authentication-management .auth-empty { padding-block: .875rem; }
+.authentication-management .auth-orphan-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; padding: 10px 12px; border-radius: var(--borderRadiusLarge); border: 1px solid color-mix(in srgb, var(--colorStatusWarningBorder1) 55%, transparent); background: color-mix(in srgb, var(--colorStatusWarningBackground1) 55%, transparent); color: var(--colorStatusWarningForeground2); font-size: 12px; line-height: 18px; }
+.authentication-management .auth-orphan-notice__copy { flex: 1 1 14rem; min-width: 0; }
+.authentication-management .auth-device-keys-footer { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--explorer-border); }
+.authentication-management .auth-device-keys-link { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 8px; border-radius: var(--borderRadiusMedium); color: var(--colorBrandForeground1); font-size: 13px; line-height: 18px; font-weight: 600; text-decoration: none; }
+.authentication-management .auth-device-keys-link:hover { background: color-mix(in srgb, var(--colorBrandBackground2) 55%, transparent); }
 .authentication-management [hidden] { display: none !important; }
 @container auth-management (max-width: 900px) { .authentication-management .auth-flow-layout { grid-template-columns: minmax(0, 1fr); } }
 @container auth-management (max-width: 540px) { .authentication-management .auth-method-heading, .authentication-management .auth-row { flex-wrap: wrap; } .authentication-management .auth-method-heading > .auth-grow { flex-basis: calc(100% - 36px); } .authentication-management .auth-method-heading > .dialog-action-button, .authentication-management .auth-row > .auth-actions { margin-left: auto; } .authentication-management .auth-savebar { flex-wrap: wrap; } .authentication-management .auth-inset { padding: 12px; } }
-@media (pointer: coarse) { .authentication-management .auth-choice, .authentication-management summary { min-height: 44px; } .authentication-management summary { align-content: center; } }
-@media (forced-colors: active) { .authentication-management .auth-managed-badge, .authentication-management .auth-generate-panel { border-color: CanvasText; background: Canvas; color: CanvasText; } }
+@media (pointer: coarse) { .authentication-management .auth-choice, .authentication-management summary, .authentication-management .auth-device-keys-link { min-height: 44px; } .authentication-management summary { align-content: center; } }
+@media (forced-colors: active) { .authentication-management .auth-managed-badge, .authentication-management .auth-generate-panel, .authentication-management .auth-orphan-notice { border-color: CanvasText; background: Canvas; color: CanvasText; } }

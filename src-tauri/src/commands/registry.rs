@@ -67,6 +67,8 @@ pub(crate) fn handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Sen
         super::authentication::set_user_auth_policies,
         super::authentication::register_user_auth_public_key,
         super::public_key_auth::get_managed_auth_keys,
+        super::public_key_auth::inspect_managed_auth_keys,
+        super::public_key_auth::delete_managed_auth_keys,
         super::public_key_auth::select_managed_auth_key,
         super::public_key_auth::generate_user_auth_public_key,
         super::public_key_auth::pick_auth_private_key,

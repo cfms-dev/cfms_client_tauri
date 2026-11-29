@@ -29,6 +29,7 @@ describe('settings entry visibility', () => {
       '/home/settings/connection',
       '/home/settings/account',
       '/home/settings/authentication',
+      '/home/settings/managed-keys',
       '/home/settings/privacy',
       '/home/settings/app-lock',
     ]);
@@ -69,5 +70,14 @@ describe('settings entry visibility', () => {
 
     expect(github?.group).toBe('maintenance');
     expect(github?.requiresAuth).toBeUndefined();
+  });
+
+  it('keeps device managed keys available while signed out under access security', () => {
+    const entries = getVisibleSettingsEntries({ isLoggedIn: false, isMobile: false });
+    const managedKeys = entries.find((entry) => entry.href === '/home/settings/managed-keys');
+
+    expect(managedKeys?.group).toBe('accessSecurity');
+    expect(managedKeys?.requiresAuth).toBeUndefined();
+    expect(managedKeys?.icon).toBe('vault');
   });
 });
