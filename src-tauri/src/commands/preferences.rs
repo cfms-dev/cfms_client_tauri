@@ -1,11 +1,5 @@
-use super::preference_keys::cache_current_preference_key;
-use super::preference_keys::restore_cached_preference_key;
-use super::session::get_connection_auth;
-use super::shared_helpers::DekSetupStatus;
-use super::shared_helpers::ensure_preference_dek;
-use super::shared_helpers::setup_preference_dek_for_loading;
+use super::preference_keys::setup_local_or_legacy_preference_dek;
 use crate::AppHandleState;
-use crate::UploadInterruption;
 use cfms_core::AppearancePreference;
 use cfms_core::UserPreference;
 use tauri::Runtime;
@@ -153,10 +147,11 @@ fn public_preferences(mut pref: UserPreference) -> Result<serde_json::Value, Str
 
 /// Set up preference encryption during the post-login loading flow.
 ///
-/// This performs all DEK work that depends on the login password: decrypting
-/// an existing server DEK, creating and uploading a fresh DEK when there is no
-/// recoverable local encrypted state, or reporting that user recovery/deletion
-/// is required.
+/// Uses the OS vault (generating and caching a device-local DEK when no
+/// local encrypted state exists) without uploading or setting any DEK on the
+/// server. Only when encrypted local files exist without a valid vault key does
+/// it attempt read-only decryption of an existing server DEK, or report that
+/// user recovery/deletion is required.
 #[tauri::command]
 pub async fn setup_preference_dek<R: Runtime>(
     app: tauri::AppHandle<R>,
@@ -165,151 +160,9 @@ pub async fn setup_preference_dek<R: Runtime>(
 ) -> Result<serde_json::Value, String> {
     let current_password = zeroize::Zeroizing::new(current_password);
     let _update = state.inner.auth_update.lock().await;
-    if restore_cached_preference_key(&app, &state)
-        .await
-        .unwrap_or(false)
-    {
-        return Ok(serde_json::json!({"status":"ready"}));
-    }
-    let (conn, username, token) = get_connection_auth(&state).await?;
-    let server_addr = {
-        let a = state.inner.server_address.read().await;
-        a.clone()
-    }
-    .ok_or_else(|| "No server address".to_string())?;
-    let server_hash = cfms_core::get_server_hash(&server_addr);
-
-    let user_id = state
-        .inner
-        .user_id
-        .read()
-        .await
-        .clone()
-        .ok_or("Not logged in")?;
-    let has_local_encrypted_state = cfms_service::account_storage::encrypted_paths(
-        &state.app_data_dir,
-        &server_hash,
-        &user_id,
-        &username,
-    )
-    .iter()
-    .any(|path| path.exists());
-
-    let status = setup_preference_dek_for_loading(
-        &state.inner,
-        current_password.as_str(),
-        &username,
-        &token,
-        &conn,
-        has_local_encrypted_state,
-    )
-    .await?;
-
-    let status = match status {
-        DekSetupStatus::Ready => "ready",
-        DekSetupStatus::RecoveryRequired => "recovery_required",
-        DekSetupStatus::ResetRequired => "reset_required",
-    };
-
-    if status == "ready" {
-        let _ = cache_current_preference_key(&app, &state).await;
-    }
+    let status =
+        setup_local_or_legacy_preference_dek(&app, &state, current_password.as_str()).await?;
     Ok(serde_json::json!({ "status": status }))
-}
-
-/// Delete the current user's local preference file.
-///
-/// Used when an encrypted preference file can no longer be decrypted because
-/// the server-side DEK was reset, lost, or replaced.
-#[tauri::command]
-pub async fn discard_user_preference(
-    state: tauri::State<'_, AppHandleState>,
-) -> Result<(), String> {
-    let user_id = {
-        let u = state.inner.user_id.read().await;
-        u.clone()
-    }
-    .ok_or_else(|| "Not logged in".to_string())?;
-
-    let server_addr = {
-        let a = state.inner.server_address.read().await;
-        a.clone()
-    }
-    .ok_or_else(|| "No server address".to_string())?;
-
-    let server_hash = cfms_core::get_server_hash(&server_addr);
-    let app_data_dir = state.app_data_dir.clone();
-
-    tokio::task::spawn_blocking(move || {
-        cfms_service::account_storage::finish_legacy_import(&app_data_dir, &server_hash, &user_id)?;
-        cfms_service::user_preferences::discard(&app_data_dir, &server_hash, &user_id)
-            .map_err(|e| e.to_string())
-    })
-    .await
-    .map_err(|e| format!("Preference discard task failed: {e}"))?
-}
-
-/// Reset the current session's preference DEK after the user discards local
-/// encrypted state that could not be decrypted.
-#[tauri::command]
-pub async fn reset_preference_dek<R: Runtime>(
-    app: tauri::AppHandle<R>,
-    state: tauri::State<'_, AppHandleState>,
-    current_password: String,
-) -> Result<(), String> {
-    let current_password = zeroize::Zeroizing::new(current_password);
-    if state.inner.dek.read().await.is_some() {
-        return Ok(());
-    }
-
-    let (conn, username, token) = get_connection_auth(&state).await?;
-    let server_addr = {
-        let a = state.inner.server_address.read().await;
-        a.clone()
-    }
-    .ok_or_else(|| "No server address".to_string())?;
-
-    let server_hash = cfms_core::get_server_hash(&server_addr);
-    let app_data_dir = state.app_data_dir.clone();
-    let user_id = state
-        .inner
-        .user_id
-        .read()
-        .await
-        .clone()
-        .ok_or("Not logged in")?;
-
-    ensure_preference_dek(
-        &state.inner,
-        current_password.as_str(),
-        &username,
-        &token,
-        &conn,
-    )
-    .await?;
-
-    tokio::task::spawn_blocking(move || {
-        super::preference_keys::discard_encrypted_account_files(
-            &app_data_dir,
-            &server_hash,
-            &user_id,
-        )
-        .map_err(|e| e.to_string())
-    })
-    .await
-    .map_err(|e| format!("Preference DEK reset cleanup task failed: {e}"))??;
-
-    state.tasks.clear();
-    state
-        .active_uploads
-        .interrupt_all(UploadInterruption::Cancelled);
-    state.upload_tasks.clear();
-    state
-        .inner
-        .preference_dek_local_only
-        .store(false, std::sync::atomic::Ordering::SeqCst);
-    let _ = cache_current_preference_key(&app, &state).await;
-    Ok(())
 }
 
 fn sync_runtime_preferences(state: &AppHandleState, preferences: &UserPreference) {

@@ -178,8 +178,6 @@ pub(crate) fn handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Sen
         super::preferences::load_appearance_preference,
         super::preferences::save_appearance_preference,
         super::preferences::setup_preference_dek,
-        super::preferences::discard_user_preference,
-        super::preferences::reset_preference_dek,
         super::task_reload::reload_tasks_for_user,
         super::local_data_reset::get_local_data_reset_status,
         super::local_data_reset::reset_local_data,

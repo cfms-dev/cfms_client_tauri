@@ -17,7 +17,7 @@ export function mutateFilePreferences(mutation: FilePreferenceMutation): Promise
 }
 
 export interface PreferenceDekSetupResult {
-  status: 'ready' | 'recovery_required' | 'reset_required';
+  status: 'ready' | 'recovery_required';
 }
 
 /** Load the current user's preferences from the encrypted local file. */
@@ -43,16 +43,6 @@ export async function setupPreferenceDek(
   currentPassword: string,
 ): Promise<PreferenceDekSetupResult> {
   return invoke("setup_preference_dek", { currentPassword });
-}
-
-/** Delete the current user's local preference file. */
-export async function discardUserPreference(): Promise<void> {
-  return invoke("discard_user_preference");
-}
-
-/** Create a fresh preference DEK when the current session cannot decrypt the old one. */
-export async function resetPreferenceDek(currentPassword: string): Promise<void> {
-  return invoke("reset_preference_dek", { currentPassword });
 }
 
 // ---------------------------------------------------------------------------

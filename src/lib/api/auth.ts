@@ -170,13 +170,10 @@ export async function changePassword(username: string, newPassword: string): Pro
   return invoke('change_password', { username, newPassword });
 }
 
-/** Recover a server-returned encrypted preference DEK with a previous password,
- * then rewrap it with the password used for the current login session. */
-export async function recoverPreferenceDek(
-  recoveryPassword: string,
-  currentPassword: string,
-): Promise<void> {
-  return invoke("recover_preference_dek", { recoveryPassword, currentPassword });
+/** Recover a server-returned encrypted preference DEK with a previous password
+ * and persist it in device secure storage without uploading to the server. */
+export async function recoverPreferenceDek(recoveryPassword: string): Promise<void> {
+  return invoke("recover_preference_dek", { recoveryPassword });
 }
 
 /** Log out — clears auth state and closes the connection. */

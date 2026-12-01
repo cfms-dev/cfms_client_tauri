@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { invoke } from '@tauri-apps/api/core';
-import { deleteManagedAuthKeys, generateUserAuthPublicKey, getManagedAuthKeys, inspectManagedAuthKeys, loginWithPublicKey, preparePreferenceUnlock, selectManagedAuthKey, unlockPreferenceDek, respondPublicKeyInteraction } from './auth';
+import { deleteManagedAuthKeys, generateUserAuthPublicKey, getManagedAuthKeys, inspectManagedAuthKeys, loginWithPublicKey, preparePreferenceUnlock, recoverPreferenceDek, selectManagedAuthKey, unlockPreferenceDek, respondPublicKeyInteraction } from './auth';
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn(), Channel: class { onmessage?: (event: unknown) => void } }));
 beforeEach(() => { vi.clearAllMocks(); vi.mocked(invoke).mockResolvedValue({ has_token: true }); });
 describe('native public-key bridge', () => {
@@ -14,9 +14,10 @@ describe('native public-key bridge', () => {
     expect(receive).toHaveBeenCalledWith({ kind: 'select_key', interaction_id: 'step2' });
   });
   it('keeps preference migration separate from password change and DEK rewrapping', async () => {
-    await preparePreferenceUnlock(); await unlockPreferenceDek('old-password');
+    await preparePreferenceUnlock(); await unlockPreferenceDek('old-password'); await recoverPreferenceDek('legacy-password');
     expect(invoke).toHaveBeenNthCalledWith(1, 'prepare_preference_unlock');
     expect(invoke).toHaveBeenNthCalledWith(2, 'unlock_preference_dek', { password: 'old-password' });
+    expect(invoke).toHaveBeenNthCalledWith(3, 'recover_preference_dek', { recoveryPassword: 'legacy-password' });
   });
   it('targets the requested continuation interaction', async () => {
     await respondPublicKeyInteraction('step-2', 'second-native-key', '');

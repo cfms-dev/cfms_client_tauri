@@ -7,12 +7,12 @@ import { authStore } from "#lib/features/authentication/auth-state.svelte.ts";
 import { serverStateStore } from "#lib/features/connection/connection-state.svelte.ts";
 import LoginPage from '#lib/app/authentication/LoginPage.svelte';
 
-const mocks = vi.hoisted(() => ({ login: vi.fn(), keyLogin: vi.fn(), pick: vi.fn(), release: vi.fn(), clear: vi.fn(), cancel: vi.fn(), prepare: vi.fn(), unlock: vi.fn(), discard: vi.fn(), setup: vi.fn(), goto: vi.fn(), server: vi.fn(), preferences: vi.fn(), tasks: vi.fn(), loadAppearance: vi.fn() }));
+const mocks = vi.hoisted(() => ({ login: vi.fn(), keyLogin: vi.fn(), pick: vi.fn(), release: vi.fn(), clear: vi.fn(), cancel: vi.fn(), prepare: vi.fn(), unlock: vi.fn(), discard: vi.fn(), recover: vi.fn(), setup: vi.fn(), goto: vi.fn(), server: vi.fn(), preferences: vi.fn(), tasks: vi.fn(), loadAppearance: vi.fn() }));
 vi.mock('#lib/api.ts', async (original) => ({
   ...await original<typeof import('#lib/api.ts')>(), login: mocks.login, loginWithPublicKey: mocks.keyLogin,
   pickAuthPrivateKey: mocks.pick, releaseAuthPrivateKey: mocks.release, clearAuthSession: mocks.clear,
   cancelPublicKeyAuthentication: mocks.cancel, preparePreferenceUnlock: mocks.prepare, unlockPreferenceDek: mocks.unlock,
-  discardLockedPreferenceData: mocks.discard,
+  discardLockedPreferenceData: mocks.discard, recoverPreferenceDek: mocks.recover,
   setupPreferenceDek: mocks.setup, getServerState: mocks.server, loadUserPreference: mocks.preferences,
   getAuthStatus: vi.fn().mockImplementation(async () => status), checkCachedAvatar: vi.fn().mockResolvedValue(null), getUserAvatar: vi.fn().mockResolvedValue(null),
   reloadTasksForUser: mocks.tasks, getDownloadTasks: vi.fn().mockResolvedValue([]), validateFileShortcuts: vi.fn().mockResolvedValue(undefined),
@@ -33,8 +33,8 @@ beforeEach(() => {
   serverStateStore.apply(server); mocks.server.mockResolvedValue(server);
   mocks.release.mockResolvedValue(undefined); mocks.clear.mockResolvedValue(undefined); mocks.cancel.mockResolvedValue(undefined);
   mocks.pick.mockResolvedValue(key); mocks.prepare.mockResolvedValue('ready'); mocks.unlock.mockResolvedValue(undefined);
-  mocks.discard.mockResolvedValue(undefined);
-  mocks.keyLogin.mockResolvedValue(status); mocks.preferences.mockResolvedValue({}); mocks.tasks.mockResolvedValue(0); mocks.loadAppearance.mockResolvedValue(undefined);
+  mocks.discard.mockResolvedValue(undefined); mocks.recover.mockResolvedValue(undefined); mocks.setup.mockResolvedValue({ status: 'ready' });
+  mocks.login.mockResolvedValue(status); mocks.keyLogin.mockResolvedValue(status); mocks.preferences.mockResolvedValue({}); mocks.tasks.mockResolvedValue(0); mocks.loadAppearance.mockResolvedValue(undefined);
 });
 afterEach(() => { cleanup(); authStore.clear(); serverStateStore.clear(); vi.clearAllMocks(); });
 function usernameControl(): HTMLInputElement {
@@ -146,6 +146,42 @@ describe('dual-method sign-in', () => {
     expect(mocks.tasks).toHaveBeenCalled();
     expect(mocks.unlock).not.toHaveBeenCalled();
     expect(mocks.setup).not.toHaveBeenCalled();
+  });
+
+  it('discards unreadable preferences locally on password login without server DEK reset', async () => {
+    mocks.preferences
+      .mockRejectedValueOnce(new Error('Preference DEK is unavailable; user preferences cannot be loaded'))
+      .mockResolvedValueOnce({});
+    render(LoginPage);
+    await fireEvent.input(usernameControl(), { target: { value: 'alice' } });
+    await fireEvent.input(screen.getByLabelText('Password', { selector: 'input' }), { target: { value: 'secret' } });
+    await fireEvent.submit(screen.getByRole('button', { name: 'Login' }).closest('form')!);
+    await screen.findByRole('dialog', { name: 'Configuration Cannot Be Decrypted' });
+    await fireEvent.click(screen.getByRole('button', { name: 'Delete and Continue' }));
+    await waitFor(() => expect(mocks.goto).toHaveBeenCalledWith('/home/overview'), { timeout: 3000 });
+    expect(mocks.setup).toHaveBeenCalledWith('secret');
+    expect(mocks.discard).toHaveBeenCalledExactlyOnceWith();
+    expect(mocks.recover).not.toHaveBeenCalled();
+  });
+
+  it('recovers legacy server preference DEK locally using only the recovery password', async () => {
+    mocks.login.mockResolvedValueOnce({ ...status, has_server_preference_dek: true });
+    mocks.preferences
+      .mockRejectedValueOnce(new Error('Preference DEK is unavailable; user preferences cannot be loaded'))
+      .mockResolvedValueOnce({});
+    render(LoginPage);
+    await fireEvent.input(usernameControl(), { target: { value: 'alice' } });
+    await fireEvent.input(screen.getByLabelText('Password', { selector: 'input' }), { target: { value: 'new-secret' } });
+    await fireEvent.submit(screen.getByRole('button', { name: 'Login' }).closest('form')!);
+    await screen.findByRole('dialog', { name: 'Configuration Cannot Be Decrypted' });
+    await fireEvent.click(screen.getByRole('button', { name: 'Recover preference key with an old password' }));
+    await fireEvent.input(screen.getByLabelText('Password that can decrypt this key', { selector: 'input' }), {
+      target: { value: 'old-secret' },
+    });
+    await fireEvent.click(screen.getByRole('button', { name: 'Recover and Continue' }));
+    await waitFor(() => expect(mocks.goto).toHaveBeenCalledWith('/home/overview'), { timeout: 3000 });
+    expect(mocks.recover).toHaveBeenCalledWith('old-secret');
+    expect(mocks.discard).not.toHaveBeenCalled();
   });
 
   it('offers the server certificate button beside keyboard shortcuts in the top toolbar when connected', async () => {

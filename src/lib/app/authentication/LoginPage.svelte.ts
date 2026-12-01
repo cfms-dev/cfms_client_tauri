@@ -12,6 +12,7 @@ import {
   cancelPublicKeyAuthentication,
   releaseAuthPrivateKey,
   preparePreferenceUnlock,
+  discardLockedPreferenceData,
   type AuthPrivateKeyInfo,
   type PublicKeyInteraction,
   completeLoginMfa,
@@ -27,8 +28,6 @@ import {
   reloadTasksForUser,
   loadUserPreference,
   setupPreferenceDek,
-  discardUserPreference,
-  resetPreferenceDek,
   checkCachedAvatar,
   validateFileShortcuts,
   clearAuthSession,
@@ -91,8 +90,6 @@ export function createLoginFlow() {
 
   let corruptedPreferenceRecoveryAvailable = $state(false);
 
-  let corruptedPreferenceCurrentPassword = $state("");
-
   let fieldErrors = $state<{ username?: string; password?: string }>({});
 
   let loadingPhase = $state("");
@@ -126,7 +123,6 @@ export function createLoginFlow() {
     migrationResolver = null;
     password = "";
     pendingPassword = "";
-    corruptedPreferenceCurrentPassword = "";
     corruptedPreferenceResolver = null;
   });
 
@@ -167,7 +163,7 @@ export function createLoginFlow() {
 
     // Phase 3: "Loading preferences…"
     loadingPhase = loadingPhases[2];
-    if (!await ensureUserPreferencesReadable(currentPassword, recoveryAvailable)) {
+    if (!await ensureUserPreferencesReadable(recoveryAvailable)) {
       return false;
     }
     await appearanceStore.load(
@@ -212,7 +208,6 @@ export function createLoginFlow() {
   }
 
   async function ensureUserPreferencesReadable(
-    currentPassword: string,
     recoveryAvailable: boolean,
   ): Promise<boolean> {
     try {
@@ -224,7 +219,7 @@ export function createLoginFlow() {
       }
     }
 
-    const decision = await askDiscardUnreadablePreferences(currentPassword, recoveryAvailable);
+    const decision = await askDiscardUnreadablePreferences(recoveryAvailable);
     if (decision === 'cancel') {
       await cancelAuthenticatedSession();
       return false;
@@ -234,18 +229,15 @@ export function createLoginFlow() {
       return true;
     }
 
-    await discardUserPreference();
-    await resetPreferenceDek(currentPassword);
+    await discardLockedPreferenceData();
     await loadUserPreference();
     return true;
   }
 
   function askDiscardUnreadablePreferences(
-    currentPassword: string,
     recoveryAvailable: boolean,
   ): Promise<UnreadablePreferenceDecision> {
     corruptedPreferenceRecoveryAvailable = recoveryAvailable;
-    corruptedPreferenceCurrentPassword = currentPassword;
     showCorruptedPreferenceDialog = true;
     return new Promise((resolve) => {
       corruptedPreferenceResolver = resolve;
@@ -257,11 +249,10 @@ export function createLoginFlow() {
     corruptedPreferenceResolver?.(decision);
     corruptedPreferenceResolver = null;
     corruptedPreferenceRecoveryAvailable = false;
-    corruptedPreferenceCurrentPassword = "";
   }
 
   async function handleRecoverPreferenceDek(recoveryPassword: string): Promise<void> {
-    await recoverPreferenceDek(recoveryPassword, corruptedPreferenceCurrentPassword);
+    await recoverPreferenceDek(recoveryPassword);
   }
 
   function isUnreadablePreferenceError(e: unknown): boolean {
@@ -370,7 +361,6 @@ export function createLoginFlow() {
     showCorruptedPreferenceDialog = false;
     corruptedPreferenceResolver = null;
     corruptedPreferenceRecoveryAvailable = false;
-    corruptedPreferenceCurrentPassword = "";
     try {
       await appearanceStore.load('global', true);
     } catch {

@@ -2,13 +2,12 @@ use super::connection_config::ConnectionSettingsDto;
 use super::connection_config::remember_successful_connection;
 #[cfg(target_os = "android")]
 use super::mobile::exit_app_after_launcher_transition;
-use super::preference_keys::cache_current_preference_key;
+use super::preference_keys::unlock_server_dek_into_vault;
 use super::session::clear_auth_state;
 use super::session::clear_connection_state;
 use super::session::close_primary_connection;
 use super::session::get_connection_auth;
 use super::settings::ensure_writable_ca_dir;
-use super::shared_helpers::decrypt_preference_dek;
 use super::shared_helpers::extract_preference_dek_content;
 use super::shared_helpers::format_server_error_parts;
 use super::shared_helpers::format_server_response_error;
@@ -450,59 +449,31 @@ async fn request_server_info(conn: &cfms_transport::Connection) -> Result<Server
     serde_json::from_value(response.data).map_err(|e| format!("Invalid server_info data: {e}"))
 }
 
-/// Recover a server-returned preference DEK with a previous password, then
-/// rewrap it with the current login password and upload it back to the server.
+/// Recover a server-returned preference DEK with a previous password and
+/// persist it locally in the OS vault without rewrapping or uploading to the server.
 #[tauri::command]
 pub async fn recover_preference_dek<R: Runtime>(
     app: tauri::AppHandle<R>,
     state: tauri::State<'_, AppHandleState>,
     recovery_password: String,
-    current_password: String,
 ) -> Result<(), String> {
     let recovery_password = zeroize::Zeroizing::new(recovery_password);
-    let current_password = zeroize::Zeroizing::new(current_password);
 
     if recovery_password.is_empty() {
         return Err("Recovery password is required".to_string());
     }
-    if current_password.is_empty() {
-        return Err("Current password is required".to_string());
-    }
 
-    let encrypted_dek = state
-        .inner
-        .server_preference_dek
-        .read()
-        .await
-        .clone()
-        .ok_or_else(|| "No encrypted preference DEK was returned by the server".to_string())?;
-
-    let recovered_dek = decrypt_preference_dek(&encrypted_dek, &recovery_password)
-        .await
-        .map_err(|_| "Failed to decrypt preference DEK with the supplied password".to_string())?;
-
-    let (conn, username, token) = get_connection_auth(&state).await?;
-    let encrypted_for_current_password = rewrap_and_upload_preference_dek(
-        &conn,
-        recovered_dek.clone(),
-        &current_password,
-        &username,
-        &token,
+    let _update = state.inner.auth_update.lock().await;
+    unlock_server_dek_into_vault(
+        &app,
+        &state,
+        &recovery_password,
+        true,
+        "No encrypted preference DEK was returned by the server",
+        "Failed to decrypt preference DEK with the supplied password",
+        "Failed to decrypt local preference data with the recovered key",
     )
-    .await?;
-
-    {
-        let mut dek = state.inner.dek.write().await;
-        *dek = Some(recovered_dek);
-    }
-    remember_server_preference_dek(&state.inner, Some(encrypted_for_current_password)).await;
-    state
-        .inner
-        .preference_dek_local_only
-        .store(false, std::sync::atomic::Ordering::SeqCst);
-    let _ = cache_current_preference_key(&app, &state).await;
-
-    Ok(())
+    .await
 }
 
 /// Log out and clear all authentication state.

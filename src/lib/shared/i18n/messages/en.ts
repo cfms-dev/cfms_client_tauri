@@ -79,7 +79,7 @@ export const en = {
     busy: "Another authentication is in progress. Cancel it before retrying.",
     expired: "Authentication expired. Sign in again.",
     invalidChallenge: "The server returned an invalid authentication challenge. Reconnect and retry.",
-    storageUnavailable: "System secure storage is unavailable. Unlock it and retry, or sign in with your password.",
+    storageUnavailable: "System secure storage is unavailable. Unlock it and retry.",
     storageInvalidated: "The device key could not be read. Restore secure storage or sign in with your password to recover existing data.",
     migrationFailed: "Existing data could not be unlocked. Check the password that originally protected it. No data has been changed.",
     missingRecoveryKey: "The server did not provide the key needed to recover existing data. Contact your administrator. No data has been changed.",

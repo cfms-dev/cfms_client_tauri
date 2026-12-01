@@ -6,7 +6,7 @@
   import DialogActionButton from '#lib/shared/ui/DialogActionButton.svelte';
   import Icon from '#lib/shared/ui/Icon.svelte';
   import ModalFrame from '#lib/shared/ui/ModalFrame.svelte';
-  import { formatUserFacingError } from '#lib/shared/errors/user-facing-errors.ts';
+  import { publicKeyError } from '#lib/features/authentication/public-key-errors.ts';
 
   let {
     onDelete,
@@ -46,7 +46,7 @@
       recoveryPassword = '';
       onRecovered();
     } catch (error) {
-      recoveryError = formatUserFacingError(error);
+      recoveryError = publicKeyError(error, $t);
     } finally {
       recoveryBusy = false;
     }

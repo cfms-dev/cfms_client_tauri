@@ -79,7 +79,7 @@ export const zh_CN = {
     busy: "另一项认证正在进行，请先取消后重试。",
     expired: "认证已过期，请重新登录。",
     invalidChallenge: "服务器返回了无效的认证挑战，请重新连接后重试。",
-    storageUnavailable: "系统安全存储不可用，请解锁后重试，或使用密码登录。",
+    storageUnavailable: "系统安全存储不可用，请解锁后重试。",
     storageInvalidated: "无法读取本机密钥，请恢复系统安全存储，或使用密码登录以恢复现有数据。",
     migrationFailed: "无法解锁现有数据，请检查最初保护这些数据的密码。数据未被更改。",
     missingRecoveryKey: "服务器未提供恢复现有数据所需的密钥，请联系管理员。数据未被更改。",
