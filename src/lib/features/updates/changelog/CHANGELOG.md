@@ -4,6 +4,19 @@ This file is the product changelog shown inside the app. Keep entries newest fir
 
 ---
 
+## v0.63.1
+**Released on:** 2026-12-05
+
+**Title:** Bugfix
+
+### Improved
+- Revert commit 301f4f3 since https://github.com/sveltejs/svelte/issues/19256 has been resolved
+
+### Added
+- Refactor preference DEK recovery and setup process
+
+--- 
+
 ## v0.63.0
 **Released on:** 2026-11-29
 
