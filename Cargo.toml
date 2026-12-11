@@ -70,7 +70,7 @@ ed25519-dalek = "3"
 # ---------------------------------------------------------------------------
 # Database
 # ---------------------------------------------------------------------------
-rusqlite = { version = "0.41", features = ["bundled"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
 memmap2 = "0.9"
 tempfile = "3"
 
@@ -83,7 +83,7 @@ tokio-tungstenite = { version = "0.30", default-features = false, features = [
     "rustls-tls-webpki-roots",
 ] }
 rustls = "0.23"
-rustls-webpki = { version = "0.103.16", features = ["aws-lc-rs"] }
+rustls-webpki = { version = "0.103.17", features = ["aws-lc-rs"] }
 x509-parser = { version = "0.18", features = ["verify-aws"] }
 hyper = { version = "1", features = ["client", "http1"] }
 hyper-util = { version = "0.1", features = ["tokio"] }

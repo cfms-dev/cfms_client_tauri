@@ -10,13 +10,15 @@ use ssh_key::{
 
 pub use ssh_key::PrivateKey as AuthPrivateKey;
 
-fn rsa_private(pair: &ssh_key::private::RsaKeypair) -> Result<rsa::RsaPrivateKey, String> {
-    fn integer(value: &ssh_key::Mpint) -> Result<rsa::BigUint, String> {
-        Ok(rsa::BigUint::from_bytes_be(
-            value.as_positive_bytes().ok_or("publicKey.invalidFile")?,
+fn rsa_private(pair: &ssh_key::private::RsaKeypair) -> Result<rsa::PrivateKey, String> {
+    fn integer(value: &ssh_key::Mpint) -> Result<rsa::BoxedUint, String> {
+        Ok(rsa::BoxedUint::from_be_slice_vartime(
+            value
+                .as_positive_bytes()
+                .ok_or_else(|| "RSA key component must be positive".to_string())?,
         ))
     }
-    rsa::RsaPrivateKey::from_components(
+    rsa::PrivateKey::from_components(
         integer(pair.public().n())?,
         integer(pair.public().e())?,
         integer(pair.private().d())?,
@@ -169,7 +171,7 @@ pub fn sign(key: &PrivateKey, message: &[u8]) -> Result<String, String> {
         }
         KeypairData::Rsa(pair) => {
             let private = rsa_private(pair)?;
-            rsa::pkcs1v15::SigningKey::<sha2_legacy::Sha256>::new(private)
+            rsa::pkcs1v15::SigningKey::<rsa::sha2::Sha256>::new(private)
                 .try_sign(message)
                 .map(|sig| sig.to_vec())
         }
@@ -236,7 +238,7 @@ mod tests {
             }
             KeypairData::Rsa(pair) => {
                 let private = rsa_private(pair).unwrap();
-                rsa::pkcs1v15::VerifyingKey::<sha2_legacy::Sha256>::new(rsa::RsaPublicKey::from(
+                rsa::pkcs1v15::VerifyingKey::<rsa::sha2::Sha256>::new(rsa::PublicKey::from(
                     &private,
                 ))
                 .verify(

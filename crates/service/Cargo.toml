@@ -24,12 +24,11 @@ tracing.workspace = true
 tempfile.workspace = true
 hex.workspace = true
 ssh-key = { version = "=0.7.0-rc.11", features = ["encryption"] }
-signature = "2"
-rsa = { version = "0.9", features = ["sha2"] }
+signature = "3"
+rsa = { version = "0.10", features = ["pkcs1v15"] }
 p256 = { version = "0.14", features = ["ecdsa"] }
 p384 = { version = "0.14", features = ["ecdsa"] }
 p521 = { version = "0.14", features = ["ecdsa"] }
-sha2-legacy = { package = "sha2", version = "0.10", features = ["oid"] }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }
