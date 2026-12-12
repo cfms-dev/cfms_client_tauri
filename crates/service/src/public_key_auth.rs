@@ -197,11 +197,9 @@ pub fn sign(key: &PrivateKey, message: &[u8]) -> Result<String, String> {
                 EcdsaKeypair::NistP521 { private, .. } => {
                     let signing = p521::ecdsa::SigningKey::from_slice(private.as_slice())
                         .map_err(|_| "publicKey.invalidFile")?;
-                    // SHA-256 is the server's digest even on P-521. Left-pad its integer.
-                    let mut padded = [0u8; 66];
-                    padded[34..].copy_from_slice(&digest);
+                    // Padding SHA-256 to 66 bytes would truncate its low 7 bits on P-521.
                     let sig: p521::ecdsa::Signature = signing
-                        .sign_prehash(&padded)
+                        .sign_prehash(&digest)
                         .map_err(|_| "publicKey.signingFailed")?;
                     Ok(sig.to_der().as_bytes().to_vec())
                 }
@@ -269,11 +267,9 @@ mod tests {
             }
             KeypairData::Ecdsa(EcdsaKeypair::NistP521 { private, .. }) => {
                 let signing = p521::ecdsa::SigningKey::from_slice(private.as_slice()).unwrap();
-                let mut padded = [0u8; 66];
-                padded[34..].copy_from_slice(&digest);
                 p521::ecdsa::VerifyingKey::from(&signing)
                     .verify_prehash(
-                        &padded,
+                        &digest,
                         &p521::ecdsa::Signature::from_der(signature).unwrap(),
                     )
                     .is_ok()

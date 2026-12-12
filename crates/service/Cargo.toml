@@ -28,7 +28,7 @@ signature = "3"
 rsa = { version = "0.10", features = ["pkcs1v15"] }
 p256 = { version = "0.14", features = ["ecdsa"] }
 p384 = { version = "0.14", features = ["ecdsa"] }
-p521 = { version = "0.14", features = ["ecdsa"] }
+p521 = { version = "0.14.1", features = ["ecdsa"] }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }
