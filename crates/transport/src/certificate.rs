@@ -347,7 +347,7 @@ mod tests {
     use super::*;
     use rcgen::{
         BasicConstraints, CertificateParams, DistinguishedName, DnType, ExtendedKeyUsagePurpose,
-        IsCa, Issuer, KeyPair, KeyUsagePurpose, SanType,
+        IsCa, Issuer, KeyPair, KeyUsagePurpose, PKCS_ECDSA_P256_SHA256, SanType,
     };
 
     #[test]
@@ -375,7 +375,7 @@ mod tests {
             SanType::DnsName("cfms.example.com".try_into().unwrap()),
             SanType::IpAddress(std::net::IpAddr::V4(Ipv4Addr::new(10, 0, 0, 5))),
         ];
-        let leaf_key = KeyPair::generate().unwrap();
+        let leaf_key = KeyPair::generate_for(&PKCS_ECDSA_P256_SHA256).unwrap();
         let leaf_cert = leaf_params.signed_by(&leaf_key, &root_issuer).unwrap();
 
         let chain = vec![leaf_cert.der().clone(), root_cert.der().clone()];
