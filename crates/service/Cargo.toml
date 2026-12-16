@@ -23,7 +23,7 @@ base64ct.workspace = true
 tracing.workspace = true
 tempfile.workspace = true
 hex.workspace = true
-ssh-key = { version = "=0.7.0-rc.11", features = ["encryption"] }
+ssh-key = { version = "=0.7.0", features = ["encryption"] }
 signature = "3"
 rsa = { version = "0.10", features = ["pkcs1v15"] }
 p256 = { version = "0.14", features = ["ecdsa"] }
