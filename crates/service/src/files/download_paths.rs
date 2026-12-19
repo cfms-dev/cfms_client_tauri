@@ -1,4 +1,4 @@
-//! Download destinations are resolved here before any remote task is created.
+//! Download destinations for named files, directory batches and downloads by ID.
 use std::path::{Path, PathBuf};
 
 pub fn sanitize_name(name: &str) -> String {
@@ -30,6 +30,22 @@ pub fn sanitize_name(name: &str) -> String {
 
 pub fn prepare_named_file(root: &Path, name: &str) -> Result<PathBuf, String> {
     prepare_file(root, &sanitize_name(name))
+}
+
+/// READ_CONTENT can be granted without READ_METADATA. In that case the first
+/// available filename is the title in the successful core.document.get reply.
+pub fn prepare_document_file(
+    root: &Path,
+    response: &serde_json::Value,
+    document_id: &str,
+) -> Result<PathBuf, String> {
+    let name = response
+        .get("title")
+        .and_then(|value| value.as_str())
+        .map(str::trim)
+        .filter(|name| !name.is_empty())
+        .unwrap_or(document_id);
+    prepare_named_file(root, name)
 }
 
 fn relative_parts(relative: &str) -> Result<Vec<String>, String> {
@@ -86,6 +102,21 @@ pub fn prepare_file(root: &Path, relative: &str) -> Result<PathBuf, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn download_by_id_uses_a_single_safe_filename() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().canonicalize().unwrap();
+        for (title, expected) in [
+            ("  report.pdf  ", "report.pdf"),
+            ("../folder/name.txt", ".. folder name.txt"),
+            ("   ", "doc-id"),
+        ] {
+            let reply = serde_json::json!({"title": title});
+            let path = prepare_document_file(&root, &reply, "doc-id").unwrap();
+            assert_eq!(path, root.join(expected));
+        }
+    }
+
     #[test]
     fn normal_layout_and_names_are_preserved() {
         let temp = tempfile::tempdir().unwrap();

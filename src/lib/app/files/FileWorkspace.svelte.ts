@@ -14,6 +14,7 @@ import {
   deleteDirectory,
   deleteDocument,
   getDirectoryInfo,
+  getDocument,
   getDocumentInfo,
   moveDirectory,
   moveDocument,
@@ -88,6 +89,7 @@ import {
   createServerSearchController,
 } from '#lib/features/files/server-search-controller.svelte.ts';
 import { isAccessDeniedError, serverErrorStatus } from '#lib/api/server-errors.ts';
+import { isUnavailableLocation, resolveJumpDocument, type JumpDocument } from '#lib/features/files/object-jump.ts';
 import {
   FILE_SHORTCUTS,
   isFindShortcut,
@@ -819,7 +821,7 @@ export function createFileWorkspace() {
     folderId: string | null,
     preserveOnError = false,
     returnNavigation?: DirectoryNavigationSnapshot,
-    options?: { suppressNotFoundError?: boolean; onError?: (cause: unknown) => void },
+    suppressError?: (cause: unknown) => boolean,
   ): Promise<boolean> {
     if (!directorySorter) return false;
     directoryRefresh.setBlocked(true);
@@ -877,8 +879,7 @@ export function createFileWorkspace() {
       return true;
     } catch (e) {
       if (generation !== directoryGeneration) return false;
-      options?.onError?.(e);
-      if (options?.suppressNotFoundError && serverErrorStatus(e) === 404) {
+      if (suppressError?.(e)) {
         if (preserveOnError) {
           folders = previousFolders;
           documents = previousDocuments;
@@ -920,14 +921,14 @@ export function createFileWorkspace() {
   async function navigateDirectory(
     snapshot: DirectoryNavigationSnapshot,
     historyCursor?: number,
-    options?: { suppressNotFoundError?: boolean; onError?: (cause: unknown) => void },
+    suppressError?: (cause: unknown) => boolean,
   ): Promise<boolean> {
     if (navigationBusy) return false;
     navigationBusy = true;
     closeSearchPreview();
     const previous = captureDirectoryNavigation();
     try {
-      const request = loadDirectory(snapshot.folderId, true, previous, options);
+      const request = loadDirectory(snapshot.folderId, true, previous, suppressError);
       const generation = directoryGeneration;
       const visit = await resolveDirectoryVisit(
         navigationTimeline, snapshot,
@@ -1119,6 +1120,24 @@ export function createFileWorkspace() {
     if (directoryAccessDenied) await navigateDirectory(directoryAccessDenied.returnNavigation);
   }
 
+  async function offerJumpDownload(doc: JumpDocument): Promise<boolean> {
+    if (!doc.canDownload) {
+      error = translator.current('files.jumpNoActions');
+      return false;
+    }
+    const generation = directoryGeneration;
+    const confirmed = await dialogStore.confirm({
+      title: translator.current('tasks.downloadByIdTitle'),
+      message: translator.current('files.jumpDownloadPrompt', { values: { name: doc.name || doc.id } }),
+      confirmLabel: translator.current('common.download'),
+      cancelLabel: translator.current('common.cancel'),
+    });
+    if (!confirmed || generation !== directoryGeneration) return false;
+    const task = await getDocument(doc.id, doc.name);
+    status = translator.current('tasks.downloadByIdQueued', { values: { name: task.filename } });
+    return true;
+  }
+
   async function jumpToTargetId(rawValue: string): Promise<boolean> {
     const target = normalizeDirectoryId(rawValue);
     if (target === null) {
@@ -1132,7 +1151,7 @@ export function createFileWorkspace() {
       return ok;
     }
 
-    let directoryError: unknown = null;
+    let directoryMissing = false;
     const ok = await navigateDirectory(
       {
         folderId: target,
@@ -1141,35 +1160,38 @@ export function createFileWorkspace() {
         navHistory: [],
       },
       undefined,
-      {
-        suppressNotFoundError: true,
-        onError: (cause) => {
-          directoryError = cause;
-        },
+      (cause) => {
+        directoryMissing = serverErrorStatus(cause) === 404;
+        return directoryMissing;
       },
     );
     if (ok) {
       status = translator.current('files.jumpToDirectorySuccess');
       return true;
     }
-    if (serverErrorStatus(directoryError) !== 404) {
-      return false;
-    }
+    if (!directoryMissing) return false;
 
+    const generation = directoryGeneration;
     try {
-      const docInfo = await getDocumentInfo(target);
-      const parent = normalizeDirectoryId(docInfo.parent_id);
-      const docLabel = docInfo.title?.trim() || shortIdentifier(target);
+      const doc = await resolveJumpDocument(target);
+      if (generation !== directoryGeneration) return false;
+      const parent = doc.parentId;
+      if (parent === undefined) return await offerJumpDownload(doc);
+      let parentUnavailable = false;
       const parentOk = await navigateDirectory({
         folderId: parent,
         navigationRootId: parent,
         navigationRootLabel: parent === null ? null : shortIdentifier(parent),
         navHistory: [],
+      }, undefined, (cause) => {
+        parentUnavailable = isUnavailableLocation(cause);
+        return parentUnavailable;
       });
+      if (parentUnavailable) return await offerJumpDownload(doc);
       if (!parentOk) return false;
       pendingAddressDocument = {
         id: target,
-        label: docLabel,
+        label: doc.name || shortIdentifier(target),
         parentId: parent,
       };
       await revealPendingAddressDocument(directoryLoadPhase === 'complete');

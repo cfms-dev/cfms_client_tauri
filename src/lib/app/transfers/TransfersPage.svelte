@@ -6,7 +6,7 @@
   import type { DownloadTaskDto, UploadTaskDto, TransferControlAction, BatchActionResult } from '#lib/api.ts';
   import {
     cancelDownload, controlTransferTasks, deleteDownloadedFiles, getDownloadTasks, getUploadTasks,
-    getDocument, getDocumentInfo, openDownloadedFile, pauseDownload, removeTransferRecords,
+    getDocument, openDownloadedFile, pauseDownload, removeTransferRecords,
     resumeDownload, retryDownload, retryUploadTask,
   } from '#lib/api.ts';
   import { formatUserFacingError } from '#lib/shared/errors/user-facing-errors.ts';
@@ -287,14 +287,7 @@ import { uploadStore } from "#lib/features/transfers/upload-state.svelte.ts";
     directDownloadError = '';
 
     try {
-      const info = await getDocumentInfo(documentId);
-      const filename = info.title?.trim();
-      if (!filename) {
-        directDownloadError = $t('tasks.downloadByIdMissingTitle');
-        return;
-      }
-
-      await getDocument(documentId, filename);
+      const { filename } = await getDocument(documentId);
       directDownloadOpen = false;
       activeTab = 'downloads';
       searchQuery = '';

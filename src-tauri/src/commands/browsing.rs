@@ -105,17 +105,19 @@ pub async fn get_document(
     app_handle: tauri::AppHandle,
     state: tauri::State<'_, AppHandleState>,
     document_id: String,
-    filename: String,
+    filename: Option<String>,
     batch_id: Option<String>,
     batch_name: Option<String>,
     batch_root_id: Option<String>,
     batch_created_at: Option<i64>,
     batch_estimated_total: Option<u32>,
 ) -> Result<serde_json::Value, String> {
-    let file_path = cfms_service::files::download_paths::prepare_named_file(
-        &download_root(&app_handle)?,
-        &filename,
-    )?;
+    use cfms_service::files::download_paths::{prepare_document_file, prepare_named_file};
+    let root = download_root(&app_handle)?;
+    let destination = filename
+        .as_deref()
+        .map(|name| prepare_named_file(&root, name))
+        .transpose()?;
     let identity = cfms_service::rpc::SessionIdentity::capture(&state.inner).await?;
     let raw = cfms_service::rpc::action_once(
         &state.inner,
@@ -125,6 +127,10 @@ pub async fn get_document(
     )
     .await
     .map_err(|e| e.to_string())?;
+    let file_path = match destination {
+        Some(path) => path,
+        None => prepare_document_file(&root, &raw, &document_id)?,
+    };
     let mut task = cfms_service::transfers::download_task::from_response(
         &raw,
         document_id.clone(),

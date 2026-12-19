@@ -103,7 +103,6 @@ vi.mock('svelte-i18n', () => ({
 beforeEach(stubInstantAnimations);
 
 beforeEach(() => {
-  mocks.getDocumentInfo.mockResolvedValue({ title: 'Report.pdf' });
   mocks.getDocument.mockResolvedValue({
     task_id: 'task-1',
     file_id: 'document-42',
@@ -271,8 +270,7 @@ function batchTask(taskId: string, status: DownloadTaskDto['status']): DownloadT
 }
 
 describe('direct document ID downloads', () => {
-  it('resolves the title, queues the download, and reveals the new download task', async () => {
-    mocks.getDocumentInfo.mockResolvedValue({ title: '  Quarterly report.pdf  ' });
+  it('queues by ID alone and reveals the task using its returned filename', async () => {
     await renderLoadedPage();
 
     await fireEvent.click(screen.getByRole('tab', { name: /tasks.uploads/ }));
@@ -284,13 +282,9 @@ describe('direct document ID downloads', () => {
     await openDialogAndSubmit();
 
     await waitFor(() => expect(mocks.getDocument).toHaveBeenCalledOnce());
-    expect(mocks.getDocumentInfo).toHaveBeenCalledWith('document-42');
-    expect(mocks.getDocument).toHaveBeenCalledWith('document-42', 'Quarterly report.pdf');
-    expect(mocks.getDocumentInfo.mock.invocationCallOrder[0])
-      .toBeLessThan(mocks.getDocument.mock.invocationCallOrder[0]);
-    expect(mocks.notifySuccess).toHaveBeenCalledWith(
-      'tasks.downloadByIdQueued:Quarterly report.pdf',
-    );
+    expect(mocks.getDocumentInfo).not.toHaveBeenCalled();
+    expect(mocks.getDocument).toHaveBeenCalledWith('document-42');
+    expect(mocks.notifySuccess).toHaveBeenCalledWith('tasks.downloadByIdQueued:Report.pdf');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(screen.getByRole('tab', { name: /tasks.downloads/ }).getAttribute('aria-selected')).toBe('true');
     expect(search.value).toBe('');
@@ -298,26 +292,15 @@ describe('direct document ID downloads', () => {
     expect(mocks.getDownloadTasks).toHaveBeenCalledTimes(2);
   });
 
-  it('keeps the dialog open when metadata validation fails', async () => {
-    mocks.getDocumentInfo.mockRejectedValue(new Error('Document not found'));
+  it('keeps the dialog open when the server rejects the download', async () => {
+    mocks.getDocument.mockRejectedValueOnce(new Error('Document not found'));
     await renderLoadedPage();
 
     const { input } = await openDialogAndSubmit('missing-document');
 
     expect((await screen.findByRole('alert')).textContent).toContain('Document not found');
     expect((input as HTMLInputElement).value).toBe('missing-document');
-    expect(mocks.getDocument).not.toHaveBeenCalled();
-    expect(screen.getByRole('dialog')).toBeTruthy();
-  });
-
-  it('rejects metadata without a usable document title', async () => {
-    mocks.getDocumentInfo.mockResolvedValue({ title: '   ' });
-    await renderLoadedPage();
-
-    await openDialogAndSubmit();
-
-    expect((await screen.findByRole('alert')).textContent).toContain('tasks.downloadByIdMissingTitle');
-    expect(mocks.getDocument).not.toHaveBeenCalled();
+    expect(mocks.getDocumentInfo).not.toHaveBeenCalled();
     expect(screen.getByRole('dialog')).toBeTruthy();
   });
 

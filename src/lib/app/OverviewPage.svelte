@@ -5,14 +5,14 @@
   import {
     getDirectoryInfo,
     getDocument,
-    getDocumentInfo,
-    listDirectoryPage,
     loadUserPreference,
     type SearchDirectoryEntry,
     type SearchDocumentEntry,
   } from '#lib/api.ts';
   import { fromStore } from 'svelte/store';
   import { isAccessDeniedError, serverErrorStatus } from '#lib/api/server-errors.ts';
+  import JumpResultCard from '#lib/features/files/JumpResultCard.svelte';
+  import { resolveJumpResult, type JumpResult } from '#lib/features/files/object-jump.ts';
   import ContextMenu from '#lib/shared/ui/ContextMenu.svelte';
   import Icon from '#lib/shared/ui/Icon.svelte';
   import FileObjectDialogs from '#lib/features/files/FileObjectDialogs.svelte';
@@ -78,7 +78,9 @@
   let panelsCollapsed = $state(false);
   let boxInput = $state<HTMLInputElement | null>(null);
   let searchViewInput = $state<HTMLInputElement | null>(null);
-  let jumping = $state(false);
+  let jumpRequest = $state.raw<AbortController | null>(null);
+  let jumpResult = $state.raw<JumpResult | null>(null);
+  let jumpActionBusy = $state(false);
 
   let searchDeniedByServer = $state(false);
   let previousPermissionSnapshotRevision = -1;
@@ -298,6 +300,24 @@
     }
   });
 
+  // A response belongs to the exact input and session that requested it.
+  $effect(() => {
+    query;
+    activeMode;
+    serverStateStore.connectionId;
+    serverStateStore.remoteAddress;
+    serverStateStore.connected;
+    authStore.userId;
+    authStore.permissionSnapshotRevision;
+    return resetJump;
+  });
+
+  function resetJump() {
+    jumpRequest?.abort();
+    jumpRequest = null;
+    jumpResult = null;
+  }
+
   onDestroy(() => {
     if (panelsCollapseTimer !== null) {
       clearTimeout(panelsCollapseTimer);
@@ -366,6 +386,7 @@
 
   function handleBoxKeydown(event: KeyboardEvent) {
     if (event.key === 'Escape') {
+      if (activeMode === 'jump') resetJump();
       if (previewActive) {
         event.preventDefault();
         previewDismissed = true;
@@ -489,7 +510,7 @@
 
   async function handleJumpSubmit() {
     const trimmed = query.trim();
-    if (!trimmed || jumping) return;
+    if (!trimmed || jumpRequest) return;
     const target = normalizeDirectoryId(trimmed);
     if (target === null) {
       const params = new URLSearchParams({ folder: ROOT_DIRECTORY_ID });
@@ -497,38 +518,55 @@
       return;
     }
 
-    jumping = true;
+    const request = new AbortController();
+    jumpRequest = request;
+    jumpResult = null;
     try {
-      await listDirectoryPage(target, null, 1);
-      const params = new URLSearchParams({ folder: target });
-      await goto(`/home/files?${params.toString()}`);
-    } catch (dirError) {
-      if (serverErrorStatus(dirError) === 404) {
-        try {
-          const docInfo = await getDocumentInfo(target);
-          const parent = normalizeDirectoryId(docInfo.parent_id);
-          const docLabel = docInfo.title?.trim() || shortIdentifier(target);
-          const params = new URLSearchParams({
-            folder: parent ?? ROOT_DIRECTORY_ID,
-            document: target,
-            documentName: docLabel,
-          });
-          await goto(`/home/files?${params.toString()}`);
-        } catch (docError) {
-          if (serverErrorStatus(docError) === 404) {
-            notificationStore.error($t('files.jumpObjectUnavailable'));
-          } else {
-            notificationStore.error(formatUserFacingError(docError));
-          }
-        }
-      } else if (isAccessDeniedError(dirError)) {
-        const params = new URLSearchParams({ folder: target });
-        await goto(`/home/files?${params.toString()}`);
-      } else {
-        notificationStore.error(formatUserFacingError(dirError));
-      }
+      const result = await resolveJumpResult(target, request.signal);
+      if (!request.signal.aborted) jumpResult = result;
+    } catch (error) {
+      if (request.signal.aborted) return;
+      notificationStore.error(serverErrorStatus(error) === 404
+        ? $t('files.jumpObjectUnavailable')
+        : formatUserFacingError(error));
     } finally {
-      jumping = false;
+      if (request === jumpRequest) jumpRequest = null;
+    }
+  }
+
+  async function openJumpResult(result: JumpResult) {
+    if (!result.canJump || jumpActionBusy) return;
+    const params = new URLSearchParams();
+    if (result.kind === 'directory') {
+      params.set('folder', result.id);
+      if (result.name) params.set('name', result.name);
+    } else {
+      params.set('folder', result.parentId ?? ROOT_DIRECTORY_ID);
+      params.set('document', result.id);
+      params.set('documentName', result.name || shortIdentifier(result.id));
+    }
+    await goto('/home/files?' + params.toString());
+  }
+
+  async function downloadJumpResult(result: JumpResult) {
+    if (!result.canDownload || jumpActionBusy) return;
+    jumpActionBusy = true;
+    try {
+      if (result.kind === 'directory') {
+        await fileActions.handleDownloadFolder({
+          id: result.id, name: result.name || shortIdentifier(result.id), created_time: null,
+        });
+      } else {
+        const task = await getDocument(result.id, result.name);
+        notificationStore.success($t('home.downloadQueued', { values: { name: task.filename } }));
+      }
+    } catch (error) {
+      if (jumpResult === result && isAccessDeniedError(error)) {
+        jumpResult = { ...result, canDownload: false };
+      }
+      notificationStore.error(formatUserFacingError(error));
+    } finally {
+      jumpActionBusy = false;
     }
   }
 
@@ -645,7 +683,7 @@
       <div class="home-search-anchor">
         <div
           class="home-search-card cfms-field-surface"
-          class:home-search-card--expanded={previewActive}
+          class:home-search-card--expanded={previewActive || !!jumpResult}
           data-search-box
           onfocusin={handleSearchBoxFocusIn}
           onfocusout={handleSearchBoxFocusOut}
@@ -686,16 +724,29 @@
                 type="submit"
                 class="home-box-icon-btn home-box-submit-btn"
                 data-home-submit
-                aria-label={activeMode === 'search' ? $t('files.serverSearch') : $t('home.submitJump')}
-                title={activeMode === 'search' ? $t('files.serverSearch') : $t('home.submitJump')}
-                disabled={jumping}
+                aria-label={activeMode === 'search' ? $t('files.serverSearch') : $t('home.lookupId')}
+                title={activeMode === 'search' ? $t('files.serverSearch') : $t('home.lookupId')}
+                disabled={!!jumpRequest}
               >
                 <Icon name="arrowRight" size="18px" />
               </button>
             {/if}
           </form>
 
-          {#if previewActive}
+          {#if activeMode === 'jump'}
+            <div aria-live="polite">
+              {#if jumpRequest}
+                <div class="jump-loading">{$t('common.checking')}</div>
+              {:else if jumpResult}
+                <JumpResultCard
+                  result={jumpResult}
+                  busy={jumpActionBusy}
+                  onOpen={openJumpResult}
+                  onDownload={downloadJumpResult}
+                />
+              {/if}
+            </div>
+          {:else if previewActive}
             <SearchPreviewList
               id="home-search-preview-list"
               optionIdPrefix="home-search-preview-option"
@@ -855,6 +906,11 @@
 
   [data-search-box]:has([data-focus-ring='delegated']:focus) {
     border-color: var(--colorStrokeFocus2);
+  }
+
+  .jump-loading {
+    padding: 8px 16px 12px;
+    color: var(--colorNeutralForeground2);
   }
 
   .home-search-row {

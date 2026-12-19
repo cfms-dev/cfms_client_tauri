@@ -9,11 +9,13 @@ import { EFFECTIVE_OP } from '#lib/features/access/effective-permissions.ts';
 import { serverStateStore } from '#lib/features/connection/connection-state.svelte.ts';
 import { notificationStore } from '#lib/shared/notifications/notifications.svelte.ts';
 import OverviewPage from './OverviewPage.svelte';
+import { deferred } from '../../test/deferred';
 import { replaceProperty, stubInstantAnimations } from '../../test/dom-fixtures';
 
 const mocks = vi.hoisted(() => ({
   goto: vi.fn(),
   getDirectoryInfo: vi.fn(),
+  startDownloadBatch: vi.fn(),
   getDocument: vi.fn(),
   getDocumentInfo: vi.fn(),
   listDirectoryPage: vi.fn(),
@@ -27,6 +29,7 @@ vi.mock('$app/navigation', () => ({ goto: mocks.goto }));
 vi.mock('#lib/api.ts', async (original) => ({
   ...(await original<typeof import('#lib/api.ts')>()),
   getDirectoryInfo: mocks.getDirectoryInfo,
+  startDownloadBatch: mocks.startDownloadBatch,
   getDocument: mocks.getDocument,
   getDocumentInfo: mocks.getDocumentInfo,
   listDirectoryPage: mocks.listDirectoryPage,
@@ -278,58 +281,164 @@ describe('OverviewPage redesign', () => {
     );
   });
 
-  it('executes jump mode: directory first, fallback to document on 404, and error message on double 404', async () => {
-    const { container } = render(OverviewPage);
-    await tick();
+  async function openJumpMode() {
+    render(OverviewPage);
+    await fireEvent.click(screen.getByRole('button', { name: /Search mode/ }));
+    const input = screen.getByRole('textbox');
+    return async (id: string) => {
+      await fireEvent.input(input, { target: { value: id } });
+      await fireEvent.click(screen.getByRole('button', { name: 'Look up ID' }));
+    };
+  }
 
-    // Switch to jump mode
-    const modeBtn = container.querySelector<HTMLButtonElement>('[data-home-mode-toggle]')!;
-    await fireEvent.click(modeBtn);
+  const notFound = new Error('Server returned 404: Not found');
+  const denied = new Error('Server returned 403: Access denied');
 
-    const input = container.querySelector<HTMLInputElement>('.home-box-input')!;
+  it('previews directories before opening and keeps the root shortcut', async () => {
+    const lookup = await openJumpMode();
+    mocks.listDirectoryPage.mockResolvedValueOnce({ effective_mask: EFFECTIVE_OP.LIST_DIRECTORY });
+    await lookup('dir-82eb30');
+    expect(await screen.findByText('Directory · dir-82e')).toBeTruthy();
+    expect(mocks.getDirectoryInfo).not.toHaveBeenCalled();
+    expect(mocks.goto).not.toHaveBeenCalled();
+    await fireEvent.click(screen.getByRole('button', { name: 'Jump' }));
+    expect(mocks.goto).toHaveBeenCalledWith('/home/files?folder=dir-82eb30');
+    await lookup('/');
+    expect(mocks.goto).toHaveBeenLastCalledWith('/home/files?folder=%2F');
+  });
 
-    // 1. Valid directory ID
-    mocks.listDirectoryPage.mockResolvedValueOnce({
-      folders: [],
-      documents: [],
-      parent_id: null,
-      next_cursor: null,
-      has_more: false,
-    });
-    await fireEvent.input(input, { target: { value: 'dir-82eb30' } });
-    await fireEvent.click(container.querySelector<HTMLButtonElement>('[data-home-submit]')!);
-    await vi.waitFor(() =>
-      expect(mocks.goto).toHaveBeenCalledWith('/home/files?folder=dir-82eb30'),
+  it('uses the existing batch downloader for an accessible directory', async () => {
+    const lookup = await openJumpMode();
+    mocks.listDirectoryPage.mockResolvedValueOnce({ effective_mask: EFFECTIVE_OP.LIST_DIRECTORY | EFFECTIVE_OP.READ_METADATA });
+    mocks.getDirectoryInfo.mockResolvedValueOnce({ name: 'Reports' });
+    await lookup('dir-id');
+    expect(await screen.findByText('Reports')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: 'Download' }));
+    expect(mocks.startDownloadBatch).toHaveBeenCalledExactlyOnceWith(
+      [{ kind: 'directory', id: 'dir-id', name: 'Reports' }], 'Reports', 'dir-id',
     );
+  });
 
-    // 2. Directory 404 -> falls back to getDocumentInfo and navigates to parent with document selection params
-    mocks.goto.mockReset();
-    mocks.listDirectoryPage.mockRejectedValueOnce(new Error('Server returned 404: Not found'));
+  it('shows the name of a directory with no listing permission and hides both actions', async () => {
+    const lookup = await openJumpMode();
+    mocks.listDirectoryPage.mockRejectedValueOnce(denied);
+    mocks.getDirectoryInfo.mockResolvedValueOnce({ name: 'Restricted' });
+    await lookup('restricted-id');
+    expect(await screen.findByText('Restricted')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Download' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Jump' })).toBeNull();
+    expect(mocks.getDocumentInfo).not.toHaveBeenCalled();
+  });
+
+  it('offers both actions for an accessible document in the root and clears them on edit', async () => {
+    const lookup = await openJumpMode();
+    mocks.listDirectoryPage.mockRejectedValueOnce(notFound).mockResolvedValueOnce({});
     mocks.getDocumentInfo.mockResolvedValueOnce({
-      document_id: 'doc-82eb30',
-      title: 'Confidential.pdf',
-      parent_id: 'folder-parent-9',
+      title: 'Report.pdf', parent_id: null,
+      effective_mask: EFFECTIVE_OP.READ_CONTENT | EFFECTIVE_OP.READ_METADATA,
     });
-    await fireEvent.input(input, { target: { value: 'doc-82eb30' } });
-    await fireEvent.click(container.querySelector<HTMLButtonElement>('[data-home-submit]')!);
-    await vi.waitFor(() =>
-      expect(mocks.goto).toHaveBeenCalledWith(
-        '/home/files?folder=folder-parent-9&document=doc-82eb30&documentName=Confidential.pdf',
-      ),
-    );
+    await lookup('doc');
+    expect(await screen.findByText('Report.pdf')).toBeTruthy();
+    expect(mocks.listDirectoryPage).toHaveBeenLastCalledWith(null, null, 1);
+    for (const [name, icon] of [['Download', 'arrowDownload'], ['Jump', 'folderOpen']]) {
+      const button = screen.getByRole('button', { name });
+      expect(button.getAttribute('title')).toBe(name);
+      expect(button.querySelector('[data-icon]')?.getAttribute('data-icon')).toBe(icon);
+      expect(button.textContent?.trim()).toBe('');
+    }
+    await fireEvent.input(screen.getByRole('textbox'), { target: { value: 'other' } });
+    expect(screen.queryByText('Report.pdf')).toBeNull();
+  });
 
-    // 3. Both directory and document return 404 -> reports jumpObjectUnavailable error without navigating
-    mocks.goto.mockReset();
-    notificationStore.clear();
-    mocks.listDirectoryPage.mockRejectedValueOnce(new Error('Server returned 404: Not found'));
-    mocks.getDocumentInfo.mockRejectedValueOnce(new Error('Server returned 404: Not found'));
-    await fireEvent.input(input, { target: { value: 'missing-id' } });
-    await fireEvent.click(container.querySelector<HTMLButtonElement>('[data-home-submit]')!);
+  it('shows only Jump for metadata-only documents in listable folders', async () => {
+    const lookup = await openJumpMode();
+    mocks.listDirectoryPage.mockRejectedValueOnce(notFound).mockResolvedValueOnce({});
+    mocks.getDocumentInfo.mockResolvedValueOnce({
+      title: 'Confidential.pdf', size: 1024, parent_id: 'folder-parent-9',
+      effective_mask: EFFECTIVE_OP.READ_METADATA,
+    });
+    await lookup('doc-82eb30');
+    expect(await screen.findByText('Document · 1.0 KiB')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Download' })).toBeNull();
+    expect(mocks.goto).not.toHaveBeenCalled();
+    await fireEvent.click(screen.getByRole('button', { name: 'Jump' }));
+    expect(mocks.goto).toHaveBeenCalledWith(
+      '/home/files?folder=folder-parent-9&document=doc-82eb30&documentName=Confidential.pdf',
+    );
+  });
+
+  it('offers an explicit download when metadata is denied, without creating a task during lookup', async () => {
+    const lookup = await openJumpMode();
+    mocks.listDirectoryPage.mockRejectedValueOnce(notFound);
+    mocks.getDocumentInfo.mockRejectedValueOnce(denied);
+    await lookup(' doc-secret ');
+    expect(await screen.findByText('Details unavailable')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Jump' })).toBeNull();
+    expect(mocks.getDocument).not.toHaveBeenCalled();
+    expect(mocks.listDirectoryPage).toHaveBeenCalledOnce();
+    await fireEvent.click(screen.getByRole('button', { name: 'Download' }));
+    expect(mocks.getDocument).toHaveBeenCalledWith('doc-secret', undefined);
+    expect(notificationStore.entries.at(-1)?.text).toContain('Hello.txt');
+    expect(mocks.goto).not.toHaveBeenCalled();
+  });
+
+  it('removes the download action if the server denies content access too', async () => {
+    const lookup = await openJumpMode();
+    mocks.listDirectoryPage.mockRejectedValueOnce(notFound);
+    mocks.getDocumentInfo.mockRejectedValueOnce(new Error('Access denied: metadata'));
+    mocks.getDocument.mockRejectedValueOnce(denied);
+    await lookup('private');
+    await fireEvent.click(await screen.findByRole('button', { name: 'Download' }));
+    expect(await screen.findByText('You cannot open or download this item.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Download' })).toBeNull();
+  });
+
+  it('keeps download when listing the parent is denied', async () => {
+    const lookup = await openJumpMode();
+    mocks.listDirectoryPage.mockRejectedValueOnce(notFound).mockRejectedValueOnce(denied);
+    mocks.getDocumentInfo.mockResolvedValueOnce({
+      title: 'notes.txt', parent_id: 'private', effective_mask: EFFECTIVE_OP.READ_CONTENT,
+    });
+    await lookup('doc');
+    expect(await screen.findByText('notes.txt')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Jump' })).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: 'Download' }));
+    expect(mocks.getDocument).toHaveBeenCalledWith('doc', 'notes.txt');
+  });
+
+  it('stops a pending lookup before querying metadata under another account', async () => {
+    const lookup = await openJumpMode();
+    const directory = deferred<never>();
+    mocks.listDirectoryPage.mockReturnValueOnce(directory.promise);
+    await lookup('old-id');
+    authStore.apply({
+      user_id: 'other', username: 'bob', nickname: 'Bob', has_token: true,
+      token_exp: 1_900_000_000, permissions: [], groups: [],
+    });
+    await tick();
+    directory.reject(notFound);
+    await tick();
+    expect(mocks.getDocumentInfo).not.toHaveBeenCalled();
+    expect(notificationStore.entries).toHaveLength(0);
+  });
+
+  it('ignores a stale response and reports a missing ID without offering actions', async () => {
+    const lookup = await openJumpMode();
+    const first = deferred<{ title: string; parent_id: string }>();
+    mocks.listDirectoryPage.mockRejectedValue(notFound);
+    mocks.getDocumentInfo.mockReturnValueOnce(first.promise).mockRejectedValueOnce(notFound);
+    await lookup('old-id');
+    await lookup('missing-id');
     await vi.waitFor(() => expect(notificationStore.entries).toHaveLength(1));
-    expect(notificationStore.entries[0].type).toBe('error');
     expect(notificationStore.entries[0].text).toBe(
       'The object does not exist or you do not have permission to access it.',
     );
+    first.resolve({ title: 'Stale.txt', parent_id: 'old-parent' });
+    await first.promise;
+    await tick();
+    expect(screen.queryByText('Stale.txt')).toBeNull();
+    expect(mocks.listDirectoryPage).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('button', { name: 'Download' })).toBeNull();
     expect(mocks.goto).not.toHaveBeenCalled();
   });
 

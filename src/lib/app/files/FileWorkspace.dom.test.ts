@@ -372,6 +372,37 @@ describe('jump to directory or document by ID', () => {
     expect(notificationStore.entries.at(-1)?.text).toBe('Located doc-target.txt.');
   });
 
+  it('offers a download without metadata and keeps the current directory', async () => {
+    await openFiles();
+    vi.spyOn(dialogStore, 'prompt').mockResolvedValueOnce('doc-target');
+    const confirm = vi.spyOn(dialogStore, 'confirm').mockResolvedValueOnce(true);
+    mocks.listDirectoryPage.mockRejectedValueOnce(new Error('Server returned 404: Not found'));
+    mocks.getDocumentInfo.mockRejectedValueOnce(new Error('Server returned 403: Access denied'));
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Jump to directory' }));
+
+    await vi.waitFor(() => expect(mocks.getDocument).toHaveBeenCalledWith('doc-target', undefined));
+    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ confirmLabel: 'Download' }));
+    expect(screen.getByText('alpha.txt')).toBeTruthy();
+    expect(mocks.listDirectoryPage).toHaveBeenCalledTimes(2);
+  });
+
+  it('allows cancellation when the containing directory is inaccessible', async () => {
+    await openFiles();
+    vi.spyOn(dialogStore, 'prompt').mockResolvedValueOnce('doc-target');
+    const confirm = vi.spyOn(dialogStore, 'confirm').mockResolvedValueOnce(false);
+    mocks.listDirectoryPage
+      .mockRejectedValueOnce(new Error('Server returned 404: Not found'))
+      .mockRejectedValueOnce(new Error('Access denied: cannot list'));
+    mocks.getDocumentInfo.mockResolvedValueOnce({ title: 'target.txt', parent_id: 'parent' });
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Jump to directory' }));
+
+    await vi.waitFor(() => expect(confirm).toHaveBeenCalledOnce());
+    expect(mocks.getDocument).not.toHaveBeenCalled();
+    expect(screen.getByText('alpha.txt')).toBeTruthy();
+  });
+
   it('reports unavailable error and preserves current listing when both directory and document return 404', async () => {
     await openFiles();
     vi.spyOn(dialogStore, 'prompt').mockResolvedValueOnce('missing-object');

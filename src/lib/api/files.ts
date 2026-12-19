@@ -42,11 +42,12 @@ export async function listDirectoryPage(
 /** Request a document download from the CFMS server.
  *
  * Sends the `get_document` action, which creates a download task on the
- * server and adds it to the persistent local download queue.
+ * server and adds it to the persistent local download queue. Omit filename
+ * to use the title returned by the download without reading metadata.
  */
 export async function getDocument(
   documentId: string,
-  filename: string,
+  filename?: string,
   batch?: DownloadBatchMetadata,
 ): Promise<{
   task_id: string;
@@ -56,7 +57,7 @@ export async function getDocument(
 }> {
   return invoke("get_document", {
     documentId,
-    filename,
+    filename: filename ?? null,
     batchId: batch?.batchId ?? null,
     batchName: batch?.batchName ?? null,
     batchRootId: batch?.batchRootId ?? null,
