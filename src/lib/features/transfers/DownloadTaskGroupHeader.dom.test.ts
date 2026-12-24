@@ -97,6 +97,8 @@ function renderHeader(
     onToggle?: (groupId: string) => void;
     onPause?: (groupId: string) => Promise<void>;
     onCancel?: (groupId: string) => Promise<void>;
+    onDeleteFiles?: (groupId: string) => Promise<void>;
+    onRemoveRecords?: (groupId: string) => Promise<void>;
   } = {},
 ) {
   return render(DownloadTaskGroupHeader, {
@@ -108,8 +110,8 @@ function renderHeader(
     onRetry: noop,
     onCancel: options.onCancel ?? noop,
     onStopAndClear: noop,
-    onDeleteFiles: noop,
-    onRemoveRecords: noop,
+    onDeleteFiles: options.onDeleteFiles ?? noop,
+    onRemoveRecords: options.onRemoveRecords ?? noop,
     pendingAction: options.pendingAction ?? null,
   });
 }
@@ -226,5 +228,40 @@ describe('DownloadTaskGroupHeader actions', () => {
     renderHeader(group({ tasks: [task(), task({ task_id: 'paused', status: 'paused' })], paused: 1 }));
     expect(screen.getByRole('button', { name: 'tasks.actionOnBatch:tasks.pause,Evidence bundle,1' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'tasks.actionOnBatch:tasks.resume,Evidence bundle,1' })).toBeTruthy();
+  });
+
+  it('shows delete files on completed batches and switches to remove records with muted styling when all files are deleted', async () => {
+    const onDeleteFiles = vi.fn(noop);
+    const onRemoveRecords = vi.fn(noop);
+    const { container, rerender } = renderHeader(
+      group({ tasks: [task({ status: 'completed' })], total: 1, completed: 1, deleted: 0 }),
+      { onDeleteFiles, onRemoveRecords },
+    );
+
+    expect(container.querySelector('.transfer-group.deleted')).toBeNull();
+    const deleteBtn = screen.getByRole('button', { name: 'tasks.deleteBatchFiles' });
+    expect(screen.queryByRole('button', { name: 'tasks.removeBatchRecords' })).toBeNull();
+    await fireEvent.click(deleteBtn);
+    expect(onDeleteFiles).toHaveBeenCalledWith('batch-1');
+
+    await rerender({
+      group: group({ tasks: [task({ status: 'deleted' })], total: 1, completed: 1, deleted: 1 }),
+      expanded: false,
+      onToggle: vi.fn(),
+      onPause: noop,
+      onResume: noop,
+      onRetry: noop,
+      onCancel: noop,
+      onStopAndClear: noop,
+      onDeleteFiles,
+      onRemoveRecords,
+      pendingAction: null,
+    });
+
+    expect(container.querySelector('.transfer-group.deleted')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'tasks.deleteBatchFiles' })).toBeNull();
+    const removeBtn = screen.getByRole('button', { name: 'tasks.removeBatchRecords' });
+    await fireEvent.click(removeBtn);
+    expect(onRemoveRecords).toHaveBeenCalledWith('batch-1');
   });
 });

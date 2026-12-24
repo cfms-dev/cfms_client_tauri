@@ -11,9 +11,35 @@
   import Icon from '#lib/shared/ui/Icon.svelte';
   import ContextMenu from '#lib/shared/ui/ContextMenu.svelte';
 
-  let { group, expanded, pending = false, onToggle, onControl, onRemove }: {
-    group: UploadTaskGroup; expanded: boolean; pending?: boolean;
-    onToggle: () => void; onControl: (action: TransferControlAction) => void;
+  let {
+    group,
+    expanded,
+    pending = false,
+    selected = false,
+    indeterminate = false,
+    selectionActive = false,
+    selectDisabled = false,
+    selectAriaLabel,
+    onSelectChange,
+    onRowClick,
+    onRowLongPress,
+    onToggle,
+    onControl,
+    onRemove,
+  }: {
+    group: UploadTaskGroup;
+    expanded: boolean;
+    pending?: boolean;
+    selected?: boolean;
+    indeterminate?: boolean;
+    selectionActive?: boolean;
+    selectDisabled?: boolean;
+    selectAriaLabel?: string;
+    onSelectChange?: (checked: boolean) => void;
+    onRowClick?: (event: MouseEvent) => void;
+    onRowLongPress?: () => void;
+    onToggle: () => void;
+    onControl: (action: TransferControlAction) => void;
     onRemove: (kind: CleanupKind) => void;
   } = $props();
   const summary = $derived(group.summary);
@@ -26,14 +52,51 @@
     ...transferCleanupMenu({ count: cleanupCount, run: kind => kind === 'active' ? onControl('cancel_and_remove') : onRemove(kind), translate: $t, busy: pending }),
   ]);
   const moreLabel = $derived($t('tasks.moreBatchActions', { values: { name } }));
+  const showProgressBar = $derived(
+    summary.running > 0 || summary.waiting > 0 || summary.paused > 0,
+  );
+  const metadataText = $derived(
+    summary.bytesKnown
+      ? (showProgressBar || summary.currentBytes !== summary.totalBytes
+          ? `${formatBytes(summary.currentBytes)} / ${formatBytes(summary.totalBytes)}`
+          : formatBytes(summary.totalBytes))
+      : null,
+  );
   function openMenu(event: MouseEvent) {
     const source = event.currentTarget as HTMLElement;
     const rect = source.getBoundingClientRect();
     menu = { open: true, source, x: rect.left, y: rect.bottom };
   }
+  function handleContextMenu(event: MouseEvent | KeyboardEvent) {
+    if (pending || !menuItems.some(item => !('type' in item) && !item.hidden)) return;
+    event.preventDefault();
+    if (event instanceof MouseEvent) {
+      menu = { open: true, source: event.currentTarget as HTMLElement, x: event.clientX, y: event.clientY };
+    } else {
+      const target = event.currentTarget as HTMLElement;
+      const rect = target.getBoundingClientRect();
+      menu = { open: true, source: target, x: rect.left + 32, y: rect.top + 32 };
+    }
+  }
 </script>
 
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<div
+  class="batch-card"
+  role="group"
+  aria-label={name}
+  data-transfer-row-kind="group"
+  data-transfer-row-id={group.id}
+  oncontextmenu={handleContextMenu}
+  onkeydown={(event) => {
+    if ((event.shiftKey && event.key === 'F10') || event.key === 'ContextMenu') {
+      handleContextMenu(event);
+    }
+  }}
+>
 <TransferGroupHeader {name} {expanded} disabled={pending} onToggle={onToggle} progress={summary.progress}
+  {showProgressBar} {metadataText} {selected} {indeterminate} {selectionActive} {selectDisabled} {selectAriaLabel}
+  {onSelectChange} {onRowClick} {onRowLongPress}
   count={$t('tasks.batchMatching', { values: { count: group.matching.length, total: group.tasks.length } })}>
   {#snippet actions()}
     {#each (['pause', 'resume'] as const) as action}
@@ -44,10 +107,12 @@
           disabled={pending} onclick={() => onControl(action)} />
       {/if}
     {/each}
-    <FluentButton appearance="subtle" iconOnly title={moreLabel} aria-label={moreLabel} onclick={openMenu}
-      disabled={pending || !menuItems.some(item => !('type' in item) && !item.hidden)} aria-haspopup="menu" aria-expanded={menu.open}>
-      <Icon name="moreHorizontal" size="20px" />
-    </FluentButton>
+    <span class="group-hover-action" data-menu-open={menu.open ? 'true' : undefined}>
+      <FluentButton appearance="subtle" iconOnly title={moreLabel} aria-label={moreLabel} onclick={openMenu}
+        disabled={pending || !menuItems.some(item => !('type' in item) && !item.hidden)} aria-haspopup="menu" aria-expanded={menu.open}>
+        <Icon name="moreHorizontal" size="20px" />
+      </FluentButton>
+    </span>
   {/snippet}
   {#snippet status()}
     <span>{$t('tasks.batchCompletedCount', { values: { count: summary.completed } })}</span>
@@ -56,12 +121,11 @@
     {#if summary.paused}<span>{$t('tasks.batchPausedCount', { values: { count: summary.paused } })}</span>{/if}
     {#if summary.failed}<span class="batch-errors">{$t('tasks.batchFailedCount', { values: { count: summary.failed } })}</span>{/if}
   {/snippet}
-  {#snippet metadata()}
-    {#if summary.bytesKnown}{formatBytes(summary.currentBytes)} / {formatBytes(summary.totalBytes)}{/if}
-  {/snippet}
 </TransferGroupHeader>
+</div>
 <ContextMenu open={menu.open} x={menu.x} y={menu.y} sourceElement={menu.source} items={menuItems} onClose={() => (menu.open = false)} />
 
 <style>
+  .batch-card { min-width: 0; }
   .batch-errors { color: var(--colorStatusDangerForeground1); }
 </style>

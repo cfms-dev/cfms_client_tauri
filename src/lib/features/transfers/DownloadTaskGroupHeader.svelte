@@ -6,6 +6,7 @@
     type DownloadTaskGroup,
   } from '#lib/features/transfers/download-task-groups.ts';
   import { formatByteRate } from '#lib/features/transfers/transfer-speed.ts';
+  import { formatBytes } from '#lib/shared/format/values.ts';
   import Icon from '#lib/shared/ui/Icon.svelte';
   import TaskActionButton from '#lib/features/transfers/TaskActionButton.svelte';
   import TransferGroupHeader from '#lib/features/transfers/TransferGroupHeader.svelte';
@@ -30,6 +31,14 @@
     onStopAndClear: (groupId: string) => Promise<void>;
     pendingAction?: PendingAction;
     bytesPerSecond?: number;
+    selected?: boolean;
+    indeterminate?: boolean;
+    selectionActive?: boolean;
+    selectDisabled?: boolean;
+    selectAriaLabel?: string;
+    onSelectChange?: (checked: boolean) => void;
+    onRowClick?: (event: MouseEvent) => void;
+    onRowLongPress?: () => void;
     onContextMenu?: (event: MouseEvent | KeyboardEvent, group: DownloadTaskGroup) => void;
   }
 
@@ -46,6 +55,14 @@
     onStopAndClear,
     pendingAction = null,
     bytesPerSecond = 0,
+    selected = false,
+    indeterminate = false,
+    selectionActive = false,
+    selectDisabled = false,
+    selectAriaLabel,
+    onSelectChange,
+    onRowClick,
+    onRowLongPress,
     onContextMenu,
   }: Props = $props();
 
@@ -56,6 +73,9 @@
     + (group.preparing && (action === 'pause' ? !group.batchPaused : action === 'resume' ? group.batchPaused : action === 'cancel' || action === 'cancel_and_remove') ? 1 : 0);
   const canDeleteFiles = $derived(canDeleteDownloadTaskGroupFiles(group));
   const canRemoveRecords = $derived(canRemoveDownloadTaskGroupRecords(group));
+  const allFilesDeleted = $derived(
+    !group.preparing && group.tasks.length > 0 && group.tasks.every((task) => task.status === 'deleted'),
+  );
   let menu = $state({ open: false, x: 0, y: 0, source: null as HTMLElement | null });
   const moreLabel = $derived($t('tasks.moreBatchActions', { values: { name: group.name } }));
   const menuItems = $derived<ContextMenuItem[]>([
@@ -116,18 +136,41 @@
     await action(group.id);
   }
 
+  const showProgressBar = $derived(
+    group.preparing || group.running > 0 || group.pending > 0 || group.paused > 0 || (group.progressKnown && group.progress < 1 && group.failed === 0 && group.cancelled === 0),
+  );
+  const metadataText = $derived(
+    bytesPerSecond > 0
+      ? formatByteRate(bytesPerSecond)
+      : (!showProgressBar && group.totalBytes > 0 ? formatBytes(group.totalBytes) : null),
+  );
+
   function handleContextMenu(event: MouseEvent | KeyboardEvent) {
     if (isBusy) {
       event.preventDefault();
       return;
     }
-    onContextMenu?.(event, group);
+    if (onContextMenu) {
+      onContextMenu(event, group);
+      return;
+    }
+    if (!menuItems.some(item => !('type' in item) && !item.hidden)) return;
+    event.preventDefault();
+    if (event instanceof MouseEvent) {
+      menu = { open: true, source: event.currentTarget as HTMLElement, x: event.clientX, y: event.clientY };
+    } else {
+      const target = event.currentTarget as HTMLElement;
+      const rect = target.getBoundingClientRect();
+      menu = { open: true, source: target, x: rect.left + 32, y: rect.top + 32 };
+    }
   }
 
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div class="batch-card" role="group" aria-label={group.name} aria-busy={isBusy}
+  data-transfer-row-kind="group"
+  data-transfer-row-id={group.id}
   oncontextmenu={handleContextMenu}
   onkeydown={(event) => {
     if ((event.shiftKey && event.key === 'F10') || event.key === 'ContextMenu') {
@@ -139,7 +182,10 @@
     count={group.tasks.length > 0 && group.tasks.length !== group.total
       ? $t('tasks.batchMatching', { values: { count: group.tasks.length, total: group.total } })
       : $t('tasks.batchProgress', { values: { completed: group.completed, total: group.total } })}
-    {expanded} disabled={isBusy} deleting={isDeleting} progress={group.progressKnown ? group.progress : null} onToggle={() => onToggle(group.id)}>
+    {expanded} disabled={isBusy} deleting={isDeleting} deleted={allFilesDeleted} progress={group.progressKnown ? group.progress : null}
+    {showProgressBar} {metadataText} {selected} {indeterminate} {selectionActive} {selectDisabled} {selectAriaLabel}
+    {onSelectChange} {onRowClick} {onRowLongPress}
+    onToggle={() => onToggle(group.id)}>
     {#snippet actions()}
       {#each (['pause', 'resume'] as const) as action}
         {@const count = controlCount(action)}
@@ -149,10 +195,28 @@
             onclick={() => runAction(action === 'pause' ? onPause : onResume)} />
         {/if}
       {/each}
-      <FluentButton appearance="subtle" iconOnly title={moreLabel} aria-label={moreLabel} onclick={openMenu}
-        disabled={isBusy || !menuItems.some(item => !('type' in item) && !item.hidden)} aria-haspopup="menu" aria-expanded={menu.open}>
-        <Icon name="moreHorizontal" size="20px" />
-      </FluentButton>
+      {#if canDeleteFiles}
+        <TaskActionButton
+          icon="delete"
+          tone="danger"
+          disabled={isBusy}
+          label={$t('tasks.deleteBatchFiles')}
+          onclick={() => runAction(onDeleteFiles)}
+        />
+      {:else if canRemoveRecords}
+        <TaskActionButton
+          icon="documentDismiss"
+          disabled={isBusy}
+          label={$t('tasks.removeBatchRecords')}
+          onclick={() => runAction(onRemoveRecords)}
+        />
+      {/if}
+      <span class="group-hover-action" data-menu-open={menu.open ? 'true' : undefined}>
+        <FluentButton appearance="subtle" iconOnly title={moreLabel} aria-label={moreLabel} onclick={openMenu}
+          disabled={isBusy || !menuItems.some(item => !('type' in item) && !item.hidden)} aria-haspopup="menu" aria-expanded={menu.open}>
+          <Icon name="moreHorizontal" size="20px" />
+        </FluentButton>
+      </span>
     {/snippet}
     {#snippet status()}
       <span class="batch-state" class:batch-state-warning={isRateLimited}>
@@ -160,7 +224,6 @@
         <span>{statusText || (group.total > 0 && group.completed === group.total ? $t('tasks.completed') : $t('tasks.batchProgressPending'))}</span>
       </span>
     {/snippet}
-    {#snippet metadata()}{bytesPerSecond > 0 ? formatByteRate(bytesPerSecond) : ''}{/snippet}
   </TransferGroupHeader>
 </div>
 <ContextMenu open={menu.open} x={menu.x} y={menu.y} sourceElement={menu.source} items={menuItems} onClose={() => (menu.open = false)} />

@@ -122,20 +122,21 @@ describe('bulk selection and cleanup', () => {
     await fireEvent.click(screen.getByRole('button', { name: /tasks.more(Selected|Filtered)Actions/ }));
   }
   async function selectAll() {
-    const checkbox = screen.getByRole('checkbox', { name: 'tasks.selectAllMatching' }) as HTMLElement & { checked: boolean };
-    checkbox.checked = true;
-    await fireEvent.change(checkbox);
+    await openManagement();
+    await fireEvent.click(screen.getByRole('menuitem', { name: 'tasks.selectAllMatching' }));
   }
 
-  it('hides unavailable menu actions and avoids a duplicate all-finished cleanup action', async () => {
+  it('hides checkboxes at rest and avoids a duplicate all-finished cleanup action', async () => {
     downloadStore.tasks.set('complete', batchTask('complete', 'completed'));
     await renderLoadedPage();
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
     const actions = screen.getByRole('toolbar', { name: 'tasks.bulkActions' });
-    const pauseAndResume = within(actions).getAllByRole('button', { name: 'tasks.actionOnFiltered' });
-    expect(pauseAndResume).toHaveLength(2);
-    expect(pauseAndResume.every(button => button.hasAttribute('disabled'))).toBe(true);
+    expect(within(actions).queryAllByRole('button', { name: 'tasks.actionOnFiltered' })).toHaveLength(0);
     await openManagement();
-    expect(screen.getAllByRole('menuitem').map(item => item.textContent?.trim())).toEqual(['tasks.cleanup.completed (1)']);
+    expect(screen.getAllByRole('menuitem').map(item => item.textContent?.trim())).toEqual([
+      'tasks.selectAllMatching',
+      'tasks.cleanup.completed (1)',
+    ]);
   });
 
   it('restores focus to the more button after Escape without changing batch expansion', async () => {
@@ -144,30 +145,81 @@ describe('bulk selection and cleanup', () => {
     const trigger = screen.getByRole('button', { name: 'tasks.moreFilteredActions' });
     trigger.focus();
     await fireEvent.click(trigger);
-    const item = screen.getByRole('menuitem', { name: 'tasks.cleanup.completed (1)' });
-    await waitFor(() => expect(document.activeElement).toBe(item));
-    await fireEvent.keyDown(item, { key: 'Escape' });
+    const firstItem = screen.getByRole('menuitem', { name: 'tasks.selectAllMatching' });
+    await waitFor(() => expect(document.activeElement).toBe(firstItem));
+    await fireEvent.keyDown(firstItem, { key: 'Escape' });
     await waitFor(() => expect(trigger.getAttribute('aria-expanded')).toBe('false'));
     expect(document.activeElement).toBe(trigger);
     expect(screen.getByRole('button', { name: /tasks.expandBatchNamed/ }).getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('selects a batch without expanding its children', async () => {
+  it('selects a batch via Ctrl+Click without expanding its children', async () => {
     downloadStore.tasks.set('complete', batchTask('complete', 'completed'));
     await renderLoadedPage();
-    const checkbox = screen.getByRole('checkbox', { name: /tasks.selectBatch/ }) as HTMLElement & { checked: boolean };
-    checkbox.checked = true;
-    await fireEvent.change(checkbox);
+    const batchHeading = screen.getByText('Evidence bundle');
+    await fireEvent.click(batchHeading, { ctrlKey: true });
     expect(screen.getByText('tasks.selectedScope')).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: /tasks.selectBatch/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /tasks.expandBatchNamed/ }).getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('selects intersecting tasks via desktop marquee drag selection', async () => {
+    downloadStore.tasks.set('a', { ...batchTask('a', 'completed'), batch_id: null });
+    downloadStore.tasks.set('b', { ...batchTask('b', 'completed'), batch_id: null });
+    downloadStore.tasks.set('c', { ...batchTask('c', 'completed'), batch_id: null });
+    const { container } = await renderLoadedPage();
+    const shell = container.querySelector('.task-list-shell') as HTMLElement;
+    const viewport = container.querySelector('.task-list-viewport') as HTMLElement;
+    const rect = (top: number, bottom: number) => ({
+      left: 0, right: 600, top, bottom, width: 600, height: bottom - top, x: 0, y: top, toJSON: () => ({}),
+    });
+    vi.spyOn(shell, 'getBoundingClientRect').mockReturnValue(rect(0, 400));
+    vi.spyOn(viewport, 'getBoundingClientRect').mockReturnValue(rect(0, 400));
+    const rows = Array.from(container.querySelectorAll<HTMLElement>('[data-transfer-row-id]'));
+    rows.forEach((row, index) => {
+      vi.spyOn(row, 'getBoundingClientRect').mockReturnValue(rect(index * 60, (index + 1) * 60));
+    });
+
+    await fireEvent.pointerDown(shell, { pointerId: 1, button: 0, isPrimary: true, pointerType: 'mouse', clientX: 20, clientY: 10 });
+    await fireEvent.pointerMove(shell, { pointerId: 1, button: 0, isPrimary: true, pointerType: 'mouse', clientX: 120, clientY: 95 });
+    expect(container.querySelector('.task-marquee')).toBeTruthy();
+    await fireEvent.pointerUp(shell, { pointerId: 1, button: 0, isPrimary: true, pointerType: 'mouse', clientX: 120, clientY: 95 });
+
+    expect(screen.getByText('tasks.selectedScope')).toBeTruthy();
+    expect(container.querySelectorAll('.task-row-selected')).toHaveLength(2);
+  });
+
+  it('enters selection mode via touch long-press and cancels when scrolling', async () => {
+    vi.useFakeTimers();
+    try {
+      downloadStore.tasks.set('a', { ...batchTask('a', 'completed'), batch_id: null });
+      const { container } = await renderLoadedPage();
+      const row = container.querySelector('[data-transfer-row-id="a"]') as HTMLElement;
+
+      // Moving finger cancels long-press so scrolling does not select
+      await fireEvent.pointerDown(row, { pointerId: 2, pointerType: 'touch', clientX: 40, clientY: 40 });
+      await fireEvent.pointerMove(row, { pointerId: 2, pointerType: 'touch', clientX: 40, clientY: 80 });
+      vi.advanceTimersByTime(500);
+      expect(screen.queryByText('tasks.selectedScope')).toBeNull();
+
+      // Holding steady selects the row and reveals checkboxes
+      await fireEvent.pointerDown(row, { pointerId: 3, pointerType: 'touch', clientX: 40, clientY: 40 });
+      vi.advanceTimersByTime(460);
+      await fireEvent.pointerUp(row, { pointerId: 3, pointerType: 'touch', clientX: 40, clientY: 40 });
+      expect(screen.getByText('tasks.selectedScope')).toBeTruthy();
+      expect(screen.getByRole('checkbox', { name: /tasks.selectTask/ })).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('selects and clears all 67 matches beyond the rendered virtual rows', async () => {
     const tasks = Array.from({ length: 67 }, (_, i) => ({ ...batchTask(`file-${i}`, 'completed'), batch_id: null }));
     for (const task of tasks) downloadStore.tasks.set(task.task_id, task);
     await renderLoadedPage();
-    expect(screen.getAllByRole('checkbox').length).toBeLessThan(68);
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
     await selectAll();
+    expect(screen.getAllByRole('checkbox').length).toBeLessThan(68);
     await openManagement();
     await fireEvent.click(screen.getByRole('menuitem', { name: 'tasks.cleanup.completed (67)' }));
     await waitFor(() => expect(mocks.removeTransferRecords).toHaveBeenCalledWith('download', tasks.map(t => t.task_id)));
@@ -179,11 +231,57 @@ describe('bulk selection and cleanup', () => {
     await renderLoadedPage();
     await selectAll();
     expect(screen.getByText('tasks.selectedScope')).toBeTruthy();
-    await fireEvent.change(screen.getByRole('combobox'), { target: { value: 'attention' } });
-    expect(screen.getByText('tasks.filteredScope')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: 'tasks.clearSelection' }));
+    expect(screen.queryByText('tasks.selectedScope')).toBeNull();
+    const attentionPill = screen.getByRole('button', { name: /tasks\.sections\.attention/ });
+    await fireEvent.click(attentionPill);
+    expect(attentionPill.getAttribute('aria-pressed')).toBe('true');
     await openManagement();
     await fireEvent.click(screen.getByRole('menuitem', { name: 'tasks.cleanup.failed (1)' }));
     await waitFor(() => expect(mocks.removeTransferRecords).toHaveBeenCalledWith('download', ['failed']));
+  });
+
+  it('clears selection on Escape and switches back to status filter pills', async () => {
+    downloadStore.tasks.set('complete', batchTask('complete', 'completed'));
+    await renderLoadedPage();
+    await selectAll();
+    expect(screen.getByText('tasks.selectedScope')).toBeTruthy();
+    expect(screen.getAllByRole('checkbox').length).toBeGreaterThan(0);
+    await fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByText('tasks.selectedScope')).toBeNull();
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+    expect(screen.getByRole('group', { name: 'tasks.filterByStatus' })).toBeTruthy();
+  });
+
+  it('omits dead progress bars, status pills, and paths on terminal rows and keeps remove actions hover-consistent', async () => {
+    downloadStore.tasks.set('complete', { ...batchTask('complete', 'completed'), batch_id: null, file_path: '\\\\?\\C:\\Downloads\\report.pdf' });
+    downloadStore.tasks.set('deleted', { ...batchTask('deleted', 'deleted'), batch_id: null, file_path: '\\\\?\\C:\\Downloads\\old.txt' });
+    downloadStore.tasks.set('active', { ...batchTask('active', 'downloading'), batch_id: null, progress: 0.4, current_bytes: 4, total_bytes: 10 });
+    const { container } = await renderLoadedPage();
+
+    expect(screen.getAllByRole('progressbar')).toHaveLength(1);
+    expect(screen.getByRole('heading', { level: 2, name: /tasks\.sections\.active/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: /tasks\.sections\.history/ })).toBeTruthy();
+    expect(screen.queryByText(/Downloads/)).toBeNull();
+    expect(container.querySelectorAll('.status-pill')).toHaveLength(0);
+    expect(container.querySelectorAll('.row-actions-group')).toHaveLength(3);
+
+    const completeRow = container.querySelector('[data-transfer-row-id="complete"]') as HTMLElement;
+    const deletedRow = container.querySelector('[data-transfer-row-id="deleted"]') as HTMLElement;
+    expect(deletedRow.classList.contains('task-row-deleted')).toBe(true);
+    expect(deletedRow.querySelector('.inline-status')).toBeNull();
+    expect(within(deletedRow).getByRole('button', { name: 'tasks.removeRecord' })).toBeTruthy();
+    expect(within(deletedRow).queryByRole('button', { name: 'tasks.deleteLocalFile' })).toBeNull();
+
+    expect(within(completeRow).getByRole('button', { name: 'tasks.deleteLocalFile' })).toBeTruthy();
+    expect(within(completeRow).queryByRole('button', { name: 'tasks.removeRecord' })).toBeNull();
+
+    await fireEvent.click(within(completeRow).getByRole('button', { name: 'common.showMore' }));
+    expect(completeRow.querySelector('.task-details')).toBeTruthy();
+    expect(completeRow.querySelector('.detail-actions')).toBeNull();
+
+    await fireEvent.click(within(completeRow).getByRole('button', { name: 'tasks.deleteLocalFile' }));
+    await waitFor(() => expect(mocks.deleteDownloadedFiles).toHaveBeenCalledWith(['complete']));
   });
 
   it('confirms stopping work and waits for acknowledgement before removing records', async () => {
@@ -223,11 +321,12 @@ afterEach(() => {
 });
 
 async function renderLoadedPage() {
-  render(TasksPage);
+  const view = render(TasksPage);
   await waitFor(() => {
     expect(mocks.getDownloadTasks).toHaveBeenCalledOnce();
     expect(mocks.getUploadTasks).toHaveBeenCalledOnce();
   });
+  return view;
 }
 
 async function openDialogAndSubmit(documentId = 'document-42') {
@@ -275,9 +374,10 @@ describe('direct document ID downloads', () => {
 
     await fireEvent.click(screen.getByRole('tab', { name: /tasks.uploads/ }));
     const search = screen.getByPlaceholderText('tasks.searchPlaceholder') as HTMLInputElement;
-    const filter = screen.getByRole('combobox') as HTMLSelectElement;
+    const historyFilter = screen.getByRole('button', { name: /tasks\.sections\.history/ });
     await fireEvent.input(search, { target: { value: 'old filter' } });
-    await fireEvent.change(filter, { target: { value: 'history' } });
+    await fireEvent.click(historyFilter);
+    expect(historyFilter.getAttribute('aria-pressed')).toBe('true');
 
     await openDialogAndSubmit();
 
@@ -288,7 +388,7 @@ describe('direct document ID downloads', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(screen.getByRole('tab', { name: /tasks.downloads/ }).getAttribute('aria-selected')).toBe('true');
     expect(search.value).toBe('');
-    expect(filter.value).toBe('all');
+    expect(screen.getByRole('button', { name: /tasks\.all/ }).getAttribute('aria-pressed')).toBe('true');
     expect(mocks.getDownloadTasks).toHaveBeenCalledTimes(2);
   });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatByteRate, TransferSpeedTracker } from '#lib/features/transfers/transfer-speed.ts';
+import { formatByteRate, formatTransferEta, TransferSpeedTracker } from '#lib/features/transfers/transfer-speed.ts';
 
 describe('TransferSpeedTracker', () => {
   it('measures byte deltas after a stable sampling interval', () => {
@@ -25,5 +25,15 @@ describe('formatByteRate', () => {
     expect(formatByteRate(512)).toBe('512 B/s');
     expect(formatByteRate(1536)).toBe('1.5 KiB/s');
     expect(formatByteRate(2 * 1024 * 1024)).toBe('2.0 MiB/s');
+  });
+});
+
+describe('formatTransferEta', () => {
+  it('formats remaining seconds, minutes, and hours cleanly', () => {
+    expect(formatTransferEta(0, 1024)).toBeNull();
+    expect(formatTransferEta(1024, 0)).toBeNull();
+    expect(formatTransferEta(10_000, 1_000)).toBe('10s');
+    expect(formatTransferEta(95_000, 1_000)).toBe('1m 35s');
+    expect(formatTransferEta(3_900_000, 1_000)).toBe('1h 5m');
   });
 });

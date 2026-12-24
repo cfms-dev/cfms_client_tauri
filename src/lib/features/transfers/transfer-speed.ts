@@ -49,3 +49,18 @@ export function formatByteRate(bytesPerSecond: number): string {
   const value = safeRate / 1024 ** unitIndex;
   return `${value.toFixed(value >= 100 ? 0 : 1)} ${units[unitIndex]}`;
 }
+
+export function formatTransferEta(remainingBytes: number, bytesPerSecond: number): string | null {
+  if (!Number.isFinite(remainingBytes) || !Number.isFinite(bytesPerSecond) || remainingBytes <= 0 || bytesPerSecond <= 0) {
+    return null;
+  }
+  const totalSeconds = Math.max(1, Math.ceil(remainingBytes / bytesPerSecond));
+  if (totalSeconds < 60) return `${totalSeconds}s`;
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  if (minutes < 60) return seconds > 0 ? `${minutes}m ${seconds}s` : `${minutes}m`;
+  const hours = Math.floor(minutes / 60);
+  const remMinutes = minutes % 60;
+  if (hours < 24) return remMinutes > 0 ? `${hours}h ${remMinutes}m` : `${hours}h`;
+  return null;
+}

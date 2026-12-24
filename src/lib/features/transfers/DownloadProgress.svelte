@@ -1,15 +1,8 @@
 <script lang="ts">
-  // Animated MD3 progress bar with phase indicator.
-  //
-  // Props:
-  //   progress: 0.0–1.0 fraction
-  //   currentBytes: bytes processed (may be 0 during transfer)
-  //   totalBytes: total bytes (0 when unknown)
-  //   status: task status (controls colour and animation)
-
-  import type { DownloadTaskStatus } from "#lib/api.ts";
+  // Fluent 2 transfer progress bar with byte metrics, speed, and ETA.
+  import type { DownloadTaskStatus } from '#lib/api.ts';
   import { _ as t } from 'svelte-i18n';
-  import { formatByteRate } from '#lib/features/transfers/transfer-speed.ts';
+  import { formatByteRate, formatTransferEta } from '#lib/features/transfers/transfer-speed.ts';
   import { formatBytes } from '#lib/shared/format/values.ts';
 
   interface Props {
@@ -20,73 +13,70 @@
     completedText?: string;
     ariaLabel?: string;
     bytesPerSecond?: number;
+    hideStatusLabel?: boolean;
   }
 
-  let { progress, currentBytes, totalBytes, status, completedText, ariaLabel, bytesPerSecond = 0 }: Props = $props();
+  let {
+    progress,
+    currentBytes,
+    totalBytes,
+    status,
+    completedText,
+    ariaLabel,
+    bytesPerSecond = 0,
+    hideStatusLabel = false,
+  }: Props = $props();
 
-  function barColor(): string {
+  const pct = $derived(Math.max(0, Math.min(100, Math.round(progress * 100))));
+  const animate = $derived(['downloading', 'decrypting', 'verifying'].includes(status));
+  const indeterminate = $derived(totalBytes <= 0 && animate);
+  const eta = $derived(
+    animate && totalBytes > currentBytes && bytesPerSecond > 0
+      ? formatTransferEta(totalBytes - currentBytes, bytesPerSecond)
+      : null,
+  );
+
+  const tone = $derived.by(() => {
     switch (status) {
-      case "completed":
-        return "bg-md3-success";
-      case "failed":
-        return "bg-md3-error";
-      case "paused":
-        return "bg-md3-warning";
-      case "cancelled":
-      case "deleted":
-        return "bg-md3-outline-variant";
+      case 'completed':
+        return 'success';
+      case 'failed':
+        return 'danger';
+      case 'paused':
+      case 'scheduled':
+        return 'warning';
+      case 'cancelled':
+      case 'deleted':
+      case 'pending':
+        return 'neutral';
       default:
-        return "bg-md3-primary";
+        return 'brand';
     }
-  }
-
-  function textColor(): string {
-    switch (status) {
-      case "completed":
-        return "text-md3-success";
-      case "failed":
-        return "text-md3-error";
-      case "paused":
-        return "text-md3-warning";
-      case "cancelled":
-      case "deleted":
-        return "text-md3-on-surface-variant";
-      default:
-        return "text-md3-on-surface-variant";
-    }
-  }
-
-  function isAnimating(): boolean {
-    return ["downloading", "decrypting", "verifying"].includes(status);
-  }
-
-  const pct = $derived(Math.round(progress * 100));
-  const barClass = $derived(barColor());
-  const labelClass = $derived(textColor());
-  const animate = $derived(isAnimating());
+  });
 </script>
 
-<div class="w-full">
-  <!-- Info row (mirrors reference _get_progress_info) -->
-  <div class="flex justify-between text-xs mb-1 {labelClass}">
-    <span>
-      {#if status === "failed"}
-        <span class="text-md3-error font-medium">{$t('tasks.failed')}</span>
-      {:else if status === "cancelled"}
-        <span class="text-md3-on-surface-variant font-medium">{$t('tasks.cancelled')}</span>
-      {:else if status === "deleted"}
-        <span class="text-md3-on-surface-variant font-medium">{$t('tasks.fileDeleted')}</span>
-      {:else if status === "paused"}
-        <span class="text-md3-warning font-medium">{$t('tasks.paused')}</span>
+<div class="progress-block tone-{tone}">
+  <div class="progress-meta">
+    <span class="progress-status">
+      {#if !hideStatusLabel}
+        {#if status === 'failed'}
+          <span class="status-label">{$t('tasks.failed')}</span>
+        {:else if status === 'cancelled'}
+          <span class="status-label">{$t('tasks.cancelled')}</span>
+        {:else if status === 'deleted'}
+          <span class="status-label">{$t('tasks.fileDeleted')}</span>
+        {:else if status === 'paused'}
+          <span class="status-label">{$t('tasks.paused')}</span>
+        {/if}
       {/if}
     </span>
-    <span>
-      {#if status === "completed"}
+    <span class="progress-numbers">
+      {#if status === 'completed'}
         {completedText ?? $t('tasks.downloadCompleted')}
-      {:else if status === "failed" || status === "cancelled" || status === "deleted"}
-        <!-- empty — reference shows nothing for these statuses -->
+      {:else if status === 'failed' || status === 'cancelled' || status === 'deleted'}
+        <!-- terminal statuses without transfer metrics -->
       {:else if totalBytes > 0}
-        {formatBytes(currentBytes)} / {formatBytes(totalBytes)} ({pct}%){#if bytesPerSecond > 0} · {formatByteRate(bytesPerSecond)}{/if}
+        {formatBytes(currentBytes)} / {formatBytes(totalBytes)} ({pct}%){#if bytesPerSecond > 0} · {formatByteRate(bytesPerSecond)}{/if}{#if eta} · {eta}{/if}
       {:else if progress > 0}
         {pct}%{#if bytesPerSecond > 0} · {formatByteRate(bytesPerSecond)}{/if}
       {:else if bytesPerSecond > 0}
@@ -97,9 +87,9 @@
     </span>
   </div>
 
-  <!-- Bar — MD3 track with rounded caps -->
   <div
-    class="transfer-progress relative w-full h-1.5 bg-md3-surface-container-high rounded-full overflow-hidden"
+    class="transfer-progress"
+    class:indeterminate
     role="progressbar"
     aria-label={ariaLabel ?? $t('tasks.progress')}
     aria-valuemin="0"
@@ -107,25 +97,102 @@
     aria-valuenow={totalBytes > 0 ? pct : undefined}
     aria-valuetext={totalBytes > 0 ? `${pct}%` : $t('tasks.progressUnknown')}
   >
-    {#if totalBytes === 0 && animate}
-      <div
-        class="absolute inset-0 bg-gradient-to-r from-transparent via-md3-on-surface/10 to-transparent animate-shimmer"
-      ></div>
-    {/if}
     <div
-      class="transfer-progress-value relative h-full {barClass} rounded-full overflow-hidden"
-      style="width: {Math.max(pct, animate ? 2 : 0)}%"
-    >
-      {#if animate}
-        <span class="absolute inset-0 animate-progress-stripe"></span>
-      {/if}
-    </div>
+      class="transfer-progress-value"
+      style:width={indeterminate ? undefined : `${Math.max(pct, animate ? 2 : 0)}%`}
+    ></div>
   </div>
 </div>
 
 <style>
+  .progress-block {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    gap: 6px;
+  }
+
+  .progress-meta {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font: 400 12px/16px var(--fontFamilyBase);
+    font-variant-numeric: tabular-nums;
+    color: var(--colorNeutralForeground3);
+  }
+
+  .progress-status {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .status-label {
+    font-weight: 600;
+  }
+
+  .progress-numbers {
+    flex: none;
+    white-space: nowrap;
+    color: var(--colorNeutralForeground2);
+  }
+
+  .tone-success .progress-meta,
+  .tone-success .progress-numbers {
+    color: var(--colorStatusSuccessForeground1);
+  }
+
+  .tone-danger .status-label {
+    color: var(--colorStatusDangerForeground1);
+  }
+
+  .tone-warning .status-label {
+    color: var(--colorStatusWarningForeground2);
+  }
+
+  .transfer-progress {
+    position: relative;
+    width: 100%;
+    height: 4px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--colorNeutralStroke2);
+  }
+
   .transfer-progress-value {
-    transition: width var(--motion-duration-medium2) var(--motion-easing-emphasized-decelerate);
+    height: 100%;
+    border-radius: 999px;
+    background: var(--colorCompoundBrandForeground1);
+    transition: width 220ms var(--motion-easing-emphasized-decelerate, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .tone-success .transfer-progress-value {
+    background: var(--colorStatusSuccessForeground1);
+  }
+
+  .tone-danger .transfer-progress-value {
+    background: var(--colorStatusDangerForeground1);
+  }
+
+  .tone-warning .transfer-progress-value {
+    background: var(--colorStatusWarningForeground1);
+  }
+
+  .tone-neutral .transfer-progress-value {
+    background: var(--colorNeutralStroke1);
+  }
+
+  .transfer-progress.indeterminate .transfer-progress-value {
+    width: 38%;
+    animation: transfer-indeterminate 1.35s var(--motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) infinite;
+  }
+
+  @keyframes transfer-indeterminate {
+    from { transform: translateX(-120%); }
+    to { transform: translateX(290%); }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -133,9 +200,10 @@
       transition: none;
     }
 
-    .transfer-progress :global(.animate-shimmer),
-    .transfer-progress :global(.animate-progress-stripe) {
-      animation: none !important;
+    .transfer-progress.indeterminate .transfer-progress-value {
+      width: 100%;
+      opacity: 0.45;
+      animation: none;
     }
   }
 </style>
