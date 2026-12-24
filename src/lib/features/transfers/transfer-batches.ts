@@ -23,14 +23,44 @@ export function matchesCleanup(task: TransferTask, kind: CleanupKind): boolean {
 export function summarizeTransfers(tasks: TransferTask[]) {
   const completed = tasks.filter(t => matchesCleanup(t, 'completed')).length;
   const failed = tasks.filter(t => matchesCleanup(t, 'failed')).length;
+  const cancelled = tasks.filter(t => t.status === 'cancelled').length;
   const running = tasks.filter(t => ['uploading', 'downloading', 'decrypting', 'verifying'].includes(t.status)).length;
   const waiting = tasks.filter(t => ['pending', 'scheduled'].includes(t.status)).length;
   const paused = tasks.filter(t => t.status === 'paused').length;
   const totalBytes = tasks.reduce((sum, t) => sum + Math.max(0, t.total_bytes), 0);
   const currentBytes = tasks.reduce((sum, t) => sum + Math.min(Math.max(0, t.current_bytes), Math.max(0, t.total_bytes)), 0);
   const bytesKnown = tasks.length > 0 && tasks.every(t => t.total_bytes > 0);
-  return { completed, failed, running, waiting, paused, totalBytes, currentBytes, bytesKnown,
+  return { completed, failed, cancelled, running, waiting, paused, totalBytes, currentBytes, bytesKnown,
     progress: bytesKnown ? currentBytes / totalBytes : (tasks.length ? completed / tasks.length : 0) };
+}
+
+export function resolveTransferBatchTimestamp(
+  tasks: ReadonlyArray<{ created_at: number; completed_at: number | null; batch_created_at?: number | null }>,
+  {
+    createdAt,
+    completedAt,
+    terminal = false,
+  }: { createdAt?: number | null; completedAt?: number | null; terminal?: boolean } = {},
+): number | null {
+  if (terminal) {
+    if (completedAt && Number.isFinite(completedAt) && completedAt > 0) return completedAt;
+    let latestCompleted = 0;
+    for (const task of tasks) {
+      if (task.completed_at && task.completed_at > latestCompleted) {
+        latestCompleted = task.completed_at;
+      }
+    }
+    if (latestCompleted > 0) return latestCompleted;
+  }
+  if (createdAt && Number.isFinite(createdAt) && createdAt > 0 && createdAt < Number.MAX_SAFE_INTEGER) {
+    return createdAt;
+  }
+  let earliestCreated = Number.MAX_SAFE_INTEGER;
+  for (const task of tasks) {
+    const candidate = task.batch_created_at ?? task.created_at;
+    if (candidate > 0 && candidate < earliestCreated) earliestCreated = candidate;
+  }
+  return earliestCreated < Number.MAX_SAFE_INTEGER ? earliestCreated : null;
 }
 
 export interface UploadTaskGroup {

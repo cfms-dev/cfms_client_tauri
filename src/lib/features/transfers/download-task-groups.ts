@@ -15,6 +15,7 @@ export interface DownloadTaskGroup {
   name: string;
   rootId: string | null;
   createdAt: number;
+  completedAt?: number | null;
   tasks: DownloadTaskDto[];
   total: number;
   pending: number;
@@ -160,6 +161,7 @@ function buildDownloadTaskGroup(
     name: activeBatch?.batchName ?? sortedTasks.find((task) => task.batch_name?.trim())?.batch_name?.trim() ?? 'Folder download',
     rootId: activeBatch?.batchRootId ?? sortedTasks.find((task) => task.batch_root_id)?.batch_root_id ?? null,
     createdAt: activeBatch?.batchCreatedAt ?? sortedTasks.find((task) => task.batch_created_at)?.batch_created_at ?? minCreatedAt(sortedTasks),
+    completedAt: maxCompletedAt(sortedTasks),
     tasks: sortedTasks,
     total,
     pending: countStatus(sortedTasks, ['pending', 'scheduled']),
@@ -193,6 +195,14 @@ function countStatus(tasks: DownloadTaskDto[], statuses: string[]) {
 
 function minCreatedAt(tasks: DownloadTaskDto[]) {
   return tasks.reduce((min, task) => Math.min(min, task.created_at), Number.MAX_SAFE_INTEGER);
+}
+
+function maxCompletedAt(tasks: DownloadTaskDto[]): number | null {
+  let latest = 0;
+  for (const task of tasks) {
+    if (task.completed_at && task.completed_at > latest) latest = task.completed_at;
+  }
+  return latest > 0 ? latest : null;
 }
 
 function clampProgress(progress: number) {

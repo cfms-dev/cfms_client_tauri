@@ -1,5 +1,5 @@
 import '#lib/shared/i18n.ts';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { locale } from 'svelte-i18n';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { UploadTaskDto } from '#lib/api.ts';
@@ -38,24 +38,34 @@ describe('UploadTaskGroupHeader', () => {
     expect(onToggle).not.toHaveBeenCalled();
     expect(onControl).toHaveBeenCalledWith('pause');
     expect(screen.getByRole('button', { name: language === 'en' ? 'Resume batch “:P” (1)' : '继续批次“:P”（1）' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: language === 'en' ? 'Cancel transfer batch “:P” (2)' : '取消传输批次“:P”（2）' })).toBeTruthy();
   });
 
-  it('cleans the matching category and returns menu focus without toggling the batch', async () => {
+  it('omits the duplicate more button, exposes inline removal, and supports category cleanup via context menu', async () => {
     locale.set('en');
     const [row] = buildUploadTaskRows([task(0, 'completed'), task(1, 'failed')], new Set(), '', 'history');
     if (row.kind !== 'group') throw new Error('Expected batch');
     const onRemove = vi.fn();
     const onToggle = vi.fn();
-    render(UploadTaskGroupHeader, { group: row.group, expanded: false, onToggle, onControl: vi.fn(), onRemove });
-    const more = screen.getByRole('button', { name: 'More actions: batch “:P”' });
-    more.focus();
-    await fireEvent.click(more);
+    const { container } = render(UploadTaskGroupHeader, { group: row.group, expanded: false, onToggle, onControl: vi.fn(), onRemove });
+    expect(screen.queryByRole('button', { name: /More actions/ })).toBeNull();
+    const partialStatus = container.querySelector('.group-title-line .inline-status.tone-warning');
+    expect(partialStatus?.getAttribute('aria-label')).toBe('Partially completed');
+    expect(partialStatus?.querySelector('[data-icon="errorCircle"]')).toBeTruthy();
+    expect(container.querySelector('.group-title-line .group-count')?.textContent).toBe('1/2');
+
+    const removeBtn = screen.getByRole('button', { name: 'Remove from list' });
+    await fireEvent.click(removeBtn);
+    expect(onRemove).toHaveBeenCalledWith('finished');
+    expect(onToggle).not.toHaveBeenCalled();
+
+    const batchCard = container.querySelector('.batch-card') as HTMLElement;
+    await fireEvent.contextMenu(batchCard);
     const items = screen.getAllByRole('menuitem');
     expect(items).toHaveLength(1);
     expect(items[0].textContent).toContain('Clear completed records (1)');
     await fireEvent.click(items[0]);
     expect(onRemove).toHaveBeenCalledWith('completed');
     expect(onToggle).not.toHaveBeenCalled();
-    await waitFor(() => expect(document.activeElement).toBe(more));
   });
 });

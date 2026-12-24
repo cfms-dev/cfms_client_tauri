@@ -73,7 +73,6 @@
   let selectedBatches = $state(new Set<string>());
   let selectionAnchorId = $state<string | null>(null);
   let bulkBusy = $state(false);
-  let bulkResult = $state<{ succeeded: number; failed: Array<{ name: string; error: string }> } | null>(null);
   let cleanupMenu = $state({ open: false, x: 0, y: 0, source: null as HTMLElement | null });
 
   let listShell = $state<HTMLElement | null>(null);
@@ -649,7 +648,6 @@
       ? [explicitBatch] : producerBatches(tasks);
     if (!targets.length && !batches.length) return;
     bulkBusy = true;
-    bulkResult = null;
     try {
       if (action === 'cancel_and_remove' && !await dialogStore.confirm({
         title: $t('tasks.stopAndClearTitle'),
@@ -671,7 +669,6 @@
     const targets = tasks.filter(t => matchesCleanup(t, kind));
     if (!targets.length) return;
     bulkBusy = true;
-    bulkResult = null;
     try {
       const result = await removeTransferRecords(activeTab === 'uploads' ? 'upload' : 'download', targets.map(transferId));
       removeSucceeded(result);
@@ -689,13 +686,24 @@
     selectedIds = next;
   }
   function reportBulkResult(result: BatchActionResult, tasks: TransferTask[], extra: Array<{ name: string; error: string }> = []) {
-    bulkResult = {
-      succeeded: result.succeeded.length,
-      failed: result.failed.map(item => {
-        const task = tasks.find(t => transferId(t) === item.id);
-        return { name: task ? ('file_name' in task ? task.file_name : task.filename) : item.id, error: formatUserFacingError(item.error) };
-      }).concat(extra),
-    };
+    const failed = result.failed.map(item => {
+      const task = tasks.find(t => transferId(t) === item.id);
+      return { name: task ? ('file_name' in task ? task.file_name : task.filename) : item.id, error: formatUserFacingError(item.error) };
+    }).concat(extra);
+    if (!failed.length) return;
+
+    const summary = $t('tasks.bulkResult', {
+      values: { succeeded: result.succeeded.length, failed: failed.length },
+    });
+    const groupKey = failed.length > 1 ? `transfer-bulk-error-${Date.now()}-${Math.random()}` : undefined;
+    for (const item of failed) {
+      const detail = `${item.name}: ${item.error}`;
+      notificationStore.error(detail, 8000, {
+        groupKey,
+        groupTitle: result.succeeded.length > 0 || failed.length > 1 ? summary : undefined,
+        itemText: detail,
+      });
+    }
   }
 
   function sectionLabel(section: TransferSectionKey) {
@@ -1088,10 +1096,7 @@
 
     <div class="command-right">
       {#if !selectionMode && aggregateDownloadSpeed > 0}
-        <span class="live-speed" aria-live="polite">
-          <Icon name="arrowDownload" size="14px" />
-          <span>{formatByteRate(aggregateDownloadSpeed)}</span>
-        </span>
+        <span class="live-speed" aria-live="polite">{formatByteRate(aggregateDownloadSpeed)}</span>
       {/if}
 
       {#if pauseCount > 0}
@@ -1158,40 +1163,6 @@
       </FluentButton>
     </div>
   </div>
-
-  {#if bulkResult}
-    <div class="bulk-result" role="status" in:flyScale={{ y: -4, duration: 160 }}>
-      <div class="bulk-result-head">
-        <span class="cfms-icon-text__icon">
-          <Icon name={bulkResult.failed.length ? 'warning' : 'checkmarkCircle'} size="16px" />
-        </span>
-        <span class="bulk-result-text">
-          {$t('tasks.bulkResult', { values: { succeeded: bulkResult.succeeded, failed: bulkResult.failed.length } })}
-        </span>
-        <FluentButton
-          data-fluent-owner="routes-home-tasks-page"
-          onclick={() => (bulkResult = null)}
-          aria-label={$t('common.close')}
-          type="button"
-          appearance="subtle"
-          class="banner-close"
-          iconOnly
-        >
-          <Icon name="dismiss" size="14px" />
-        </FluentButton>
-      </div>
-      {#if bulkResult.failed.length}
-        <details>
-          <summary>{$t('tasks.showFailureDetails')}</summary>
-          <ul>
-            {#each bulkResult.failed as item}
-              <li><strong>{item.name}</strong>: {item.error}</li>
-            {/each}
-          </ul>
-        </details>
-      {/if}
-    </div>
-  {/if}
 
   {#if errorMessage}
     <div class="error-banner" role="alert" in:flyScale={{ y: -4, duration: 180 }}>
@@ -1673,10 +1644,7 @@
   .live-speed {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 3px 8px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--colorBrandBackground2) 65%, transparent);
+    padding-inline: 4px;
     color: var(--colorBrandForeground1);
     font: 600 12px/16px var(--fontFamilyBase);
     font-variant-numeric: tabular-nums;
@@ -1686,39 +1654,6 @@
   .command-right :global(.bulk-menu-trigger[icon-only]) {
     inline-size: 32px;
     block-size: 32px;
-  }
-
-  .bulk-result {
-    padding: 8px 12px;
-    border: 1px solid var(--colorNeutralStroke2);
-    border-radius: var(--borderRadiusLarge);
-    background: color-mix(in srgb, var(--colorNeutralBackground1) 70%, transparent);
-    font: 400 13px/18px var(--fontFamilyBase);
-    color: var(--colorNeutralForeground1);
-  }
-
-  .bulk-result-head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .bulk-result-text {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .bulk-result details {
-    margin-top: 6px;
-    font-size: 12px;
-    color: var(--colorNeutralForeground2);
-  }
-
-  .bulk-result ul {
-    margin: 6px 0 0;
-    padding-inline-start: 20px;
-    max-height: 160px;
-    overflow: auto;
   }
 
   .error-banner {

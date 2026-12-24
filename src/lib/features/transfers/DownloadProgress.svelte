@@ -14,6 +14,8 @@
     ariaLabel?: string;
     bytesPerSecond?: number;
     hideStatusLabel?: boolean;
+    indeterminate?: boolean;
+    pendingText?: string;
   }
 
   let {
@@ -25,11 +27,14 @@
     ariaLabel,
     bytesPerSecond = 0,
     hideStatusLabel = false,
+    indeterminate: indeterminateProp,
+    pendingText,
   }: Props = $props();
 
   const pct = $derived(Math.max(0, Math.min(100, Math.round(progress * 100))));
   const animate = $derived(['downloading', 'decrypting', 'verifying'].includes(status));
-  const indeterminate = $derived(totalBytes <= 0 && animate);
+  const indeterminate = $derived(indeterminateProp ?? (totalBytes <= 0 && animate));
+  const hasKnownProgress = $derived(!indeterminate && (totalBytes > 0 || indeterminateProp === false));
   const eta = $derived(
     animate && totalBytes > currentBytes && bytesPerSecond > 0
       ? formatTransferEta(totalBytes - currentBytes, bytesPerSecond)
@@ -77,12 +82,12 @@
         <!-- terminal statuses without transfer metrics -->
       {:else if totalBytes > 0}
         {formatBytes(currentBytes)} / {formatBytes(totalBytes)} ({pct}%){#if bytesPerSecond > 0} · {formatByteRate(bytesPerSecond)}{/if}{#if eta} · {eta}{/if}
-      {:else if progress > 0}
+      {:else if !indeterminate && (progress > 0 || indeterminateProp === false)}
         {pct}%{#if bytesPerSecond > 0} · {formatByteRate(bytesPerSecond)}{/if}
       {:else if bytesPerSecond > 0}
         {formatByteRate(bytesPerSecond)}
       {:else}
-        {$t('tasks.waitingToStart')}
+        {pendingText ?? $t('tasks.waitingToStart')}
       {/if}
     </span>
   </div>
@@ -94,8 +99,8 @@
     aria-label={ariaLabel ?? $t('tasks.progress')}
     aria-valuemin="0"
     aria-valuemax="100"
-    aria-valuenow={totalBytes > 0 ? pct : undefined}
-    aria-valuetext={totalBytes > 0 ? `${pct}%` : $t('tasks.progressUnknown')}
+    aria-valuenow={hasKnownProgress ? pct : undefined}
+    aria-valuetext={hasKnownProgress ? `${pct}%` : $t('tasks.progressUnknown')}
   >
     <div
       class="transfer-progress-value"

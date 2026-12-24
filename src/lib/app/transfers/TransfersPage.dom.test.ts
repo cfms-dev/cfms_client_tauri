@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   setDownloads: vi.fn(),
   setUploads: vi.fn(),
   notifySuccess: vi.fn(),
+  notifyError: vi.fn(),
   confirmDialog: vi.fn(),
   deleteDownloadedFiles: vi.fn(),
   removeTransferRecords: vi.fn(),
@@ -60,7 +61,7 @@ vi.mock('#lib/features/transfers/upload-state.svelte.ts', () => ({
 vi.mock('#lib/shared/notifications/notifications.svelte.ts', () => ({
   notificationStore: {
     success: mocks.notifySuccess,
-    error: vi.fn(),
+    error: mocks.notifyError,
   }
 }));
 
@@ -223,6 +224,8 @@ describe('bulk selection and cleanup', () => {
     await openManagement();
     await fireEvent.click(screen.getByRole('menuitem', { name: 'tasks.cleanup.completed (67)' }));
     await waitFor(() => expect(mocks.removeTransferRecords).toHaveBeenCalledWith('download', tasks.map(t => t.task_id)));
+    expect(mocks.notifyError).not.toHaveBeenCalled();
+    expect(screen.queryByText('tasks.bulkResult')).toBeNull();
   });
 
   it('clears selection when filters change and only acts on matching failed tasks', async () => {
@@ -299,8 +302,12 @@ describe('bulk selection and cleanup', () => {
     acknowledge({ succeeded: ['file-0', 'file-1'], failed: [{ id: 'file-2', error: 'Cancellation timeout' }] });
     await waitFor(() => expect(downloadStore.remove).toHaveBeenCalledWith('file-0'));
     expect(downloadStore.remove).not.toHaveBeenCalledWith('file-2');
-    await fireEvent.click(screen.getByText('tasks.showFailureDetails'));
-    expect(screen.getByText('Cancellation timeout', { exact: false })).toBeTruthy();
+    await waitFor(() => expect(mocks.notifyError).toHaveBeenCalledWith(
+      expect.stringContaining('Cancellation timeout'),
+      8000,
+      expect.objectContaining({ groupTitle: 'tasks.bulkResult' }),
+    ));
+    expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('leaves the queue intact when stopping is not confirmed', async () => {
@@ -423,10 +430,11 @@ describe('terminal download batch cleanup', () => {
   });
 
   it('offers separate file deletion and record removal for a mixed-result batch', async () => {
-    await renderLoadedPage();
+    const { container } = await renderLoadedPage();
     await fireEvent.click(screen.getByRole('button', { name: /tasks.expandBatchNamed/ }));
 
-    await fireEvent.click(screen.getByRole('button', { name: /tasks.moreBatchActions/ }));
+    const batchRow = container.querySelector('[data-transfer-row-kind="group"]') as HTMLElement;
+    await fireEvent.contextMenu(batchRow);
     await fireEvent.click(screen.getByRole('menuitem', { name: 'tasks.deleteBatchFiles (1)' }));
     await waitFor(() => expect(mocks.deleteDownloadedFiles).toHaveBeenCalledWith(['complete']));
     expect(mocks.confirmDialog).toHaveBeenCalledWith(expect.objectContaining({
@@ -434,9 +442,8 @@ describe('terminal download batch cleanup', () => {
       danger: true,
     }));
 
-    const moreButton = screen.getByRole('button', { name: /tasks.moreBatchActions/ });
-    await waitFor(() => expect(moreButton.hasAttribute('disabled')).toBe(false));
-    await fireEvent.click(moreButton);
+    await waitFor(() => expect(batchRow.getAttribute('aria-busy')).toBe('false'));
+    await fireEvent.contextMenu(batchRow);
     const removeButton = screen.getByRole('menuitem', { name: 'tasks.removeBatchRecords (2)' });
     await waitFor(() => expect(removeButton.hasAttribute('disabled')).toBe(false));
     await fireEvent.click(removeButton);
@@ -451,9 +458,10 @@ describe('terminal download batch cleanup', () => {
 
   it('does nothing when destructive file deletion is not confirmed', async () => {
     mocks.confirmDialog.mockResolvedValueOnce(false);
-    await renderLoadedPage();
+    const { container } = await renderLoadedPage();
     await fireEvent.click(screen.getByRole('button', { name: /tasks.expandBatchNamed/ }));
-    await fireEvent.click(screen.getByRole('button', { name: /tasks.moreBatchActions/ }));
+    const batchRow = container.querySelector('[data-transfer-row-kind="group"]') as HTMLElement;
+    await fireEvent.contextMenu(batchRow);
     await fireEvent.click(screen.getByRole('menuitem', { name: 'tasks.deleteBatchFiles (1)' }));
 
     expect(mocks.deleteDownloadedFiles).not.toHaveBeenCalled();

@@ -1,20 +1,21 @@
 <script lang="ts">
-  import FluentButton from '#lib/shared/ui/FluentButton.svelte';
   import { _ as t } from 'svelte-i18n';
+  import type { DownloadTaskStatus, TransferControlAction } from '#lib/api.ts';
   import {
     canDeleteDownloadTaskGroupFiles, canRemoveDownloadTaskGroupRecords,
     type DownloadTaskGroup,
   } from '#lib/features/transfers/download-task-groups.ts';
-  import { formatByteRate } from '#lib/features/transfers/transfer-speed.ts';
+  import { downloadStatusMessageKey } from '#lib/features/transfers/transfer-task-view.ts';
+  import { canControlTransfer, resolveTransferBatchTimestamp } from '#lib/features/transfers/transfer-batches.ts';
+  import { TRANSFER_ACTIONS, transferControlMenu } from '#lib/features/transfers/transfer-actions.ts';
+  import { formatUnixTimestamp } from '#lib/shared/format/date-time.ts';
   import { formatBytes } from '#lib/shared/format/values.ts';
+  import type { IconName } from '#lib/shared/ui/icons.ts';
   import Icon from '#lib/shared/ui/Icon.svelte';
   import TaskActionButton from '#lib/features/transfers/TaskActionButton.svelte';
   import TransferGroupHeader from '#lib/features/transfers/TransferGroupHeader.svelte';
   import ContextMenu from '#lib/shared/ui/ContextMenu.svelte';
   import type { ContextMenuItem } from '#lib/shared/ui/context-menu.ts';
-  import { canControlTransfer } from '#lib/features/transfers/transfer-batches.ts';
-  import { TRANSFER_ACTIONS, transferControlMenu } from '#lib/features/transfers/transfer-actions.ts';
-  import type { TransferControlAction } from '#lib/api.ts';
 
   type PendingAction = 'pause' | 'resume' | 'retry' | 'cancel' | 'delete' | 'remove' | null;
 
@@ -71,13 +72,16 @@
   const isBusy = $derived(Boolean(pendingAction));
   const controlCount = (action: TransferControlAction) => group.tasks.filter(task => canControlTransfer(task, action)).length
     + (group.preparing && (action === 'pause' ? !group.batchPaused : action === 'resume' ? group.batchPaused : action === 'cancel' || action === 'cancel_and_remove') ? 1 : 0);
+  const pauseCount = $derived(controlCount('pause'));
+  const resumeCount = $derived(controlCount('resume'));
+  const retryCount = $derived(controlCount('retry'));
+  const cancelCount = $derived(controlCount('cancel'));
   const canDeleteFiles = $derived(canDeleteDownloadTaskGroupFiles(group));
   const canRemoveRecords = $derived(canRemoveDownloadTaskGroupRecords(group));
   const allFilesDeleted = $derived(
     !group.preparing && group.tasks.length > 0 && group.tasks.every((task) => task.status === 'deleted'),
   );
   let menu = $state({ open: false, x: 0, y: 0, source: null as HTMLElement | null });
-  const moreLabel = $derived($t('tasks.moreBatchActions', { values: { name: group.name } }));
   const menuItems = $derived<ContextMenuItem[]>([
     ...transferControlMenu({ count: controlCount, run: action => runAction(action === 'retry' ? onRetry : onCancel), translate: $t, busy: isBusy }),
     { type: 'divider' },
@@ -90,17 +94,85 @@
       hidden: !controlCount('cancel_and_remove'), disabled: isBusy, danger: true, onSelect: () => runAction(onStopAndClear) },
   ]);
 
-  function openMenu(event: MouseEvent) {
-    const source = event.currentTarget as HTMLElement;
-    const rect = source.getBoundingClientRect();
-    menu = { open: true, source, x: rect.left, y: rect.bottom };
-  }
   const isRateLimited = $derived(
     group.rateLimitWaiting || group.queueRateLimited > 0 || group.rateLimited > 0,
   );
   const unclassifiedQueueFailures = $derived(Math.max(0, group.failed - group.queueRateLimited));
   const otherScheduled = $derived(Math.max(0, group.scheduled - group.rateLimited));
   const waitingToStart = $derived(Math.max(0, group.pending - group.scheduled));
+
+  const showProgressBar = $derived(
+    group.preparing || group.running > 0 || group.pending > 0 || group.paused > 0 || (group.progressKnown && group.progress < 1 && group.failed === 0 && group.cancelled === 0),
+  );
+
+  const batchStatus = $derived.by<DownloadTaskStatus | 'partial'>(() => {
+    if (allFilesDeleted) return 'deleted';
+    if (group.preparing) {
+      if (group.batchPaused) return 'paused';
+      if (group.rateLimitWaiting || group.queueRateLimited > 0) return 'scheduled';
+      return 'downloading';
+    }
+    if (group.running > 0) return 'downloading';
+    if (group.paused > 0) return 'paused';
+    if (group.scheduled > 0 || group.rateLimited > 0) return 'scheduled';
+    if (group.pending > 0) return 'pending';
+    if (group.total > 0 && group.completed === group.total && group.failed === 0 && group.cancelled === 0) {
+      return 'completed';
+    }
+    if (group.completed > 0 && (group.failed > 0 || group.cancelled > 0 || group.completed < group.total)) {
+      return 'partial';
+    }
+    if (group.failed > 0) return 'failed';
+    if (group.cancelled > 0) return 'cancelled';
+    return 'pending';
+  });
+
+  function statusIconFor(status: DownloadTaskStatus | 'partial'): IconName {
+    if (status === 'partial') return 'errorCircle';
+    return ({
+      pending: 'clock',
+      downloading: 'arrowDownload',
+      paused: 'pause',
+      decrypting: 'lockOpen',
+      verifying: 'shieldCheckmark',
+      completed: 'checkmark',
+      deleted: 'delete',
+      failed: 'dismiss',
+      cancelled: 'dismiss',
+      scheduled: 'clock',
+    } satisfies Record<DownloadTaskStatus, IconName>)[status];
+  }
+
+  function statusToneFor(status: DownloadTaskStatus | 'partial'): 'brand' | 'success' | 'warning' | 'danger' | 'neutral' {
+    if (status === 'failed') return 'danger';
+    if (status === 'completed') return 'success';
+    if (status === 'partial' || status === 'paused' || status === 'scheduled') return 'warning';
+    if (['downloading', 'decrypting', 'verifying'].includes(status)) return 'brand';
+    return 'neutral';
+  }
+
+  const statusIcon = $derived(statusIconFor(batchStatus));
+  const statusTone = $derived(statusToneFor(batchStatus));
+  const statusLabel = $derived(
+    batchStatus === 'partial'
+      ? $t('tasks.partiallyCompleted')
+      : $t(downloadStatusMessageKey(batchStatus)),
+  );
+  const progressStatus = $derived<DownloadTaskStatus>(batchStatus === 'partial' ? 'failed' : batchStatus);
+  const isMuted = $derived(allFilesDeleted || batchStatus === 'cancelled');
+
+  const countText = $derived(group.total > 0 ? `${group.completed}/${group.total}` : null);
+  const countTitle = $derived(
+    group.total > 0
+      ? $t('tasks.batchProgress', { values: { completed: group.completed, total: group.total } })
+      : undefined,
+  );
+  const matchingText = $derived(
+    group.tasks.length > 0 && group.tasks.length !== group.total
+      ? $t('tasks.batchMatching', { values: { count: group.tasks.length, total: group.total } })
+      : null,
+  );
+
   const statusText = $derived(
     isDeleting
       ? $t('tasks.batchDeleting')
@@ -127,23 +199,24 @@
         group.paused > 0 ? $t('tasks.batchPausedCount', { values: { count: group.paused } }) : null,
         group.failed > 0 ? $t('tasks.batchFailedCount', { values: { count: group.failed } }) : null,
         group.cancelled > 0 ? $t('tasks.batchCancelledCount', { values: { count: group.cancelled } }) : null,
-        group.deleted > 0 ? $t('tasks.batchDeletedCount', { values: { count: group.deleted } }) : null,
-      ].filter(Boolean).join(' · '),
+        !allFilesDeleted && group.deleted > 0 ? $t('tasks.batchDeletedCount', { values: { count: group.deleted } }) : null,
+      ].filter(Boolean).join(' · ') || (group.total === 0 ? $t('tasks.batchProgressPending') : ''),
   );
+
+  const sizeText = $derived(group.totalBytes > 0 ? formatBytes(group.totalBytes) : null);
+  const displayTimestamp = $derived.by(() => {
+    const ts = resolveTransferBatchTimestamp(group.tasks, {
+      createdAt: group.createdAt,
+      completedAt: group.completedAt,
+      terminal: !showProgressBar,
+    });
+    return ts !== null ? formatUnixTimestamp(ts) : null;
+  });
 
   async function runAction(action: (groupId: string) => Promise<void>) {
     if (pendingAction) return;
     await action(group.id);
   }
-
-  const showProgressBar = $derived(
-    group.preparing || group.running > 0 || group.pending > 0 || group.paused > 0 || (group.progressKnown && group.progress < 1 && group.failed === 0 && group.cancelled === 0),
-  );
-  const metadataText = $derived(
-    bytesPerSecond > 0
-      ? formatByteRate(bytesPerSecond)
-      : (!showProgressBar && group.totalBytes > 0 ? formatBytes(group.totalBytes) : null),
-  );
 
   function handleContextMenu(event: MouseEvent | KeyboardEvent) {
     if (isBusy) {
@@ -164,8 +237,18 @@
       menu = { open: true, source: target, x: rect.left + 32, y: rect.top + 32 };
     }
   }
-
 </script>
+
+{#snippet batchStatusSnippet()}
+  <span
+    class="batch-state"
+    class:batch-state-warning={isRateLimited}
+    class:batch-state-active={!isRateLimited && group.preparing && !group.batchPaused}
+  >
+    {#if isRateLimited}<span class="cfms-icon-text__icon" aria-hidden="true"><Icon name="warning" size="15px" /></span>{/if}
+    <span>{statusText}</span>
+  </span>
+{/snippet}
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div class="batch-card" role="group" aria-label={group.name} aria-busy={isBusy}
@@ -178,23 +261,68 @@
       handleContextMenu(event);
     }
   }}>
-  <TransferGroupHeader name={group.name}
-    count={group.tasks.length > 0 && group.tasks.length !== group.total
-      ? $t('tasks.batchMatching', { values: { count: group.tasks.length, total: group.total } })
-      : $t('tasks.batchProgress', { values: { completed: group.completed, total: group.total } })}
-    {expanded} disabled={isBusy} deleting={isDeleting} deleted={allFilesDeleted} progress={group.progressKnown ? group.progress : null}
-    {showProgressBar} {metadataText} {selected} {indeterminate} {selectionActive} {selectDisabled} {selectAriaLabel}
-    {onSelectChange} {onRowClick} {onRowLongPress}
-    onToggle={() => onToggle(group.id)}>
+  <TransferGroupHeader
+    name={group.name}
+    count={countText}
+    {countTitle}
+    {matchingText}
+    {expanded}
+    disabled={isBusy}
+    deleting={isDeleting}
+    deleted={allFilesDeleted}
+    muted={isMuted}
+    {statusIcon}
+    {statusTone}
+    {statusLabel}
+    progress={group.progressKnown ? group.progress : null}
+    {progressStatus}
+    currentBytes={group.currentBytes}
+    totalBytes={group.totalBytes}
+    {bytesPerSecond}
+    bytesKnown={group.totalBytes > 0 && !group.preparing}
+    pendingProgressText={group.preparing ? $t('tasks.batchProgressPending') : $t('tasks.waitingToStart')}
+    {showProgressBar}
+    {sizeText}
+    timestampText={displayTimestamp}
+    {selected}
+    {indeterminate}
+    {selectionActive}
+    {selectDisabled}
+    {selectAriaLabel}
+    {onSelectChange}
+    {onRowClick}
+    {onRowLongPress}
+    onToggle={() => onToggle(group.id)}
+    status={statusText ? batchStatusSnippet : undefined}
+  >
     {#snippet actions()}
-      {#each (['pause', 'resume'] as const) as action}
-        {@const count = controlCount(action)}
-        {#if count}
-          <TaskActionButton icon={TRANSFER_ACTIONS[action].icon} disabled={isBusy}
-            label={$t('tasks.actionOnBatch', { values: { action: $t(TRANSFER_ACTIONS[action].label), name: group.name, count } })}
-            onclick={() => runAction(action === 'pause' ? onPause : onResume)} />
-        {/if}
-      {/each}
+      {#if pauseCount > 0}
+        <TaskActionButton
+          icon={TRANSFER_ACTIONS.pause.icon}
+          tone="warning"
+          disabled={isBusy}
+          label={$t('tasks.actionOnBatch', { values: { action: $t(TRANSFER_ACTIONS.pause.label), name: group.name, count: pauseCount } })}
+          onclick={() => runAction(onPause)}
+        />
+      {/if}
+      {#if resumeCount > 0}
+        <TaskActionButton
+          icon={TRANSFER_ACTIONS.resume.icon}
+          tone="primary"
+          disabled={isBusy}
+          label={$t('tasks.actionOnBatch', { values: { action: $t(TRANSFER_ACTIONS.resume.label), name: group.name, count: resumeCount } })}
+          onclick={() => runAction(onResume)}
+        />
+      {/if}
+      {#if retryCount > 0}
+        <TaskActionButton
+          icon={TRANSFER_ACTIONS.retry.icon}
+          tone="primary"
+          disabled={isBusy}
+          label={$t('tasks.actionOnBatch', { values: { action: $t(TRANSFER_ACTIONS.retry.label), name: group.name, count: retryCount } })}
+          onclick={() => runAction(onRetry)}
+        />
+      {/if}
       {#if canDeleteFiles}
         <TaskActionButton
           icon="delete"
@@ -210,19 +338,15 @@
           label={$t('tasks.removeBatchRecords')}
           onclick={() => runAction(onRemoveRecords)}
         />
+      {:else if cancelCount > 0}
+        <TaskActionButton
+          icon={TRANSFER_ACTIONS.cancel.icon}
+          tone="danger"
+          disabled={isBusy}
+          label={$t('tasks.actionOnBatch', { values: { action: $t(TRANSFER_ACTIONS.cancel.label), name: group.name, count: cancelCount } })}
+          onclick={() => runAction(onCancel)}
+        />
       {/if}
-      <span class="group-hover-action" data-menu-open={menu.open ? 'true' : undefined}>
-        <FluentButton appearance="subtle" iconOnly title={moreLabel} aria-label={moreLabel} onclick={openMenu}
-          disabled={isBusy || !menuItems.some(item => !('type' in item) && !item.hidden)} aria-haspopup="menu" aria-expanded={menu.open}>
-          <Icon name="moreHorizontal" size="20px" />
-        </FluentButton>
-      </span>
-    {/snippet}
-    {#snippet status()}
-      <span class="batch-state" class:batch-state-warning={isRateLimited}>
-        {#if isRateLimited}<span class="cfms-icon-text__icon" aria-hidden="true"><Icon name="warning" size="15px" /></span>{/if}
-        <span>{statusText || (group.total > 0 && group.completed === group.total ? $t('tasks.completed') : $t('tasks.batchProgressPending'))}</span>
-      </span>
     {/snippet}
   </TransferGroupHeader>
 </div>
@@ -231,5 +355,6 @@
 <style>
   .batch-card { min-width: 0; }
   .batch-state { display: flex; align-items: flex-start; gap: 4px; min-width: 0; }
-  .batch-state-warning { color: var(--explorer-warning); }
+  .batch-state-warning { color: var(--colorStatusWarningForeground2); }
+  .batch-state-active { color: var(--colorBrandForeground1); }
 </style>

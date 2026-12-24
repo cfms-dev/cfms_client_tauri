@@ -567,15 +567,6 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    opacity: 0;
-    transition: opacity 120ms var(--motion-easing-standard);
-  }
-
-  .task-row:hover .row-actions-group,
-  .task-row:focus-within .row-actions-group,
-  .task-row-selected .row-actions-group,
-  .task-row-expanded .row-actions-group {
-    opacity: 1;
   }
 
   .row-disclosure {
@@ -726,10 +717,6 @@
   }
 
   @media (pointer: coarse) {
-    .row-actions-group {
-      opacity: 1;
-    }
-
     .row-disclosure {
       width: 44px;
       height: 44px;
@@ -740,7 +727,6 @@
     .task-row,
     .task-row::after,
     .task-row-expanded > .task-row-main,
-    .row-actions-group,
     .row-disclosure,
     .row-chevron {
       transition: none;

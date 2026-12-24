@@ -1,20 +1,36 @@
 <script lang="ts">
   import { onDestroy, type Snippet } from 'svelte';
   import { _ as t } from 'svelte-i18n';
+  import type { DownloadTaskStatus } from '#lib/api.ts';
+  import type { IconName } from '#lib/shared/ui/icons.ts';
+  import DownloadProgress from '#lib/features/transfers/DownloadProgress.svelte';
   import Icon from '#lib/shared/ui/Icon.svelte';
   import MdCheckbox from '#lib/shared/ui/MdCheckbox.svelte';
   import ProgressRing from '#lib/shared/ui/ProgressRing.svelte';
 
   let {
     name,
-    count,
+    count = null,
+    countTitle,
+    matchingText = null,
     expanded,
     disabled = false,
     deleting = false,
     deleted = false,
+    muted = false,
+    statusIcon = null,
+    statusTone = 'neutral',
+    statusLabel = '',
     progress,
+    progressStatus = 'downloading',
+    currentBytes = 0,
+    totalBytes = 0,
+    bytesPerSecond = 0,
+    bytesKnown = false,
+    pendingProgressText,
     showProgressBar = true,
-    metadataText = null,
+    sizeText = null,
+    timestampText = null,
     selected = false,
     indeterminate = false,
     selectionActive = false,
@@ -28,14 +44,27 @@
     status,
   }: {
     name: string;
-    count: string;
+    count?: string | null;
+    countTitle?: string;
+    matchingText?: string | null;
     expanded: boolean;
     disabled?: boolean;
     deleting?: boolean;
     deleted?: boolean;
+    muted?: boolean;
+    statusIcon?: IconName | null;
+    statusTone?: 'brand' | 'success' | 'warning' | 'danger' | 'neutral';
+    statusLabel?: string;
     progress: number | null;
+    progressStatus?: DownloadTaskStatus;
+    currentBytes?: number;
+    totalBytes?: number;
+    bytesPerSecond?: number;
+    bytesKnown?: boolean;
+    pendingProgressText?: string;
     showProgressBar?: boolean;
-    metadataText?: string | null;
+    sizeText?: string | null;
+    timestampText?: string | null;
     selected?: boolean;
     indeterminate?: boolean;
     selectionActive?: boolean;
@@ -46,7 +75,7 @@
     onRowLongPress?: () => void;
     onToggle: () => void;
     actions: Snippet;
-    status: Snippet;
+    status?: Snippet;
   } = $props();
 
   let touchPress: { pointerId: number; x: number; y: number; timer: ReturnType<typeof setTimeout> } | null = null;
@@ -98,7 +127,8 @@
   const disclosureLabel = $derived(
     $t(expanded ? 'tasks.collapseBatchNamed' : 'tasks.expandBatchNamed', { values: { name } }),
   );
-  const percent = $derived(progress === null ? null : Math.round(progress * 100));
+  const showSize = $derived(!showProgressBar && Boolean(sizeText));
+  const showTimestamp = $derived(!showProgressBar && Boolean(timestampText));
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -107,6 +137,7 @@
   class="transfer-group"
   class:deleting
   class:deleted
+  class:muted={muted || deleted}
   class:selected
   class:selection-active={selectionActive}
   class:expanded
@@ -140,39 +171,56 @@
 
     <div class="group-identity">
       <div class="group-title-line">
-        <strong class="group-name" title={name}>{name}</strong>
-        <span class="group-count">{count}</span>
+        <span class="group-name" title={deleted && statusLabel ? `${name} · ${statusLabel}` : name}>{name}</span>
+        {#if deleted}
+          {#if statusLabel}<span class="sr-only">{statusLabel}</span>{/if}
+          {#if count}<span class="group-count tabular" title={countTitle}>{count}</span>{/if}
+        {:else if statusIcon || count}
+          <span class="group-status-indicator">
+            {#if statusIcon}
+              <span class="inline-status tone-{statusTone}" title={statusLabel} aria-label={statusLabel} role="img">
+                <Icon name={statusIcon} size="14px" />
+              </span>
+            {/if}
+            {#if count}
+              <span class="group-count tabular" title={countTitle}>{count}</span>
+            {/if}
+          </span>
+        {/if}
       </div>
 
-      <div class="group-subline" aria-live="polite">
-        <div class="group-status">{@render status()}</div>
-        {#if !showProgressBar && metadataText}
-          <span class="meta-dot" aria-hidden="true">·</span>
-          <span class="group-metadata tabular">{metadataText}</span>
+      <div class="group-subline" aria-live="polite" aria-atomic="true">
+        {#if matchingText}
+          <span class="group-metadata tabular">{matchingText}</span>
+        {/if}
+        {#if status}
+          {#if matchingText}<span class="meta-dot" aria-hidden="true">·</span>{/if}
+          <div class="group-status">{@render status()}</div>
+        {/if}
+        {#if showSize}
+          {#if matchingText || status}<span class="meta-dot" aria-hidden="true">·</span>{/if}
+          <span class="group-metadata tabular">{sizeText}</span>
+        {/if}
+        {#if showTimestamp}
+          {#if matchingText || status || showSize}<span class="meta-dot" aria-hidden="true">·</span>{/if}
+          <span class="group-metadata tabular">{timestampText}</span>
         {/if}
       </div>
     </div>
 
     {#if showProgressBar}
-      <div class="group-progress-zone">
-        <div class="group-progress-meta">
-          {#if metadataText}<span class="group-metadata tabular">{metadataText}</span>{/if}
-          <span class="group-percent tabular">
-            {percent === null ? $t('tasks.batchProgressPending') : `${percent}%`}
-          </span>
-        </div>
-
-        <div
-          class="group-track"
-          class:indeterminate={percent === null}
-          role="progressbar"
-          aria-label={$t('tasks.progressFor', { values: { name } })}
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow={percent ?? undefined}
-        >
-          <span style:width={`${percent ?? 0}%`}></span>
-        </div>
+      <div class="group-progress-zone" aria-live="polite" aria-atomic="true">
+        <DownloadProgress
+          progress={progress ?? 0}
+          currentBytes={bytesKnown ? currentBytes : 0}
+          totalBytes={bytesKnown ? totalBytes : 0}
+          status={progressStatus}
+          {bytesPerSecond}
+          indeterminate={progress === null}
+          pendingText={pendingProgressText}
+          hideStatusLabel
+          ariaLabel={$t('tasks.progressFor', { values: { name } })}
+        />
       </div>
     {/if}
 
@@ -240,6 +288,11 @@
     background: color-mix(in srgb, var(--colorStatusDangerBackground1) 65%, transparent);
   }
 
+  .transfer-group.muted .group-name {
+    color: var(--colorNeutralForeground3);
+    font-weight: 500;
+  }
+
   .transfer-group.deleted .group-folder,
   .transfer-group.deleted .group-identity {
     opacity: 0.58;
@@ -250,8 +303,6 @@
   }
 
   .transfer-group.deleted .group-name {
-    color: var(--colorNeutralForeground3);
-    font-weight: 500;
     text-decoration: line-through;
   }
 
@@ -292,8 +343,8 @@
   .group-title-line {
     display: flex;
     min-width: 0;
-    align-items: baseline;
-    gap: 8px;
+    align-items: center;
+    gap: 6px;
   }
 
   .group-name {
@@ -306,12 +357,35 @@
     text-align: start;
   }
 
-  .group-count {
+  .group-status-indicator {
+    display: inline-flex;
     flex: none;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .inline-status {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
     color: var(--colorNeutralForeground3);
-    font: 400 12px/16px var(--fontFamilyBase);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+  }
+
+  .inline-status.tone-brand {
+    color: var(--colorBrandForeground1);
+  }
+
+  .inline-status.tone-success {
+    color: var(--colorStatusSuccessForeground1);
+  }
+
+  .inline-status.tone-warning {
+    color: var(--colorStatusWarningForeground1);
+  }
+
+  .inline-status.tone-danger {
+    color: var(--colorStatusDangerForeground1);
   }
 
   .group-subline {
@@ -322,6 +396,13 @@
     color: var(--colorNeutralForeground3);
     font: 400 12px/16px var(--fontFamilyBase);
     flex-wrap: wrap;
+  }
+
+  .group-count {
+    flex: none;
+    color: var(--colorNeutralForeground3);
+    font: 400 12px/16px var(--fontFamilyBase);
+    white-space: nowrap;
   }
 
   .group-status {
@@ -347,49 +428,10 @@
   }
 
   .group-progress-zone {
-    display: grid;
+    display: flex;
     flex: 0 1 280px;
     min-width: 196px;
-    gap: 6px;
-  }
-
-  .group-progress-meta {
-    display: flex;
-    align-items: baseline;
-    justify-content: flex-end;
-    gap: 8px;
-    font: 400 12px/16px var(--fontFamilyBase);
-    color: var(--colorNeutralForeground2);
-  }
-
-  .group-percent {
-    flex: none;
-    font-weight: 600;
-  }
-
-  .group-track {
-    height: 4px;
-    overflow: hidden;
-    border-radius: 999px;
-    background: var(--colorNeutralStroke2);
-  }
-
-  .group-track > span {
-    display: block;
-    height: 100%;
-    border-radius: 999px;
-    background: var(--colorCompoundBrandForeground1);
-    transition: width 180ms var(--motion-easing-standard);
-  }
-
-  .group-track.indeterminate > span {
-    width: 38% !important;
-    animation: progress-sweep 1.3s var(--motion-easing-standard) infinite;
-  }
-
-  @keyframes progress-sweep {
-    from { transform: translateX(-110%); }
-    to { transform: translateX(260%); }
+    align-items: center;
   }
 
   .group-trailing {
@@ -404,21 +446,6 @@
     flex: none;
     align-items: center;
     gap: 2px;
-    opacity: 0;
-    transition: opacity 120ms var(--motion-easing-standard);
-  }
-
-  .group-actions :global(.cfms-button[icon-only]) {
-    inline-size: 32px;
-    block-size: 32px;
-  }
-
-  .transfer-group:hover .group-actions,
-  .transfer-group:focus-within .group-actions,
-  .transfer-group.selected .group-actions,
-  .transfer-group.expanded .group-actions,
-  .group-actions:has(:global([data-menu-open="true"])) {
-    opacity: 1;
   }
 
   .group-disclosure {
@@ -489,35 +516,18 @@
   }
 
   @media (pointer: coarse) {
-    .group-checkbox,
-    .group-actions {
-      opacity: 1;
-    }
-
-    .group-disclosure,
-    .group-actions :global(.cfms-button[icon-only]) {
+    .group-disclosure {
       width: 44px;
       height: 44px;
-      inline-size: 44px;
-      block-size: 44px;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .transfer-group,
     .transfer-group::after,
-    .group-checkbox,
-    .group-actions,
     .group-disclosure,
-    .group-chevron,
-    .group-track > span {
+    .group-chevron {
       transition: none;
-    }
-
-    .group-track.indeterminate > span {
-      width: 100% !important;
-      opacity: 0.45;
-      animation: none;
     }
   }
 
