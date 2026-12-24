@@ -4,6 +4,27 @@ This file is the product changelog shown inside the app. Keep entries newest fir
 
 ---
 
+## v0.64.0
+**Released on:** 2026-12-24
+
+**Title:** Enhance upload and download task group headers
+
+### Improved
+- Refactor class bindings to use array syntax for improved readability in multiple components
+- Cleanup dead code; abstract duplicate components
+- Update dependencies and refactor RSA key handling
+
+### Added
+- Enhance upload and download task group headers
+- Enhance UploadTaskGroupHeader with selection and context menu features
+- Enhance document retrieval and download functionality
+
+### Fixed
+- Generate P-256 leaf key explicitly in certificate test
+- Pass unpadded SHA-256 digests to P-521
+
+--- 
+
 ## v0.63.1
 **Released on:** 2026-12-05
 
