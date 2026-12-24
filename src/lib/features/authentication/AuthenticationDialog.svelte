@@ -8,7 +8,7 @@
   import TwoFactorVerifyDialog from '#lib/features/authentication/TwoFactorVerifyDialog.svelte';
   import ModalFrame from '#lib/shared/ui/ModalFrame.svelte';
   import DialogActionButton from '#lib/shared/ui/DialogActionButton.svelte';
-  import MdOutlinedField from '#lib/shared/ui/MdOutlinedField.svelte';
+  import OutlinedField from '#lib/shared/ui/OutlinedField.svelte';
   import ProgressRing from '#lib/shared/ui/ProgressRing.svelte';
   import Icon from '#lib/shared/ui/Icon.svelte';
   import type { IconName } from '#lib/shared/ui/icons.ts';
@@ -77,9 +77,9 @@
     {:else if selected === 'password'}
       <form class="flex flex-col gap-5 p-5" onsubmit={verifyPassword}>
         <p class="text-sm text-md3-on-surface-variant">{$t('authentication.passwordPrompt')}</p>
-        <MdOutlinedField inputId="authentication-password" label={$t('login.password')}>
+        <OutlinedField inputId="authentication-password" label={$t('login.password')}>
           <input bind:this={passwordInput} id="authentication-password" data-focus-ring="delegated" type="password" bind:value={password} autocomplete="current-password" disabled={busy} class="cfms-native-field w-full px-4 text-md3-on-surface" />
-        </MdOutlinedField>
+        </OutlinedField>
         {#if error}<p role="alert" class="text-sm text-md3-error">{error}</p>{/if}
         <div class="flex justify-end gap-2">
           {#if available.length > 1}

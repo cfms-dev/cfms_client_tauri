@@ -4,7 +4,7 @@
   import { inlineNotice } from '#lib/shared/motion/transitions.ts';
   import FluentButton from '#lib/shared/ui/FluentButton.svelte';
   import Icon from '#lib/shared/ui/Icon.svelte';
-  import MdOutlinedField from '#lib/shared/ui/MdOutlinedField.svelte';
+  import OutlinedField from '#lib/shared/ui/OutlinedField.svelte';
   import type { CaclPrincipalDirectory } from './cacl-editor-extensions';
   import type { CaclPrincipalRef } from './cacl-model';
 
@@ -120,7 +120,7 @@
     </select>
 
     <div class="picker-field">
-      <MdOutlinedField
+      <OutlinedField
         inputId={`${inputId}-principal`}
         label={kind === 'user'
           ? $t(canSearchDirectory ? 'files.cacl.searchUserOrUuid' : 'files.cacl.userUuidLabel')
@@ -145,7 +145,7 @@
             }
           }}
         />
-      </MdOutlinedField>
+      </OutlinedField>
     </div>
 
     <FluentButton

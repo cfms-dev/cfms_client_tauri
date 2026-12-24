@@ -8,16 +8,12 @@ import TaskSettingsPage from '#lib/app/settings/TasksSettingsPage.svelte';
 const mocks = vi.hoisted(() => ({
   loadUserPreference: vi.fn(),
   updateUserPreferences: vi.fn(),
-  configureConcurrency: vi.fn(),
   notifyError: vi.fn(),
 }));
 
 vi.mock('#lib/api.ts', () => ({
   loadUserPreference: mocks.loadUserPreference,
   updateUserPreferences: mocks.updateUserPreferences,
-}));
-vi.mock('#lib/features/transfers/upload-state.svelte.ts', () => ({
-  uploadStore: { configureConcurrency: mocks.configureConcurrency }
 }));
 vi.mock('#lib/shared/notifications/notifications.svelte.ts', () => ({
   notificationStore: { error: mocks.notifyError }

@@ -14,7 +14,7 @@ use x509_parser::public_key::PublicKey;
 use x509_parser::x509::SubjectPublicKeyInfo;
 
 /// Parse the DER-encoded peer certificate chain received during a TLS handshake.
-pub fn parse_peer_certificates(chain: &[CertificateDer<'_>]) -> Vec<ServerCertificateInfo> {
+pub(crate) fn parse_peer_certificates(chain: &[CertificateDer<'_>]) -> Vec<ServerCertificateInfo> {
     let total = chain.len();
     chain
         .iter()
@@ -39,7 +39,7 @@ pub fn encode_certificate_pem(der: &[u8]) -> String {
 }
 
 /// Format a negotiated `rustls::ProtocolVersion` into a concise display label.
-pub fn format_protocol_version(version: Option<rustls::ProtocolVersion>) -> Option<String> {
+pub(crate) fn format_protocol_version(version: Option<rustls::ProtocolVersion>) -> Option<String> {
     version.map(|value| match value {
         rustls::ProtocolVersion::TLSv1_3 => "TLS 1.3".to_string(),
         rustls::ProtocolVersion::TLSv1_2 => "TLS 1.2".to_string(),
@@ -50,7 +50,7 @@ pub fn format_protocol_version(version: Option<rustls::ProtocolVersion>) -> Opti
 }
 
 /// Format a negotiated `rustls::SupportedCipherSuite` into its IANA suite name.
-pub fn format_cipher_suite(suite: Option<rustls::SupportedCipherSuite>) -> Option<String> {
+pub(crate) fn format_cipher_suite(suite: Option<rustls::SupportedCipherSuite>) -> Option<String> {
     suite.map(|value| format!("{:?}", value.suite()))
 }
 
@@ -311,7 +311,7 @@ fn extract_extended_key_usage(cert: &X509Certificate<'_>) -> Vec<String> {
     values
 }
 
-fn extract_crl_distribution_points(cert: &X509Certificate<'_>) -> Vec<String> {
+pub(crate) fn extract_crl_distribution_points(cert: &X509Certificate<'_>) -> Vec<String> {
     let mut urls = Vec::new();
     for ext in cert.extensions() {
         if let ParsedExtension::CRLDistributionPoints(points) = ext.parsed_extension() {

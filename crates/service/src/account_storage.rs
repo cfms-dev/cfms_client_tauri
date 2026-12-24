@@ -34,7 +34,7 @@ pub fn file_path(app_data: &Path, kind: &str, server_hash: &str, user_id: &str) 
         .join(format!("{}.json", cfms_core::get_username_hash(user_id)))
 }
 
-pub fn discard_file(path: &Path, label: &str) -> cfms_core::Result<()> {
+pub(crate) fn discard_file(path: &Path, label: &str) -> cfms_core::Result<()> {
     if !path.exists() {
         return Ok(());
     }
@@ -46,7 +46,7 @@ pub fn discard_file(path: &Path, label: &str) -> cfms_core::Result<()> {
     })
 }
 
-pub fn read_encrypted_json<T: serde::de::DeserializeOwned>(
+pub(crate) fn read_encrypted_json<T: serde::de::DeserializeOwned>(
     path: &Path,
     dek: &[u8; KEY_LEN],
     label: &str,
@@ -78,7 +78,7 @@ pub fn read_encrypted_json<T: serde::de::DeserializeOwned>(
     })
 }
 
-pub fn write_encrypted_json<T: serde::Serialize>(
+pub(crate) fn write_encrypted_json<T: serde::Serialize>(
     path: &Path,
     dek: &[u8; KEY_LEN],
     value: &T,
@@ -114,12 +114,40 @@ pub fn write_encrypted_json<T: serde::Serialize>(
     Ok(())
 }
 
-pub fn legacy_path(
-    app_data: &Path,
-    kind: &str,
-    server_hash: &str,
-    username: &str,
-) -> Option<PathBuf> {
+pub(crate) fn load_encrypted_map<V: serde::de::DeserializeOwned>(
+    path: &Path,
+    dek: Option<&[u8; KEY_LEN]>,
+    label: &str,
+) -> cfms_core::Result<std::collections::HashMap<String, V>> {
+    if !path.exists() {
+        return Ok(std::collections::HashMap::new());
+    }
+    let Some(dek) = dek else {
+        tracing::warn!(
+            "{label} exists but DEK is unavailable; skipping load: {}",
+            path.display()
+        );
+        return Ok(std::collections::HashMap::new());
+    };
+    read_encrypted_json(path, dek, label)
+}
+
+pub(crate) fn save_encrypted_map<T: serde::Serialize>(
+    path: &Path,
+    dek: Option<&[u8; KEY_LEN]>,
+    items: &[T],
+    label: &str,
+    key_of: impl Fn(&T) -> &str,
+) -> cfms_core::Result<()> {
+    let dek = dek.ok_or_else(|| {
+        cfms_core::Error::Other(format!("Cannot persist {label}: DEK is not available"))
+    })?;
+    let map: std::collections::HashMap<&str, &T> =
+        items.iter().map(|item| (key_of(item), item)).collect();
+    write_encrypted_json(path, dek, &map, label)
+}
+
+fn legacy_path(app_data: &Path, kind: &str, server_hash: &str, username: &str) -> Option<PathBuf> {
     if username.contains(['/', '\\', ':']) {
         return None;
     }

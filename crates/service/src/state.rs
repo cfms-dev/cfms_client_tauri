@@ -126,7 +126,7 @@ impl AppState {
     }
 
     /// Elevated authority is temporary; ordinary session renewal is independent.
-    pub async fn request_token(&self) -> Option<SecretString> {
+    pub(crate) async fn request_token(&self) -> Option<SecretString> {
         let elevated = {
             let mut escalation = self.escalation.write().await;
             if escalation

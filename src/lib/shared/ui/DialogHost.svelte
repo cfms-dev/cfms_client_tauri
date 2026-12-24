@@ -1,5 +1,4 @@
 <script lang="ts">
-  import FluentButton from '#lib/shared/ui/FluentButton.svelte';
   import { tick } from 'svelte';
   import { _ as t } from 'svelte-i18n';
   import Icon from '#lib/shared/ui/Icon.svelte';
@@ -80,7 +79,7 @@
             bind:value={inputValue}
             maxlength={dialogStore.current.maxLength}
             type={dialogStore.current.inputType}
-            class="w-full rounded-md border border-md3-outline bg-md3-field px-3 py-2 text-sm text-md3-on-surface outline-none transition"
+            class="cfms-native-field w-full rounded-md border border-md3-outline bg-md3-field px-3 py-2 text-sm text-md3-on-surface outline-none transition"
             placeholder={dialogStore.current.placeholder}
           />
         {/if}

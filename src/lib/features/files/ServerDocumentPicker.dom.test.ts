@@ -7,7 +7,7 @@ import ServerDocumentPicker from '#lib/features/files/ServerDocumentPicker.svelt
 import '#lib/shared/i18n.ts';
 
 const { listDirectory } = vi.hoisted(() => ({ listDirectory: vi.fn() }));
-vi.mock('#lib/api.ts', () => ({ listDirectory }));
+vi.mock('#lib/api.ts', async (importOriginal) => ({ ...await importOriginal<typeof import('#lib/api.ts')>(), listDirectory }));
 vi.mock('#lib/shared/platform/platform.ts', () => ({ isMobilePlatform: () => false }));
 vi.mock('#lib/shared/motion/transitions.ts', () => ({ flyScale: () => ({ duration: 0 }) }));
 

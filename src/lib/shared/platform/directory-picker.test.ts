@@ -8,7 +8,8 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: mocks.open }));
 vi.mock('@tauri-apps/plugin-os', () => ({ platform: mocks.platform }));
-vi.mock('#lib/api.ts', () => ({
+vi.mock('#lib/api.ts', async (importOriginal) => ({
+  ...await importOriginal<typeof import('#lib/api.ts')>(),
   selectUploadDirectory: mocks.selectUploadDirectory,
 }));
 

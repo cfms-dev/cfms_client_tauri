@@ -1,8 +1,10 @@
 import type { DownloadTaskDto } from '#lib/api.ts';
-import { serverAvailability } from '#lib/api/server-errors.ts';
+import { serverAvailability } from '#lib/api.ts';
 import type { DownloadBatchSnapshot } from '#lib/features/transfers/download-batch-control.ts';
 import {
-  compareTransferEntries, compareTransferIds, isTransferInProgress,
+  compareTransferEntries, compareTransferIds,
+  DOWNLOAD_RUNNING_STATUSES, DOWNLOAD_TERMINAL_STATUSES,
+  isTransferInProgress,
 } from '#lib/features/transfers/transfer-task-view.ts';
 
 export type DownloadTaskRow =
@@ -40,8 +42,8 @@ export interface DownloadTaskGroup {
   phase: DownloadBatchSnapshot['phase'] | null;
 }
 
-const RUNNING_STATUSES = new Set(['downloading', 'decrypting', 'verifying']);
-const TERMINAL_DOWNLOAD_STATUSES = new Set(['completed', 'deleted', 'failed', 'cancelled']);
+const RUNNING_STATUSES = DOWNLOAD_RUNNING_STATUSES;
+const TERMINAL_DOWNLOAD_STATUSES = DOWNLOAD_TERMINAL_STATUSES;
 
 export function buildDownloadTaskRows(
   tasks: DownloadTaskDto[],

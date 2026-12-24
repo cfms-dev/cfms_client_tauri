@@ -10,7 +10,7 @@ import EscalationCountdown from '#lib/features/authentication/EscalationCountdow
 import { ensureEscalation, escalationFlow } from '#lib/features/authentication/escalation.svelte.ts';
 
 const mocks = vi.hoisted(() => ({ inventory: vi.fn(), escalate: vi.fn(), drop: vi.fn() }));
-vi.mock('#lib/api.ts', () => ({ getUserAuthentication: mocks.inventory, requestEscalation: mocks.escalate, dropEscalation: mocks.drop }));
+vi.mock('#lib/api.ts', async (importOriginal) => ({ ...await importOriginal<typeof import('#lib/api.ts')>(), getUserAuthentication: mocks.inventory, requestEscalation: mocks.escalate, dropEscalation: mocks.drop }));
 vi.mock('@tauri-apps/plugin-os', () => ({ platform: () => 'windows' }));
 vi.mock('#lib/shared/motion/transitions.ts', () => ({ flyScale: () => ({ duration: 0 }) }));
 vi.mock('#lib/shared/appearance.ts', () => ({ isReducedMotionEnabled: () => true }));

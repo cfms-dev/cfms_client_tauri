@@ -1,5 +1,5 @@
 <script lang="ts">
-  import MdOutlinedField from '#lib/shared/ui/MdOutlinedField.svelte';
+  import OutlinedField from '#lib/shared/ui/OutlinedField.svelte';
   import { _ as t } from 'svelte-i18n';
   import DialogActionButton from '#lib/shared/ui/DialogActionButton.svelte';
   import Icon from '#lib/shared/ui/Icon.svelte';
@@ -61,7 +61,7 @@
       </div>
 
       <div class="block">
-        <MdOutlinedField inputId={`${outlinedId}-1`} label={$t('files.documentId')} disabled={busy}>
+        <OutlinedField inputId={`${outlinedId}-1`} label={$t('files.documentId')} disabled={busy}>
           <input id={`${outlinedId}-1`} data-focus-ring="delegated"
             required
             type="text"
@@ -75,7 +75,7 @@
             bind:value={documentId}
             disabled={busy}
           />
-        </MdOutlinedField>
+        </OutlinedField>
       </div>
 
       {#if error}

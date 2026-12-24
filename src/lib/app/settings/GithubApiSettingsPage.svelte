@@ -1,5 +1,5 @@
 <script lang="ts">
-  import MdOutlinedField from '#lib/shared/ui/MdOutlinedField.svelte';
+  import OutlinedField from '#lib/shared/ui/OutlinedField.svelte';
   import FluentButton from '#lib/shared/ui/FluentButton.svelte';
   import { onMount } from 'svelte';
   import { openUrl } from '#lib/shared/platform/native-opener.ts';
@@ -126,7 +126,7 @@
       </div>
 
       <form class="credential-form" onsubmit={(event) => { event.preventDefault(); void saveToken(); }}>
-        <MdOutlinedField inputId="github-api-token" label={$t('settings.githubApi.tokenLabel')} disabled={loading || busy || mode === 'unavailable'}>
+        <OutlinedField inputId="github-api-token" label={$t('settings.githubApi.tokenLabel')} disabled={loading || busy || mode === 'unavailable'}>
           <input
             data-focus-ring="delegated"
             class="cfms-native-field"
@@ -139,7 +139,7 @@
             bind:value={token}
             disabled={loading || busy || mode === 'unavailable'}
           />
-        </MdOutlinedField>
+        </OutlinedField>
         <div class="credential-actions">
           <FluentButton
             type="submit"

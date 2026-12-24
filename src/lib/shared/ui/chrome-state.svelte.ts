@@ -2,7 +2,6 @@
 import { untrack } from 'svelte';
 
 class ChromeStoreImpl {
-  snackbarStackHeight = $state(0);
   snackbarBottomInset = $state(0);
   openModalCount = $state(0);
 
@@ -12,10 +11,6 @@ class ChromeStoreImpl {
 
   setSnackbarBottomInset(inset: number) {
     this.snackbarBottomInset = Math.max(0, Math.ceil(inset));
-  }
-
-  setSnackbarStackHeight(height: number) {
-    this.snackbarStackHeight = Math.max(0, Math.round(height));
   }
 
   registerModal(): () => void {

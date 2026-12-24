@@ -262,7 +262,6 @@
               <div class="flex items-center gap-1 py-3">
                 {#if actions.canDownloadRevision(row.revision)}
                   <FluentButton
-                    data-fluent-owner="lib-features-file-object-dialogs"
                     title={$t('common.download')}
                     onclick={() => actions.handleDownloadRevision(row.revision)}
                     type="button"
@@ -276,7 +275,6 @@
                 {/if}
                 {#if !row.revision.is_current && actions.canSetCurrentRevision}
                   <FluentButton
-                    data-fluent-owner="lib-features-file-object-dialogs"
                     title={$t('files.setCurrentRevision')}
                     onclick={() => actions.handleSetCurrentRevision(row.revision)}
                     type="button"
@@ -290,7 +288,6 @@
                 {/if}
                 {#if !row.revision.is_current && actions.canDeleteRevision}
                   <FluentButton
-                    data-fluent-owner="lib-features-file-object-dialogs"
                     title={$t('files.deleteRevision')}
                     onclick={() => actions.handleDeleteRevision(row.revision)}
                     type="button"

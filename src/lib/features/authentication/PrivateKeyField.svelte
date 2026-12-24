@@ -5,7 +5,7 @@
   import { shortKeyIdentity } from '#lib/features/authentication/auth-policy-editor.ts';
   import { publicKeyError } from '#lib/features/authentication/public-key-errors.ts';
   import Icon from '#lib/shared/ui/Icon.svelte';
-  import MdOutlinedField from '#lib/shared/ui/MdOutlinedField.svelte';
+  import OutlinedField from '#lib/shared/ui/OutlinedField.svelte';
   import ProgressRing from '#lib/shared/ui/ProgressRing.svelte';
 
   let { selection = $bindable<AuthPrivateKeyInfo | null>(null), passphrase = $bindable(''), username = '', disabled = false, invalid = false, describedBy, id = 'auth-private-key' }:
@@ -232,9 +232,9 @@
       <code>{selection.fingerprint}</code>
     </details>
     {#if selection.encrypted}
-      <MdOutlinedField inputId={`${id}-passphrase`} label={$t('publicKey.passphrase')} controlSize="large">
+      <OutlinedField inputId={`${id}-passphrase`} label={$t('publicKey.passphrase')} controlSize="large">
         <input bind:this={input} id={`${id}-passphrase`} data-focus-ring="delegated" type="password" bind:value={passphrase} {disabled} autocomplete="off" class="cfms-native-field key-passphrase" />
-      </MdOutlinedField>
+      </OutlinedField>
     {/if}
   {/if}
   {#if error}<p role="alert" class="key-error">{error}</p>{/if}

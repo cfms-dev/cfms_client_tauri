@@ -1,5 +1,5 @@
 import { searchFiles, type SearchFilesResponse } from '#lib/api.ts';
-import { serverErrorStatus } from '#lib/api/server-errors.ts';
+import { serverErrorStatus } from '#lib/api.ts';
 import { mergeSearchResponses } from './search-grouping';
 import {
   createSearchParentDirectoryResolver,

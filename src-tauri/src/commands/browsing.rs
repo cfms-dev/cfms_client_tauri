@@ -1,6 +1,5 @@
 use super::server_actions::server_action_json;
 use super::transfer_helpers::download_root;
-use super::transfer_helpers::non_empty_optional;
 use crate::AppHandleState;
 use cfms_core::CursorPage;
 use cfms_core::ListDirectoryResponse;
@@ -106,11 +105,6 @@ pub async fn get_document(
     state: tauri::State<'_, AppHandleState>,
     document_id: String,
     filename: Option<String>,
-    batch_id: Option<String>,
-    batch_name: Option<String>,
-    batch_root_id: Option<String>,
-    batch_created_at: Option<i64>,
-    batch_estimated_total: Option<u32>,
 ) -> Result<serde_json::Value, String> {
     use cfms_service::files::download_paths::{prepare_document_file, prepare_named_file};
     let root = download_root(&app_handle)?;
@@ -119,28 +113,22 @@ pub async fn get_document(
         .map(|name| prepare_named_file(&root, name))
         .transpose()?;
     let identity = cfms_service::rpc::SessionIdentity::capture(&state.inner).await?;
-    let raw = cfms_service::rpc::action_once(
-        &state.inner,
+    let raw = super::server_actions::server_action_once(
+        &state,
         &identity,
         "core.document.get",
         serde_json::json!({"document_id": document_id}),
     )
-    .await
-    .map_err(|e| e.to_string())?;
+    .await?;
     let file_path = match destination {
         Some(path) => path,
         None => prepare_document_file(&root, &raw, &document_id)?,
     };
-    let mut task = cfms_service::transfers::download_task::from_response(
+    let task = cfms_service::transfers::download_task::from_response(
         &raw,
         document_id.clone(),
         file_path,
     )?;
-    task.batch_id = non_empty_optional(batch_id);
-    task.batch_name = non_empty_optional(batch_name);
-    task.batch_root_id = non_empty_optional(batch_root_id);
-    task.batch_created_at = batch_created_at;
-    task.batch_estimated_total = batch_estimated_total;
     let task_id = task.task_id.clone();
     let display_filename = task.filename.clone();
     super::downloads::enqueue_download_task(&state, &identity, &task).await?;

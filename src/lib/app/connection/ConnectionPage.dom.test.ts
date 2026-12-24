@@ -8,7 +8,8 @@ import ConnectionPage from '#lib/app/connection/ConnectionPage.svelte';
 import { serverStateStore } from '#lib/features/connection/connection-state.svelte.ts';
 
 const mocks = vi.hoisted(() => ({ connect: vi.fn(), disconnect: vi.fn(), error: vi.fn() }));
-vi.mock('#lib/api.ts', () => ({
+vi.mock('#lib/api.ts', async (importOriginal) => ({
+  ...await importOriginal<typeof import('#lib/api.ts')>(),
   connect: mocks.connect, disconnect: mocks.disconnect, cancelConnect: vi.fn(),
   getAuthStatus: vi.fn(), getServerState: vi.fn(),
   getConnectionSettings: async () => ({ remember_connection_addresses: false, recent_connection_addresses: [] }),

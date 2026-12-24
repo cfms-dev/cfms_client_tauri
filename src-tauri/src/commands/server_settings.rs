@@ -25,27 +25,12 @@ async fn read_settings(
             .await
             .map_err(|err| match err {
                 cfms_service::rpc::RpcError::Open(error)
-                | cfms_service::rpc::RpcError::Send(error) => {
-                    if error.to_string().contains("RPC timed out") {
-                        "CFMS_SETTINGS_READ_TIMEOUT".into()
-                    } else {
-                        error.to_string()
-                    }
+                | cfms_service::rpc::RpcError::Send(error)
+                    if error.to_string().contains("RPC timed out") =>
+                {
+                    "CFMS_SETTINGS_READ_TIMEOUT".into()
                 }
-                cfms_service::rpc::RpcError::Closed(Some(close)) if close.code == 1013 => {
-                    super::shared_helpers::format_server_error_parts(
-                        503,
-                        &close.reason,
-                        &serde_json::json!({}),
-                    )
-                }
-                cfms_service::rpc::RpcError::Closed(_) => {
-                    "Connection closed before settings response".into()
-                }
-                cfms_service::rpc::RpcError::Decode(_) => "Invalid settings response".into(),
-                cfms_service::rpc::RpcError::Encode(_) => {
-                    "Could not encode settings request".into()
-                }
+                other => super::shared_helpers::format_rpc_error("settings", other),
             })?;
         identity.ensure_current(&state.inner).await?;
         if response.code != 200 {

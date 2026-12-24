@@ -284,6 +284,7 @@ impl ChunkStore {
     }
 
     /// Return all chunks ordered by index (ascending).
+    #[cfg(test)]
     pub fn ordered_chunks(&self) -> Result<Vec<ChunkRow>> {
         let mut chunks = Vec::new();
         self.for_each_ordered_chunk(|chunk| {

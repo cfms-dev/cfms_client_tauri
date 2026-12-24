@@ -4,7 +4,7 @@
 //! key-value storage.  Download task metadata is stored in per-user
 //! encrypted JSON files (see [`crate::transfers::task_persistence`]).
 
-pub mod schema;
+pub(crate) mod schema;
 pub mod settings;
 
 mod migrate;

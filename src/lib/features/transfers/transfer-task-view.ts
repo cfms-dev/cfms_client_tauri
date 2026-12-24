@@ -1,13 +1,34 @@
 import type {
   DownloadTaskDto, DownloadTaskStatus, UploadTaskDto, UploadTaskStatus,
 } from '#lib/api.ts';
+import type { IconName } from '#lib/shared/ui/icons.ts';
 
 export type TransferSectionKey = 'attention' | 'active' | 'waiting' | 'history';
 export type TransferSectionFilter = 'all' | TransferSectionKey;
+export type TransferStatusTone = 'brand' | 'success' | 'warning' | 'danger' | 'neutral';
 
 export const TRANSFER_SECTION_ORDER: TransferSectionKey[] = [
   'attention', 'active', 'waiting', 'history',
 ];
+
+export const DOWNLOAD_RUNNING_STATUSES: ReadonlySet<DownloadTaskStatus> = new Set([
+  'downloading', 'decrypting', 'verifying',
+]);
+export const DOWNLOAD_ACTIVE_STATUSES: ReadonlySet<DownloadTaskStatus> = new Set([
+  'pending', 'scheduled', 'downloading', 'decrypting', 'verifying',
+]);
+export const DOWNLOAD_TERMINAL_STATUSES: ReadonlySet<DownloadTaskStatus> = new Set([
+  'completed', 'deleted', 'failed', 'cancelled',
+]);
+export const UPLOAD_ACTIVE_STATUSES: ReadonlySet<UploadTaskStatus> = new Set([
+  'pending', 'uploading',
+]);
+export const UPLOAD_FAILED_STATUSES: ReadonlySet<UploadTaskStatus> = new Set([
+  'failed', 'interrupted',
+]);
+export const UPLOAD_TERMINAL_STATUSES: ReadonlySet<UploadTaskStatus> = new Set([
+  'completed', 'failed', 'cancelled', 'skipped', 'interrupted',
+]);
 
 const DOWNLOAD_STATUS_KEYS: Record<DownloadTaskStatus, string> = {
   pending: 'tasks.pending',
@@ -33,9 +54,54 @@ const UPLOAD_STATUS_KEYS: Record<UploadTaskStatus, string> = {
   skipped: 'tasks.skipped',
 };
 
-const ACTIVE_DOWNLOAD_STATUSES = new Set<DownloadTaskStatus>([
-  'downloading', 'decrypting', 'verifying',
-]);
+export function downloadStatusVisual(status: DownloadTaskStatus): { icon: IconName; tone: TransferStatusTone } {
+  const icon: IconName = ({
+    pending: 'clock',
+    downloading: 'arrowDownload',
+    paused: 'pause',
+    decrypting: 'lockOpen',
+    verifying: 'shieldCheckmark',
+    completed: 'checkmark',
+    deleted: 'delete',
+    failed: 'dismiss',
+    cancelled: 'dismiss',
+    scheduled: 'clock',
+  } satisfies Record<DownloadTaskStatus, IconName>)[status];
+  const tone: TransferStatusTone = status === 'failed'
+    ? 'danger'
+    : status === 'completed'
+      ? 'success'
+      : status === 'paused' || status === 'scheduled'
+        ? 'warning'
+        : DOWNLOAD_RUNNING_STATUSES.has(status)
+          ? 'brand'
+          : 'neutral';
+  return { icon, tone };
+}
+
+export function uploadStatusVisual(status: UploadTaskStatus): { icon: IconName; tone: TransferStatusTone } {
+  const icon: IconName = status === 'uploading'
+    ? 'arrowUpload'
+    : status === 'paused'
+      ? 'pause'
+      : status === 'interrupted'
+        ? 'arrowCounterclockwise'
+        : status === 'completed'
+          ? 'checkmark'
+          : status === 'failed' || status === 'cancelled' || status === 'skipped'
+            ? 'dismiss'
+            : 'clock';
+  const tone: TransferStatusTone = status === 'failed' || status === 'interrupted'
+    ? 'danger'
+    : status === 'completed'
+      ? 'success'
+      : status === 'paused'
+        ? 'warning'
+        : status === 'uploading'
+          ? 'brand'
+          : 'neutral';
+  return { icon, tone };
+}
 
 export function downloadStatusMessageKey(status: DownloadTaskStatus) {
   return DOWNLOAD_STATUS_KEYS[status];
@@ -48,7 +114,7 @@ export function uploadStatusMessageKey(status: UploadTaskStatus) {
 export function downloadPhaseMessageKey(
   task: Pick<DownloadTaskDto, 'stage' | 'status'>,
 ): string | null {
-  if (!ACTIVE_DOWNLOAD_STATUSES.has(task.status)) return null;
+  if (!DOWNLOAD_RUNNING_STATUSES.has(task.status)) return null;
 
   return ({
     0: 'tasks.phases.receiving',
@@ -60,13 +126,13 @@ export function downloadPhaseMessageKey(
 
 export function downloadSection(task: DownloadTaskDto): TransferSectionKey {
   if (task.status === 'failed') return 'attention';
-  if (['downloading', 'decrypting', 'verifying', 'scheduled'].includes(task.status)) return 'active';
-  if (['pending', 'paused'].includes(task.status)) return 'waiting';
+  if (DOWNLOAD_RUNNING_STATUSES.has(task.status) || task.status === 'scheduled') return 'active';
+  if (task.status === 'pending' || task.status === 'paused') return 'waiting';
   return 'history';
 }
 
 export function uploadSection(task: UploadTaskDto): TransferSectionKey {
-  if (task.status === 'failed' || task.status === 'interrupted') return 'attention';
+  if (UPLOAD_FAILED_STATUSES.has(task.status)) return 'attention';
   if (task.status === 'uploading') return 'active';
   if (task.status === 'pending' || task.status === 'paused') return 'waiting';
   return 'history';
@@ -89,26 +155,28 @@ export function downloadCapabilities(task: DownloadTaskDto) {
       || (task.status === 'downloading' && task.supports_resume),
     resume: task.status === 'paused',
     retry: task.status === 'failed',
-    cancel: ['pending', 'scheduled', 'downloading', 'decrypting', 'verifying', 'paused'].includes(task.status),
+    cancel: DOWNLOAD_ACTIVE_STATUSES.has(task.status) || task.status === 'paused',
     open: task.status === 'completed',
     deleteFile: task.status === 'completed',
-    removeRecord: ['completed', 'deleted', 'failed', 'cancelled'].includes(task.status),
+    removeRecord: DOWNLOAD_TERMINAL_STATUSES.has(task.status),
   };
 }
 
 export function uploadCapabilities(task: UploadTaskDto) {
   return {
-    pause: task.status === 'pending' || task.status === 'uploading',
+    pause: UPLOAD_ACTIVE_STATUSES.has(task.status),
     resume: task.status === 'paused',
-    restart: (task.status === 'interrupted' || task.status === 'failed') && task.source_available,
-    reselect: task.status === 'interrupted' || task.status === 'failed',
-    cancel: ['pending', 'uploading', 'paused'].includes(task.status),
-    removeRecord: ['completed', 'failed', 'cancelled', 'skipped', 'interrupted'].includes(task.status),
+    restart: UPLOAD_FAILED_STATUSES.has(task.status) && task.source_available,
+    reselect: UPLOAD_FAILED_STATUSES.has(task.status),
+    cancel: UPLOAD_ACTIVE_STATUSES.has(task.status) || task.status === 'paused',
+    removeRecord: UPLOAD_TERMINAL_STATUSES.has(task.status),
   };
 }
 
 export function isTransferInProgress(task: { status: DownloadTaskStatus | UploadTaskStatus }) {
-  return ['uploading', 'downloading', 'decrypting', 'verifying', 'scheduled'].includes(task.status);
+  return task.status === 'uploading'
+    || task.status === 'scheduled'
+    || (DOWNLOAD_RUNNING_STATUSES as ReadonlySet<string>).has(task.status);
 }
 
 export function compareTransferIds(a: string, b: string) {

@@ -61,5 +61,3 @@ export async function removeTransferRecords(
 ): Promise<BatchActionResult> {
   return invoke("remove_transfer_records", { direction, ids, statuses: statuses ?? null });
 }
-
-// ---------------------------------------------------------------------------

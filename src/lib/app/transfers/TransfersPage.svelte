@@ -35,7 +35,7 @@
   import DocumentIdDownloadDialog from '#lib/features/transfers/DocumentIdDownloadDialog.svelte';
   import UploadTaskCard from '#lib/features/transfers/UploadTaskCard.svelte';
   import Icon from '#lib/shared/ui/Icon.svelte';
-  import MdCheckbox from '#lib/shared/ui/MdCheckbox.svelte';
+  import FluentCheckbox from '#lib/shared/ui/FluentCheckbox.svelte';
   import UploadTaskGroupHeader from '#lib/features/transfers/UploadTaskGroupHeader.svelte';
   import ContextMenu from '#lib/shared/ui/ContextMenu.svelte';
   import type { ContextMenuItem } from '#lib/shared/ui/context-menu.ts';
@@ -1049,7 +1049,7 @@
   >
     <div class="command-left">
       {#if selectionMode}
-        <MdCheckbox
+        <FluentCheckbox
           checked={allSelected}
           indeterminate={someSelected && !allSelected}
           disabled={bulkBusy || !visibleTasks.length}

@@ -43,7 +43,6 @@
   <FluentButton
     type="button"
     appearance="subtle"
-    data-fluent-owner="connection-security-certificate"
     onclick={() => (showCertificateDialog = true)}
   >
     <Icon name="certificate" size="15px" />

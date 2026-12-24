@@ -1,4 +1,5 @@
 import { formatUserFacingError } from '#lib/shared/errors/user-facing-errors.ts';
+import { notificationStore } from '#lib/shared/notifications/notifications.svelte.ts';
 
 export interface AutoSaveOptions {
   onError?: (message: string) => void;
@@ -8,6 +9,7 @@ export function createAutoSave(options: AutoSaveOptions = {}) {
   let saving = $state(false);
   let running = false;
   let queuedAction: (() => Promise<void>) | null = null;
+  const reportError = options.onError ?? ((message: string) => { notificationStore.error(message); });
 
   async function run(action: () => Promise<void>) {
     queuedAction = action;
@@ -23,7 +25,7 @@ export function createAutoSave(options: AutoSaveOptions = {}) {
       try {
         await nextAction();
       } catch (err) {
-        options.onError?.(formatUserFacingError(err));
+        reportError(formatUserFacingError(err));
       }
     }
 

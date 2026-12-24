@@ -16,34 +16,23 @@
 
   let language = $state<AppLocale>('zh_CN');
   let loading = $state(true);
-  let error = $state<string | null>(null);
   const languageOptions = $derived<SettingsRadioOption<AppLocale>[]>(
     languages.map((option) => ({
       value: option.value,
       label: $t(option.labelKey),
     })),
   );
-  const autoSave = createAutoSave({
-    onError: (message) => {
-      error = message;
-    },
-  });
+  const autoSave = createAutoSave();
 
   const selectedLanguageLabel = $derived(
     $t(languages.find((item) => item.value === language)?.labelKey ?? 'settings.language.chinese'),
   );
 
-  $effect(() => {
-    if (!error) return;
-    notificationStore.error(error);
-    error = null;
-  });
-
   onMount(async () => {
     try {
       language = normalizeLocale(await getLocale());
     } catch (err) {
-      error = formatUserFacingError(err);
+      notificationStore.error(formatUserFacingError(err));
     } finally {
       loading = false;
     }
@@ -52,7 +41,6 @@
   function selectLanguage(nextLanguage: AppLocale) {
     if (loading || nextLanguage === language) return;
     language = nextLanguage;
-    error = null;
     void autoSave.run(async () => {
       language = await setAppLocale(nextLanguage);
     });

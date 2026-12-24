@@ -2,7 +2,7 @@ import { refreshDownloadBatches, resetDownloadBatches } from '#lib/features/tran
 import { appLockStore } from '#lib/features/settings/app-lock.svelte.ts';
 /** Application-owned native subscriptions; business handlers own state updates. */
 import { listen, type UnlistenFn } from '#lib/shared/platform/native-events.ts';
-import type { ServiceEvent, UploadTaskDto, TransferDirection } from '#lib/api/types.ts';
+import type { ServiceEvent, UploadTaskDto, TransferDirection } from '#lib/api.ts';
 import { handleTransferEvent, handleUploadTask, handleRemovedRecords } from '#lib/features/transfers/events.ts';
 import { handleConnectionEvent } from '#lib/features/connection/events.ts';
 import { handleAuthenticationEvent } from '#lib/features/authentication/events.ts';

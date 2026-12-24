@@ -1,7 +1,7 @@
 <script lang="ts">
   import ChangeUsernameDialog from '#lib/features/authentication/ChangeUsernameDialog.svelte';
   import { canSetAccountName } from '#lib/features/authentication/auth-permissions.ts';
-  import MdOutlinedField from '#lib/shared/ui/MdOutlinedField.svelte';
+  import OutlinedField from '#lib/shared/ui/OutlinedField.svelte';
   import FluentButton from '#lib/shared/ui/FluentButton.svelte';
   import { goto } from '$app/navigation';
   import { tick, untrack } from 'svelte';
@@ -274,7 +274,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
         }}
       >
         <div class="nickname-editor__field">
-          <MdOutlinedField inputId="account-nickname-input" label={$t('settings.account.nicknameLabel')} error={nicknameTooLong} disabled={nicknameBusy}>
+          <OutlinedField inputId="account-nickname-input" label={$t('settings.account.nicknameLabel')} error={nicknameTooLong} disabled={nicknameBusy}>
             <div data-outlined-content class="field-with-count">
               <input
                 id="account-nickname-input"
@@ -298,7 +298,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
                 {nicknameCharacterCount}/{NICKNAME_MAX_LENGTH}
               </span>
             </div>
-          </MdOutlinedField>
+          </OutlinedField>
           <span
             id="nickname-help"
             class="field-help"

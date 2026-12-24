@@ -2,7 +2,7 @@
   import type { EditorView as EditorViewType } from '@codemirror/view';
   import type { Compartment as CompartmentType, Extension } from '@codemirror/state';
   import type { ObjectType } from 'codemirror-lang-cacl';
-  import type { ServerCaclDiagnostic } from '#lib/api/types.ts';
+  import type { ServerCaclDiagnostic } from '#lib/api.ts';
   import CodeEditor, { type CodeEditorMountModules } from '#lib/shared/ui/CodeEditor.svelte';
   import type { CaclPrincipalDirectory } from './cacl-editor-extensions';
 
@@ -118,12 +118,3 @@
   {onChange}
   {onFormat}
 />
-
-<style>
-  @media (forced-colors: active) {
-    :global(.cacl-code-editor .cm-lint-marker),
-    :global(.cm-tooltip-lint .cm-diagnostic::before) {
-      background-color: CanvasText !important;
-    }
-  }
-</style>

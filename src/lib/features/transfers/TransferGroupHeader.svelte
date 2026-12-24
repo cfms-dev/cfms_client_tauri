@@ -5,7 +5,7 @@
   import type { IconName } from '#lib/shared/ui/icons.ts';
   import DownloadProgress from '#lib/features/transfers/DownloadProgress.svelte';
   import Icon from '#lib/shared/ui/Icon.svelte';
-  import MdCheckbox from '#lib/shared/ui/MdCheckbox.svelte';
+  import FluentCheckbox from '#lib/shared/ui/FluentCheckbox.svelte';
   import ProgressRing from '#lib/shared/ui/ProgressRing.svelte';
 
   let {
@@ -151,7 +151,7 @@
   <div class="group-main">
     {#if onSelectChange && selectionActive}
       <div class="group-checkbox">
-        <MdCheckbox
+        <FluentCheckbox
           checked={selected}
           {indeterminate}
           disabled={selectDisabled}
@@ -381,7 +381,7 @@
   }
 
   .inline-status.tone-warning {
-    color: var(--colorStatusWarningForeground1);
+    color: var(--colorStatusWarningForeground2);
   }
 
   .inline-status.tone-danger {

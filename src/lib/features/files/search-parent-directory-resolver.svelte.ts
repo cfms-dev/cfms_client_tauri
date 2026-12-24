@@ -3,7 +3,7 @@ import {
   isAccessDeniedError,
   serverAvailability,
   serverErrorStatus,
-} from '#lib/api/server-errors.ts';
+} from '#lib/api.ts';
 import { EFFECTIVE_OP, hasEffectiveOp } from '#lib/features/access/effective-permissions.ts';
 import { normalizeDirectoryId, ROOT_DIRECTORY_ID } from './file-browser';
 

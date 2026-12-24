@@ -1,6 +1,40 @@
 //! Adapt application-owned session cleanup to the native state container.
 use crate::{AppHandleState, UploadInterruption};
 
+pub(super) struct AccountStorageScope {
+    pub(super) server_address: String,
+    pub(super) server_hash: String,
+    pub(super) user_id: String,
+    pub(super) dek: Option<cfms_service::sensitive::SecretKey>,
+}
+
+pub(super) async fn active_account_storage_scope(
+    state: &AppHandleState,
+) -> Result<AccountStorageScope, String> {
+    let user_id = state
+        .inner
+        .user_id
+        .read()
+        .await
+        .clone()
+        .ok_or_else(|| "Not logged in".to_string())?;
+    let server_address = state
+        .inner
+        .server_address
+        .read()
+        .await
+        .clone()
+        .ok_or_else(|| "Not connected".to_string())?;
+    let server_hash = cfms_core::get_server_hash(&server_address);
+    let dek = state.inner.dek.read().await.clone();
+    Ok(AccountStorageScope {
+        server_address,
+        server_hash,
+        user_id,
+        dek,
+    })
+}
+
 pub(super) async fn get_connection_auth(
     state: &AppHandleState,
 ) -> Result<

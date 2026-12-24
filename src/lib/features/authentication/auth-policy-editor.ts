@@ -1,4 +1,4 @@
-import type { AuthPolicy, AuthPolicyReplacement, AuthPolicyStep, AuthPurpose, UserAuthentication } from '#lib/api/types.ts';
+import type { AuthPolicy, AuthPolicyReplacement, AuthPolicyStep, AuthPurpose, UserAuthentication } from '#lib/api.ts';
 
 export const AUTH_PURPOSES: AuthPurpose[] = ['login', 'mfa', 'escalation'];
 

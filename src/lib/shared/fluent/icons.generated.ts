@@ -515,52 +515,56 @@ import svg512 from '@fluentui/svg-icons/icons/eye_24_regular.svg?raw';
 import svg513 from '@fluentui/svg-icons/icons/eye_24_filled.svg?raw';
 import svg514 from '@fluentui/svg-icons/icons/eye_20_regular.svg?raw';
 import svg515 from '@fluentui/svg-icons/icons/eye_20_filled.svg?raw';
-import svg516 from '@fluentui/svg-icons/icons/laptop_briefcase_24_regular.svg?raw';
-import svg517 from '@fluentui/svg-icons/icons/laptop_briefcase_24_filled.svg?raw';
-import svg518 from '@fluentui/svg-icons/icons/laptop_briefcase_20_regular.svg?raw';
-import svg519 from '@fluentui/svg-icons/icons/laptop_briefcase_20_filled.svg?raw';
-import svg520 from '@fluentui/svg-icons/icons/maximize_24_regular.svg?raw';
-import svg521 from '@fluentui/svg-icons/icons/maximize_24_filled.svg?raw';
-import svg522 from '@fluentui/svg-icons/icons/maximize_20_regular.svg?raw';
-import svg523 from '@fluentui/svg-icons/icons/maximize_20_filled.svg?raw';
-import svg524 from '@fluentui/svg-icons/icons/more_horizontal_24_regular.svg?raw';
-import svg525 from '@fluentui/svg-icons/icons/more_horizontal_24_filled.svg?raw';
-import svg526 from '@fluentui/svg-icons/icons/more_horizontal_20_regular.svg?raw';
-import svg527 from '@fluentui/svg-icons/icons/more_horizontal_20_filled.svg?raw';
-import svg528 from '@fluentui/svg-icons/icons/more_vertical_24_regular.svg?raw';
-import svg529 from '@fluentui/svg-icons/icons/more_vertical_24_filled.svg?raw';
-import svg530 from '@fluentui/svg-icons/icons/more_vertical_20_regular.svg?raw';
-import svg531 from '@fluentui/svg-icons/icons/more_vertical_20_filled.svg?raw';
-import svg532 from '@fluentui/svg-icons/icons/number_symbol_24_regular.svg?raw';
-import svg533 from '@fluentui/svg-icons/icons/number_symbol_24_filled.svg?raw';
-import svg534 from '@fluentui/svg-icons/icons/number_symbol_20_regular.svg?raw';
-import svg535 from '@fluentui/svg-icons/icons/number_symbol_20_filled.svg?raw';
-import svg536 from '@fluentui/svg-icons/icons/radio_button_24_regular.svg?raw';
-import svg537 from '@fluentui/svg-icons/icons/radio_button_24_filled.svg?raw';
-import svg538 from '@fluentui/svg-icons/icons/radio_button_20_regular.svg?raw';
-import svg539 from '@fluentui/svg-icons/icons/radio_button_20_filled.svg?raw';
-import svg540 from '@fluentui/svg-icons/icons/square_multiple_24_regular.svg?raw';
-import svg541 from '@fluentui/svg-icons/icons/square_multiple_24_filled.svg?raw';
-import svg542 from '@fluentui/svg-icons/icons/square_multiple_20_regular.svg?raw';
-import svg543 from '@fluentui/svg-icons/icons/square_multiple_20_filled.svg?raw';
-import svg544 from '@fluentui/svg-icons/icons/star_24_regular.svg?raw';
-import svg545 from '@fluentui/svg-icons/icons/star_24_filled.svg?raw';
-import svg546 from '@fluentui/svg-icons/icons/star_20_regular.svg?raw';
-import svg547 from '@fluentui/svg-icons/icons/star_20_filled.svg?raw';
-import svg548 from '@fluentui/svg-icons/icons/task_list_square_ltr_24_regular.svg?raw';
-import svg549 from '@fluentui/svg-icons/icons/task_list_square_ltr_24_filled.svg?raw';
-import svg550 from '@fluentui/svg-icons/icons/task_list_square_ltr_20_regular.svg?raw';
-import svg551 from '@fluentui/svg-icons/icons/task_list_square_ltr_20_filled.svg?raw';
-import svg552 from '@fluentui/svg-icons/icons/text_bullet_list_dismiss_20_regular.svg?raw';
-import svg553 from '@fluentui/svg-icons/icons/text_bullet_list_dismiss_20_filled.svg?raw';
-import svg554 from '@fluentui/svg-icons/icons/text_bullet_list_ltr_24_regular.svg?raw';
-import svg555 from '@fluentui/svg-icons/icons/text_bullet_list_ltr_24_filled.svg?raw';
-import svg556 from '@fluentui/svg-icons/icons/text_bullet_list_ltr_20_regular.svg?raw';
-import svg557 from '@fluentui/svg-icons/icons/text_bullet_list_ltr_20_filled.svg?raw';
-import svg558 from '@fluentui/svg-icons/icons/wand_24_regular.svg?raw';
-import svg559 from '@fluentui/svg-icons/icons/wand_24_filled.svg?raw';
-import svg560 from '@fluentui/svg-icons/icons/wand_20_regular.svg?raw';
-import svg561 from '@fluentui/svg-icons/icons/wand_20_filled.svg?raw';
+import svg516 from '@fluentui/svg-icons/icons/eye_off_24_regular.svg?raw';
+import svg517 from '@fluentui/svg-icons/icons/eye_off_24_filled.svg?raw';
+import svg518 from '@fluentui/svg-icons/icons/eye_off_20_regular.svg?raw';
+import svg519 from '@fluentui/svg-icons/icons/eye_off_20_filled.svg?raw';
+import svg520 from '@fluentui/svg-icons/icons/laptop_briefcase_24_regular.svg?raw';
+import svg521 from '@fluentui/svg-icons/icons/laptop_briefcase_24_filled.svg?raw';
+import svg522 from '@fluentui/svg-icons/icons/laptop_briefcase_20_regular.svg?raw';
+import svg523 from '@fluentui/svg-icons/icons/laptop_briefcase_20_filled.svg?raw';
+import svg524 from '@fluentui/svg-icons/icons/maximize_24_regular.svg?raw';
+import svg525 from '@fluentui/svg-icons/icons/maximize_24_filled.svg?raw';
+import svg526 from '@fluentui/svg-icons/icons/maximize_20_regular.svg?raw';
+import svg527 from '@fluentui/svg-icons/icons/maximize_20_filled.svg?raw';
+import svg528 from '@fluentui/svg-icons/icons/more_horizontal_24_regular.svg?raw';
+import svg529 from '@fluentui/svg-icons/icons/more_horizontal_24_filled.svg?raw';
+import svg530 from '@fluentui/svg-icons/icons/more_horizontal_20_regular.svg?raw';
+import svg531 from '@fluentui/svg-icons/icons/more_horizontal_20_filled.svg?raw';
+import svg532 from '@fluentui/svg-icons/icons/more_vertical_24_regular.svg?raw';
+import svg533 from '@fluentui/svg-icons/icons/more_vertical_24_filled.svg?raw';
+import svg534 from '@fluentui/svg-icons/icons/more_vertical_20_regular.svg?raw';
+import svg535 from '@fluentui/svg-icons/icons/more_vertical_20_filled.svg?raw';
+import svg536 from '@fluentui/svg-icons/icons/number_symbol_24_regular.svg?raw';
+import svg537 from '@fluentui/svg-icons/icons/number_symbol_24_filled.svg?raw';
+import svg538 from '@fluentui/svg-icons/icons/number_symbol_20_regular.svg?raw';
+import svg539 from '@fluentui/svg-icons/icons/number_symbol_20_filled.svg?raw';
+import svg540 from '@fluentui/svg-icons/icons/radio_button_24_regular.svg?raw';
+import svg541 from '@fluentui/svg-icons/icons/radio_button_24_filled.svg?raw';
+import svg542 from '@fluentui/svg-icons/icons/radio_button_20_regular.svg?raw';
+import svg543 from '@fluentui/svg-icons/icons/radio_button_20_filled.svg?raw';
+import svg544 from '@fluentui/svg-icons/icons/square_multiple_24_regular.svg?raw';
+import svg545 from '@fluentui/svg-icons/icons/square_multiple_24_filled.svg?raw';
+import svg546 from '@fluentui/svg-icons/icons/square_multiple_20_regular.svg?raw';
+import svg547 from '@fluentui/svg-icons/icons/square_multiple_20_filled.svg?raw';
+import svg548 from '@fluentui/svg-icons/icons/star_24_regular.svg?raw';
+import svg549 from '@fluentui/svg-icons/icons/star_24_filled.svg?raw';
+import svg550 from '@fluentui/svg-icons/icons/star_20_regular.svg?raw';
+import svg551 from '@fluentui/svg-icons/icons/star_20_filled.svg?raw';
+import svg552 from '@fluentui/svg-icons/icons/task_list_square_ltr_24_regular.svg?raw';
+import svg553 from '@fluentui/svg-icons/icons/task_list_square_ltr_24_filled.svg?raw';
+import svg554 from '@fluentui/svg-icons/icons/task_list_square_ltr_20_regular.svg?raw';
+import svg555 from '@fluentui/svg-icons/icons/task_list_square_ltr_20_filled.svg?raw';
+import svg556 from '@fluentui/svg-icons/icons/text_bullet_list_dismiss_20_regular.svg?raw';
+import svg557 from '@fluentui/svg-icons/icons/text_bullet_list_dismiss_20_filled.svg?raw';
+import svg558 from '@fluentui/svg-icons/icons/text_bullet_list_ltr_24_regular.svg?raw';
+import svg559 from '@fluentui/svg-icons/icons/text_bullet_list_ltr_24_filled.svg?raw';
+import svg560 from '@fluentui/svg-icons/icons/text_bullet_list_ltr_20_regular.svg?raw';
+import svg561 from '@fluentui/svg-icons/icons/text_bullet_list_ltr_20_filled.svg?raw';
+import svg562 from '@fluentui/svg-icons/icons/wand_24_regular.svg?raw';
+import svg563 from '@fluentui/svg-icons/icons/wand_24_filled.svg?raw';
+import svg564 from '@fluentui/svg-icons/icons/wand_20_regular.svg?raw';
+import svg565 from '@fluentui/svg-icons/icons/wand_20_filled.svg?raw';
 import duotone0 from './assets/duotone/copy_24.svg?raw';
 import duotone1 from './assets/duotone/copy_20.svg?raw';
 import duotone2 from './assets/duotone/folder_add_24.svg?raw';
@@ -708,16 +712,17 @@ export const ICON_VARIANTS = {
   checkboxUnchecked: { regular: svg504, filled: svg505, small: svg506, smallFilled: svg507 },
   circle: { regular: svg508, filled: svg509, small: svg510, smallFilled: svg511 },
   eye: { regular: svg512, filled: svg513, small: svg514, smallFilled: svg515 },
-  laptopBriefcase: { regular: svg516, filled: svg517, small: svg518, smallFilled: svg519 },
-  maximize: { regular: svg520, filled: svg521, small: svg522, smallFilled: svg523 },
-  moreHorizontal: { regular: svg524, filled: svg525, small: svg526, smallFilled: svg527 },
-  moreVertical: { regular: svg528, filled: svg529, small: svg530, smallFilled: svg531 },
-  numberSymbol: { regular: svg532, filled: svg533, small: svg534, smallFilled: svg535 },
-  radioButton: { regular: svg536, filled: svg537, small: svg538, smallFilled: svg539 },
-  squareMultiple: { regular: svg540, filled: svg541, small: svg542, smallFilled: svg543 },
-  star: { regular: svg544, filled: svg545, small: svg546, smallFilled: svg547 },
-  taskListSquareLtr: { regular: svg548, filled: svg549, small: svg550, smallFilled: svg551 },
-  textBulletListDismiss: { regular: svg552, filled: svg553, small: svg552, smallFilled: svg553 },
-  textBulletListLtr: { regular: svg554, filled: svg555, small: svg556, smallFilled: svg557 },
-  wand: { regular: svg558, filled: svg559, small: svg560, smallFilled: svg561 },
+  eyeOff: { regular: svg516, filled: svg517, small: svg518, smallFilled: svg519 },
+  laptopBriefcase: { regular: svg520, filled: svg521, small: svg522, smallFilled: svg523 },
+  maximize: { regular: svg524, filled: svg525, small: svg526, smallFilled: svg527 },
+  moreHorizontal: { regular: svg528, filled: svg529, small: svg530, smallFilled: svg531 },
+  moreVertical: { regular: svg532, filled: svg533, small: svg534, smallFilled: svg535 },
+  numberSymbol: { regular: svg536, filled: svg537, small: svg538, smallFilled: svg539 },
+  radioButton: { regular: svg540, filled: svg541, small: svg542, smallFilled: svg543 },
+  squareMultiple: { regular: svg544, filled: svg545, small: svg546, smallFilled: svg547 },
+  star: { regular: svg548, filled: svg549, small: svg550, smallFilled: svg551 },
+  taskListSquareLtr: { regular: svg552, filled: svg553, small: svg554, smallFilled: svg555 },
+  textBulletListDismiss: { regular: svg556, filled: svg557, small: svg556, smallFilled: svg557 },
+  textBulletListLtr: { regular: svg558, filled: svg559, small: svg560, smallFilled: svg561 },
+  wand: { regular: svg562, filled: svg563, small: svg564, smallFilled: svg565 },
 } as const;

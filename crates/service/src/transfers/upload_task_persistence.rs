@@ -16,13 +16,16 @@ pub struct UploadTaskRecord {
 
 type UploadTasksJson = HashMap<String, UploadTaskRecord>;
 
+const STORAGE_KIND: &str = "upload_tasks";
+const STORAGE_LABEL: &str = "upload task file";
+
 pub fn file_path(app_data: &Path, server_hash: &str, user_id: &str) -> PathBuf {
-    crate::account_storage::file_path(app_data, "upload_tasks", server_hash, user_id)
+    crate::account_storage::file_path(app_data, STORAGE_KIND, server_hash, user_id)
 }
 
 pub fn discard(app_data: &Path, server_hash: &str, user_id: &str) -> Result<()> {
     let path = file_path(app_data, server_hash, user_id);
-    crate::account_storage::discard_file(&path, "upload task file")
+    crate::account_storage::discard_file(&path, STORAGE_LABEL)
 }
 
 pub fn load(
@@ -32,18 +35,8 @@ pub fn load(
     dek: Option<&[u8; KEY_LEN]>,
 ) -> Result<Vec<UploadTaskRecord>> {
     let path = file_path(app_data, server_hash, user_id);
-    if !path.exists() {
-        return Ok(Vec::new());
-    }
-    let Some(dek) = dek else {
-        tracing::warn!(
-            "Upload task file exists but DEK is unavailable: {}",
-            path.display()
-        );
-        return Ok(Vec::new());
-    };
     let records: UploadTasksJson =
-        crate::account_storage::read_encrypted_json(&path, dek, "upload task file")?;
+        crate::account_storage::load_encrypted_map(&path, dek, STORAGE_LABEL)?;
     Ok(records
         .into_values()
         .map(|mut record| {
@@ -69,16 +62,10 @@ pub fn save(
     dek: Option<&[u8; KEY_LEN]>,
     records: &[UploadTaskRecord],
 ) -> Result<()> {
-    let dek = dek.ok_or_else(|| {
-        cfms_core::Error::Other("Cannot persist upload tasks without a DEK".into())
-    })?;
-    let records: UploadTasksJson = records
-        .iter()
-        .cloned()
-        .map(|record| (record.task.upload_id.clone(), record))
-        .collect();
     let path = file_path(app_data, server_hash, user_id);
-    crate::account_storage::write_encrypted_json(&path, dek, &records, "upload task file")
+    crate::account_storage::save_encrypted_map(&path, dek, records, STORAGE_LABEL, |record| {
+        record.task.upload_id.as_str()
+    })
 }
 
 #[cfg(target_os = "android")]

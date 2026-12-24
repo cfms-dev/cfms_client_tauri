@@ -1,5 +1,5 @@
 import { getDirectoryInfo, getDocumentInfo, listDirectoryPage } from '#lib/api.ts';
-import { isAccessDeniedError, serverErrorStatus } from '#lib/api/server-errors.ts';
+import { isAccessDeniedError, serverErrorStatus } from '#lib/api.ts';
 import { EFFECTIVE_OP, hasEffectiveOp } from '#lib/features/access/effective-permissions.ts';
 import { normalizeDirectoryId } from './file-browser.ts';
 

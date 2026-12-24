@@ -34,10 +34,17 @@ export function formatLocalDateTimeWithUtcOffset(value: number | Date): string {
   return `${dateParts.join('-')} ${timeParts.join(':')} UTC${utcOffset}`;
 }
 
-/** Format a Unix timestamp in seconds using the active locale's medium date & short time. */
-export function formatUnixTimestamp(timestampSeconds: number): string {
+/** Format a date/instant using the active locale's medium date & short time. */
+export function formatDateTime(value: Date | number | string): string {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
   return new Intl.DateTimeFormat(undefined, {
     dateStyle: 'medium',
     timeStyle: 'short',
-  }).format(new Date(timestampSeconds * 1000));
+  }).format(date);
+}
+
+/** Format a Unix timestamp in seconds using the active locale's medium date & short time. */
+export function formatUnixTimestamp(timestampSeconds: number): string {
+  return formatDateTime(timestampSeconds * 1000);
 }

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import MdOutlinedField from '#lib/shared/ui/MdOutlinedField.svelte';
+  import OutlinedField from '#lib/shared/ui/OutlinedField.svelte';
   import FluentButton from '#lib/shared/ui/FluentButton.svelte';
   import { _ as t } from 'svelte-i18n';
   import type {
@@ -21,7 +21,7 @@
   import { dialogStore } from '#lib/shared/ui/dialogs.svelte.ts';
   import { formatUserFacingError } from '#lib/shared/errors/user-facing-errors.ts';
   import Icon from '#lib/shared/ui/Icon.svelte';
-  import MdSwitch from '#lib/shared/ui/MdSwitch.svelte';
+  import FluentSwitch from '#lib/shared/ui/FluentSwitch.svelte';
   import SchemaPayloadEditor from '#lib/features/schedules/SchemaPayloadEditor.svelte';
 
   interface Props {
@@ -208,32 +208,32 @@
         </select>
       </div>
       <div>
-        <MdOutlinedField inputId="schedule-timezone" label={$t('schedules.timezone')} disabled={busy}>
+        <OutlinedField inputId="schedule-timezone" label={$t('schedules.timezone')} disabled={busy}>
           <input data-focus-ring="delegated" class="cfms-native-field" id="schedule-timezone" bind:value={timezone} disabled={busy} autocomplete="off" />
-        </MdOutlinedField>
+        </OutlinedField>
       </div>
     </div>
 
     {#if triggerType === 'cron'}
-      <MdOutlinedField inputId="schedule-cron" label={$t('schedules.cronExpression')} disabled={busy}>
+      <OutlinedField inputId="schedule-cron" label={$t('schedules.cronExpression')} disabled={busy}>
         <input data-focus-ring="delegated" class="cfms-native-field" id="schedule-cron" bind:value={cronExpression} disabled={busy} placeholder="0 8 * * 1" />
-      </MdOutlinedField>
+      </OutlinedField>
       <p class="field-help">{$t('schedules.cronHelp')}</p>
     {:else if triggerType === 'date'}
-      <MdOutlinedField inputId="schedule-run-at" label={$t('schedules.runAt')} disabled={busy}>
+      <OutlinedField inputId="schedule-run-at" label={$t('schedules.runAt')} disabled={busy}>
         <input data-focus-ring="delegated" class="cfms-native-field" id="schedule-run-at" type="datetime-local" bind:value={runAt} disabled={busy} />
-      </MdOutlinedField>
+      </OutlinedField>
     {:else}
       <div class="trigger-grid">
         <div>
-          <MdOutlinedField inputId="schedule-interval" label={$t('schedules.intervalSeconds')} disabled={busy}>
+          <OutlinedField inputId="schedule-interval" label={$t('schedules.intervalSeconds')} disabled={busy}>
             <input data-focus-ring="delegated" class="cfms-native-field" id="schedule-interval" type="number" min="1" step="1" bind:value={intervalSeconds} disabled={busy} />
-          </MdOutlinedField>
+          </OutlinedField>
         </div>
         <div>
-          <MdOutlinedField inputId="schedule-start-at" label={$t('schedules.startAt')} disabled={busy}>
+          <OutlinedField inputId="schedule-start-at" label={$t('schedules.startAt')} disabled={busy}>
             <input data-focus-ring="delegated" class="cfms-native-field" id="schedule-start-at" type="datetime-local" bind:value={intervalStartAt} disabled={busy} />
-          </MdOutlinedField>
+          </OutlinedField>
         </div>
       </div>
     {/if}
@@ -269,7 +269,7 @@
         <strong>{$t('schedules.enabled')}</strong>
         <span>{$t('schedules.enabledHelp')}</span>
       </div>
-      <MdSwitch bind:checked={enabled} disabled={busy} ariaLabel={$t('schedules.enabled')} />
+      <FluentSwitch bind:checked={enabled} disabled={busy} ariaLabel={$t('schedules.enabled')} />
     </div>
 
     {#if validationError}

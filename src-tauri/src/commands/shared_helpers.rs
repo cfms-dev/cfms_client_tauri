@@ -18,6 +18,22 @@ pub(super) async fn send_action_request(
     send_typed_action_request(conn, action, data, username, token).await
 }
 
+pub(super) fn format_rpc_error(action: &str, error: cfms_service::rpc::RpcError) -> String {
+    use cfms_service::rpc::RpcError;
+    match error {
+        RpcError::Encode(error) => format!("Failed to encode {action} request: {error}"),
+        RpcError::Open(error) => format!("Failed to create stream for {action}: {error}"),
+        RpcError::Send(error) => format!("Failed to send {action} request: {error}"),
+        RpcError::Closed(Some(close)) if close.code == 1013 => format_server_error_parts(
+            503,
+            &close.reason,
+            &serde_json::json!({"close_code": close.code}),
+        ),
+        RpcError::Closed(_) => format!("Connection closed before {action} response"),
+        RpcError::Decode(error) => format!("Invalid {action} response: {error}"),
+    }
+}
+
 async fn send_typed_action_request<T: serde::de::DeserializeOwned>(
     conn: &cfms_transport::Connection,
     action: &str,
@@ -25,21 +41,42 @@ async fn send_typed_action_request<T: serde::de::DeserializeOwned>(
     username: &str,
     token: &str,
 ) -> Result<cfms_core::Response<T>, String> {
-    use cfms_service::rpc::RpcError;
     cfms_service::rpc::send_typed_action_request(conn, action, data, username, token)
         .await
-        .map_err(|error| match error {
-            RpcError::Encode(error) => format!("Failed to encode {action} request: {error}"),
-            RpcError::Open(error) => format!("Failed to create stream for {action}: {error}"),
-            RpcError::Send(error) => format!("Failed to send {action} request: {error}"),
-            RpcError::Closed(Some(close)) if close.code == 1013 => format_server_error_parts(
-                503,
-                &close.reason,
-                &serde_json::json!({"close_code": close.code}),
-            ),
-            RpcError::Closed(_) => format!("Connection closed before {action} response"),
-            RpcError::Decode(error) => format!("Invalid {action} response: {error}"),
-        })
+        .map_err(|error| format_rpc_error(action, error))
+}
+
+pub(super) async fn run_blocking_vault_op<R, S, T, F>(
+    app: &tauri::AppHandle<R>,
+    lock_of: impl FnOnce(&S) -> &std::sync::Mutex<()> + Send + 'static,
+    reject_during_reset: bool,
+    reset_error: &'static str,
+    join_error: &'static str,
+    op: F,
+) -> Result<T, String>
+where
+    R: tauri::Runtime,
+    S: Send + Sync + 'static,
+    T: Send + 'static,
+    F: FnOnce(&tauri::AppHandle<R>) -> Result<T, String> + Send + 'static,
+{
+    use tauri::Manager;
+    let app = app.clone();
+    tokio::task::spawn_blocking(move || {
+        let state = app.state::<S>();
+        let _guard = lock_of(&state).lock().unwrap_or_else(|e| e.into_inner());
+        if reject_during_reset
+            && app
+                .state::<crate::local_data_reset::LocalDataResetRuntime>()
+                .in_progress
+                .load(std::sync::atomic::Ordering::SeqCst)
+        {
+            return Err(reset_error.to_string());
+        }
+        op(&app)
+    })
+    .await
+    .map_err(|_| join_error.to_string())?
 }
 
 pub(super) async fn remember_server_preference_dek(

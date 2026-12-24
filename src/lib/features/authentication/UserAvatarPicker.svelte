@@ -4,10 +4,11 @@
   import {
     downloadAvatar,
     getUserAvatar,
+    serverErrorStatus,
     setUserAvatar,
     type ServerDocumentEntry,
   } from '#lib/api.ts';
-  import { serverErrorMessage, serverErrorStatus } from '#lib/api/server-errors.ts';
+  import { formatUserFacingError } from '#lib/shared/errors/user-facing-errors.ts';
   import { canSetAvatarFor, canSetOtherUserAvatar } from '#lib/features/authentication/avatar-permissions.ts';
   import { isImageDocumentName } from '#lib/features/files/image-documents.ts';
   import { authStore } from "#lib/features/authentication/auth-state.svelte.ts";
@@ -105,7 +106,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
       notificationStore.error(
         serverErrorStatus(error) === 403
           ? $t('avatar.accessOrPermissionDenied', { values: { username: targetUsername } })
-          : serverErrorMessage(error) || $t('avatar.setFailed'),
+          : formatUserFacingError(error) || $t('avatar.setFailed'),
       );
     } finally {
       saving = false;

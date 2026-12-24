@@ -3,7 +3,7 @@ import '#lib/shared/i18n.ts';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { locale } from 'svelte-i18n';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ServerCertificateSnapshot } from '#lib/api/types/connection.ts';
+import type { ServerCertificateSnapshot } from '#lib/api.ts';
 import { serverStateStore } from '#lib/features/connection/connection-state.svelte.ts';
 import ServerCertificateDialog from '#lib/features/connection/ServerCertificateDialog.svelte';
 import { notificationStore } from '#lib/shared/notifications/notifications.svelte.ts';

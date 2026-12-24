@@ -251,6 +251,11 @@ export function createCodeEditorTheme(
         backgroundColor: 'var(--colorStatusWarningBackground1, var(--color-md3-warning-container))',
         color: 'var(--colorStatusWarningForeground2, var(--color-md3-on-warning-container))',
       },
+      '@media (forced-colors: active)': {
+        '& .cm-lint-marker, .cm-tooltip-lint .cm-diagnostic::before': {
+          backgroundColor: 'CanvasText !important',
+        },
+      },
     }, { dark }),
     syntaxHighlighting(syntaxTheme),
   ];

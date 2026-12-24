@@ -1,4 +1,4 @@
-import { getSetting, setSetting } from "#lib/api/settings.ts";
+import { getSetting, setSetting } from "#lib/api.ts";
 
 class DisclaimerStoreImpl {
   accepted = $state(false);

@@ -3,11 +3,11 @@
   // The existing user details modal remains the destination for deeper inspection.
   import { onDestroy, tick } from 'svelte';
   import { _ as t } from 'svelte-i18n';
-  import type { ManagedUserInfo } from '#lib/api.ts';
+  import { serverErrorStatus, type ManagedUserInfo } from '#lib/api.ts';
   import type { AuditUserPreviewCache } from '#lib/features/authentication/audit-user-preview.ts';
   import { portal } from '#lib/shared/actions/portal.ts';
-  import { serverErrorStatus } from '#lib/api/server-errors.ts';
   import { menuScale } from '#lib/shared/motion/transitions.ts';
+  import { shortIdentifier } from '#lib/shared/format/identifiers.ts';
   import { formatDate } from '#lib/shared/format/values.ts';
   import AvatarPreview from '#lib/features/authentication/AvatarPreview.svelte';
   import CopyButton from '#lib/shared/ui/CopyButton.svelte';
@@ -242,7 +242,7 @@
       if (!suppressCopy) void copy();
       suppressCopy = true;
     }}
-  >{value.length > 7 ? `${value.slice(0, 7)}…` : value}</button>
+  >{value.length > 7 ? `${shortIdentifier(value, 7)}…` : value}</button>
 {:else}
   <span class="text-md3-on-surface-variant">—</span>
 {/if}

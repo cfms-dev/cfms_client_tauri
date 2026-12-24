@@ -2,7 +2,6 @@
   import FluentButton from '#lib/shared/ui/FluentButton.svelte';
   import IconButton from '#lib/shared/ui/IconButton.svelte';
   import { onDestroy, onMount } from 'svelte';
-  import { fade } from 'svelte/transition';
   import { _ as t } from 'svelte-i18n';
   import {
     appLockStore,
@@ -10,14 +9,15 @@
     isCredentialOperationCancelled,
   } from '#lib/features/settings/app-lock.svelte.ts';
   import { authStore } from "#lib/features/authentication/auth-state.svelte.ts";
-import { notificationStore } from "#lib/shared/notifications/notifications.svelte.ts";
-import { serverStateStore } from "#lib/features/connection/connection-state.svelte.ts";
+  import { notificationStore } from "#lib/shared/notifications/notifications.svelte.ts";
+  import { serverStateStore } from "#lib/features/connection/connection-state.svelte.ts";
   import { formatUserFacingError } from '#lib/shared/errors/user-facing-errors.ts';
+  import { formatDateTime } from '#lib/shared/format/date-time.ts';
   import AppPinPad from '#lib/features/settings/AppPinPad.svelte';
+  import PinOverlayShell from '#lib/features/settings/PinOverlayShell.svelte';
   import Icon from '#lib/shared/ui/Icon.svelte';
-  import MdSwitch from '#lib/shared/ui/MdSwitch.svelte';
+  import FluentSwitch from '#lib/shared/ui/FluentSwitch.svelte';
   import SettingsPageHeader from '#lib/shared/ui/SettingsPageHeader.svelte';
-  import ViewportScaleFrame from '#lib/shared/ui/ViewportScaleFrame.svelte';
   import { isMobilePlatform } from '#lib/shared/platform/platform.ts';
 
   const pinLength = getRequiredPinLength();
@@ -193,7 +193,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
   }
 
   function formatDate(value: number) {
-    return new Date(value).toLocaleString();
+    return formatDateTime(value);
   }
 
   function openPinSetup() {
@@ -307,7 +307,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
               <h2>{$t('appLock.settings.enableTitle')}</h2>
               <p>{$t('appLock.settings.methodCount', { values: { count: methodCount } })}</p>
             </div>
-            <MdSwitch
+            <FluentSwitch
               checked={appLockStore.settings.enabled}
               disabled={!canEnable}
               ariaLabel={$t('appLock.settings.enableTitle')}
@@ -320,7 +320,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
               <h2 class="settings-row__title">{$t('appLock.settings.timedLockTitle')}</h2>
               <p class="settings-row__description">{$t('appLock.settings.timedLockDescription')}</p>
             </div>
-            <MdSwitch
+            <FluentSwitch
               checked={appLockStore.settings.timedLockEnabled}
               disabled={!appLockStore.canLock || busy !== null}
               ariaLabel={$t('appLock.settings.timedLockTitle')}
@@ -414,7 +414,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
                   disabled={busy !== null}
                   onclick={refreshBiometricAvailability}
                 />
-                <MdSwitch
+                <FluentSwitch
                   checked={appLockStore.settings.biometricEnabled}
                   disabled={!appLockStore.biometricAvailable || busy !== null}
                   ariaLabel={$t('appLock.settings.biometricTitle')}
@@ -493,52 +493,34 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
 </div>
 
 {#if pinSetupOpen}
-  <div
-    class="pin-setup-overlay fixed inset-0 z-[90] flex min-h-full items-center justify-center overflow-auto px-5 py-10 text-white"
-    role="dialog"
-    aria-modal="true"
-    aria-label={pinSetupTitle}
-    transition:fade|global={{ duration: 180 }}
-  >
-    <ViewportScaleFrame inlinePadding={40} blockPadding={136} mobileBlockPadding={36}>
-      <div class="pin-setup-content flex flex-col items-center text-center">
-        <div class="mb-8 rounded-[2rem] bg-white/12 p-5 shadow-2xl shadow-black/20">
-          <Icon name="password" size="64px" />
-        </div>
+  <PinOverlayShell title={pinSetupTitle} icon="password" overlayClass="pin-setup-overlay" contentClass="pin-setup-content">
+    <p class="mt-7 min-h-7 text-lg text-white/88">
+      {pinSetupMessage ?? (pinSetupStep === 'new'
+        ? $t('appLock.settings.enterNewPin')
+        : $t('appLock.settings.enterConfirmPin'))}
+    </p>
 
-        <h2 class="text-3xl font-light tracking-normal sm:text-4xl" style="font-family: var(--font-md3-sans);">
-          {pinSetupTitle}
-        </h2>
+    <AppPinPad
+      class="mt-8"
+      bind:value={pinSetupEntry}
+      length={pinLength}
+      density="compact"
+      disabled={busy !== null}
+      shake={pinSetupShake}
+      deleteLabel={$t('common.delete')}
+    />
 
-        <p class="mt-7 min-h-7 text-lg text-white/88">
-          {pinSetupMessage ?? (pinSetupStep === 'new'
-            ? $t('appLock.settings.enterNewPin')
-            : $t('appLock.settings.enterConfirmPin'))}
-        </p>
-
-        <AppPinPad
-          class="mt-8"
-          bind:value={pinSetupEntry}
-          length={pinLength}
-          density="compact"
-          disabled={busy !== null}
-          shake={pinSetupShake}
-          deleteLabel={$t('common.delete')}
-        />
-
-        <FluentButton data-fluent-owner="routes-home-settings-app-lock-page"
-          type="button"
-          onclick={() => closePinSetup()}
-          disabled={busy === 'pin'}
-          appearance="subtle"
-          class="pin-setup-cancel mt-7"
-        >
-          <Icon name="arrowLeft" size="20px" />
-          {$t('common.cancel')}
-        </FluentButton>
-      </div>
-    </ViewportScaleFrame>
-  </div>
+    <FluentButton data-fluent-owner="routes-home-settings-app-lock-page"
+      type="button"
+      onclick={() => closePinSetup()}
+      disabled={busy === 'pin'}
+      appearance="subtle"
+      class="pin-setup-cancel mt-7"
+    >
+      <Icon name="arrowLeft" size="20px" />
+      {$t('common.cancel')}
+    </FluentButton>
+  </PinOverlayShell>
 {/if}
 
 <style>
@@ -600,36 +582,6 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
     font: 400 12px/16px var(--fontFamilyBase);
   }
 
-  .pin-setup-overlay {
-    min-block-size: 100dvh;
-    padding-block-start: calc(var(--safe-area-top, 0px) + 2rem);
-    padding-block-end: calc(var(--safe-area-bottom, 0px) + 2rem);
-    padding-inline-start: max(1.25rem, var(--safe-area-left, 0px));
-    padding-inline-end: max(1.25rem, var(--safe-area-right, 0px));
-    font-family: var(--font-md3-serif);
-    background:
-      linear-gradient(145deg, rgba(14, 19, 50, 0.98), rgba(43, 16, 55, 0.98) 58%, rgba(30, 20, 39, 0.98)),
-      radial-gradient(circle at 18% 14%, rgba(103, 80, 164, 0.28), transparent 34%);
-    -webkit-backdrop-filter: blur(20px);
-    backdrop-filter: blur(20px);
-  }
-
-  :global(html[data-theme='light']) .pin-setup-overlay {
-    color: var(--color-md3-on-surface);
-    background:
-      linear-gradient(145deg, rgba(248, 250, 252, 0.98), rgba(224, 231, 255, 0.98) 58%, rgba(241, 245, 249, 0.98)),
-      radial-gradient(circle at 18% 14%, rgba(0, 103, 192, 0.12), transparent 34%);
-  }
-
-  :global(html[data-theme='light']) .pin-setup-overlay :global(.text-white\/88) {
-    color: color-mix(in srgb, var(--color-md3-on-surface) 88%, transparent);
-  }
-
-  .pin-setup-content {
-    inline-size: 520px;
-    animation: pin-setup-enter 360ms var(--motion-easing-emphasized-decelerate) both;
-  }
-
   :global(.pin-setup-cancel[data-fluent-owner="routes-home-settings-app-lock-page"]) {
     display: inline-flex;
     min-block-size: 42px;
@@ -672,19 +624,4 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
     color: var(--color-md3-on-surface);
     background: var(--color-md3-surface-container-highest);
   }
-
-  @keyframes pin-setup-enter {
-    from {
-      opacity: 0;
-      transform: translateY(14px) scale(0.985);
-      filter: blur(6px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      filter: blur(0);
-    }
-  }
-
 </style>

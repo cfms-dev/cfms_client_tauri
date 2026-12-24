@@ -79,11 +79,7 @@ impl Error {
     }
 
     /// Build [`Error::Server`] from status code, message, and JSON `data` object.
-    pub fn from_server_response_parts(
-        code: u32,
-        message: String,
-        data: &serde_json::Value,
-    ) -> Self {
+    fn from_server_response_parts(code: u32, message: String, data: &serde_json::Value) -> Self {
         Self::Server {
             code,
             message,

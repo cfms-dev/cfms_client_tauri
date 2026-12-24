@@ -71,7 +71,6 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
   let colorScheme = $state<ColorSchemePreference>('system');
   let reduceMotion = $state<ReduceMotionPreference>('system');
   let loading = $state(true);
-  let error = $state<string | null>(null);
   const reduceMotionRadioOptions = $derived<SettingsRadioOption<ReduceMotionPreference>[]>(
     reduceMotionOptions.map((option) => ({
       value: option.value,
@@ -87,17 +86,11 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
   );
   const autoSave = createAutoSave({
     onError: (message) => {
-      error = message;
+      notificationStore.error(message);
       void appearanceStore.load(scopeKey, true).then(syncFromStore).catch((err) => {
-        error = formatUserFacingError(err);
+        notificationStore.error(formatUserFacingError(err));
       });
     },
-  });
-
-  $effect(() => {
-    if (!error) return;
-    notificationStore.error(error);
-    error = null;
   });
 
   $effect(() => {
@@ -110,7 +103,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
       await appearanceStore.load(scopeKey);
       syncFromStore();
     } catch (err) {
-      error = formatUserFacingError(err);
+      notificationStore.error(formatUserFacingError(err));
     } finally {
       loading = false;
     }

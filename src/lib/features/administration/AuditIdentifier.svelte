@@ -2,6 +2,7 @@
   import { onDestroy } from 'svelte';
   import { _ as t } from 'svelte-i18n';
   import { notificationStore } from "#lib/shared/notifications/notifications.svelte.ts";
+  import { shortIdentifier } from '#lib/shared/format/identifiers.ts';
   import { copyText } from '#lib/shared/platform/clipboard.ts';
 
   let { value }: { value: string | null | undefined } = $props();
@@ -61,7 +62,7 @@
     onpointercancel={clearLongPress}
     onpointerleave={clearLongPress}
   >
-    {expanded || !shortened ? value : `${value.slice(0, 7)}…`}
+    {expanded || !shortened ? value : `${shortIdentifier(value, 7)}…`}
   </button>
 {:else}
   <span class="text-md3-on-surface-variant">—</span>

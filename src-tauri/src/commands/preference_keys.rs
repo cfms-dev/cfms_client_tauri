@@ -1,8 +1,7 @@
-use super::session::get_connection_auth;
-use super::shared_helpers::decrypt_preference_dek;
+use super::session::{active_account_storage_scope, get_connection_auth};
+use super::shared_helpers::{decrypt_preference_dek, run_blocking_vault_op};
 use crate::AppHandleState;
 use crate::UploadInterruption;
-use tauri::Manager;
 use tauri::Runtime;
 
 struct ActiveAccountScope {
@@ -12,25 +11,11 @@ struct ActiveAccountScope {
 }
 
 async fn active_account_scope(state: &AppHandleState) -> Result<ActiveAccountScope, String> {
-    let user_id = state
-        .inner
-        .user_id
-        .read()
-        .await
-        .clone()
-        .ok_or("Not logged in")?;
-    let server = state
-        .inner
-        .server_address
-        .read()
-        .await
-        .clone()
-        .ok_or("Not connected")?;
-    let server_hash = cfms_core::get_server_hash(&server);
-    let account = crate::preference_keys::account(&server, &user_id);
+    let scope = active_account_storage_scope(state).await?;
+    let account = crate::preference_keys::account(&scope.server_address, &scope.user_id);
     Ok(ActiveAccountScope {
-        server_hash,
-        user_id,
+        server_hash: scope.server_hash,
+        user_id: scope.user_id,
         account,
     })
 }
@@ -41,22 +26,15 @@ async fn run_with_preference_vault<R: Runtime, T: Send + 'static>(
     join_error: &'static str,
     f: impl FnOnce(&tauri::AppHandle<R>) -> Result<T, String> + Send + 'static,
 ) -> Result<T, String> {
-    let app = app.clone();
-    tokio::task::spawn_blocking(move || {
-        let vault = app.state::<crate::preference_keys::PreferenceKeys>();
-        let _guard = vault.operation.lock().unwrap();
-        if reject_during_reset
-            && app
-                .state::<crate::local_data_reset::LocalDataResetRuntime>()
-                .in_progress
-                .load(std::sync::atomic::Ordering::SeqCst)
-        {
-            return Err("publicKey.storageUnavailable".into());
-        }
-        f(&app)
-    })
+    run_blocking_vault_op::<R, crate::preference_keys::PreferenceKeys, T, _>(
+        app,
+        |vault| &vault.operation,
+        reject_during_reset,
+        "publicKey.storageUnavailable",
+        join_error,
+        f,
+    )
     .await
-    .map_err(|_| join_error)?
 }
 
 fn local_encrypted_paths(

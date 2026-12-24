@@ -9,7 +9,6 @@
   import { createAutoSave } from '#lib/features/settings/settings-autosave.svelte.ts';
   import { formatUserFacingError } from '#lib/shared/errors/user-facing-errors.ts';
   import { notificationStore } from "#lib/shared/notifications/notifications.svelte.ts";
-import { uploadStore } from "#lib/features/transfers/upload-state.svelte.ts";
   import SettingsPageHeader from '#lib/shared/ui/SettingsPageHeader.svelte';
 
   const concurrencyOptions = [1, 2, 3, 4, 5, 6, 8];
@@ -30,18 +29,7 @@ import { uploadStore } from "#lib/features/transfers/upload-state.svelte.ts";
   let maxDownloads = $state(3);
   let maxUploads = $state(3);
   let maxDownloadChunkSize = $state(defaultDownloadChunkSize);
-  let error = $state<string | null>(null);
-  const autoSave = createAutoSave({
-    onError: (message) => {
-      error = message;
-    },
-  });
-
-  $effect(() => {
-    if (!error) return;
-    notificationStore.error(error);
-    error = null;
-  });
+  const autoSave = createAutoSave();
 
   onMount(async () => {
     try {
@@ -51,9 +39,8 @@ import { uploadStore } from "#lib/features/transfers/upload-state.svelte.ts";
       maxDownloadChunkSize = normalizeDownloadChunkSize(
         preferences.transfer?.max_download_chunk_size,
       );
-      uploadStore.configureConcurrency(maxUploads);
     } catch (err) {
-      error = formatUserFacingError(err);
+      notificationStore.error(formatUserFacingError(err));
     } finally {
       loading = false;
     }
@@ -68,7 +55,6 @@ import { uploadStore } from "#lib/features/transfers/upload-state.svelte.ts";
     maxDownloads = normalizeConcurrency(nextMaxDownloads);
     maxUploads = normalizeConcurrency(nextMaxUploads);
     maxDownloadChunkSize = normalizeDownloadChunkSize(nextMaxDownloadChunkSize);
-    error = null;
     void autoSave.run(async () => {
       const patch = {
         task_concurrency: {
@@ -80,7 +66,6 @@ import { uploadStore } from "#lib/features/transfers/upload-state.svelte.ts";
         },
       };
       preferences = await updateUserPreferences(patch);
-      uploadStore.configureConcurrency(preferences.task_concurrency.max_uploads);
     });
   }
 

@@ -1,11 +1,12 @@
 <script lang="ts">
-  import MdOutlinedField from '#lib/shared/ui/MdOutlinedField.svelte';
+  import OutlinedField from '#lib/shared/ui/OutlinedField.svelte';
   import FluentButton from '#lib/shared/ui/FluentButton.svelte';
   import { _ as t } from 'svelte-i18n';
   import { sendDeveloperRequest, type JsonValue, type ServerResponse } from '#lib/api.ts';
   import Icon from '#lib/shared/ui/Icon.svelte';
   import ModalFrame from '#lib/shared/ui/ModalFrame.svelte';
-  import { copyText } from '#lib/shared/platform/clipboard.ts';
+  import { onDestroy } from 'svelte';
+import { createCopyFeedback } from '#lib/shared/ui/copy-feedback.svelte.ts';
   import { formatUserFacingError } from '#lib/shared/errors/user-facing-errors.ts';
 
   const HISTORY_LIMIT = 30;
@@ -48,7 +49,8 @@
   let activeScopeKey = $state('');
   let requestSequence = 0;
   let announcement = $state('');
-  let copyState = $state<'idle' | 'copied' | 'failed'>('idle');
+  const copyFeedback = createCopyFeedback();
+  onDestroy(() => copyFeedback.dispose());
 
   const selectedEntry = $derived(
     history.find((entry) => entry.id === selectedId) ?? null,
@@ -69,7 +71,7 @@
     history = [];
     selectedId = null;
     announcement = '';
-    copyState = 'idle';
+    copyFeedback.reset();
   }
 
   function parsePayload(): JsonValue | null {
@@ -121,7 +123,7 @@
     history = [entry, ...history].slice(0, HISTORY_LIMIT);
     selectedId = entry.id;
     busy = true;
-    copyState = 'idle';
+    copyFeedback.reset();
     announcement = $t('developerConsole.sendingAnnouncement', {
       values: { action: normalizedAction },
     });
@@ -166,13 +168,13 @@
     payloadText = entry.payloadText;
     actionError = null;
     payloadError = null;
-    copyState = 'idle';
+    copyFeedback.reset();
   }
 
   function clearHistory() {
     history = [];
     selectedId = null;
-    copyState = 'idle';
+    copyFeedback.reset();
     announcement = $t('developerConsole.historyCleared');
   }
 
@@ -185,14 +187,8 @@
   async function copyResult() {
     if (!selectedEntry || selectedEntry.status === 'pending') return;
     const text = resultText(selectedEntry);
-    try {
-      await copyText(text);
-      copyState = 'copied';
-      announcement = $t('developerConsole.resultCopied');
-    } catch {
-      copyState = 'failed';
-      announcement = $t('developerConsole.copyFailed');
-    }
+    const copied = await copyFeedback.copy(text);
+    announcement = copied ? $t('developerConsole.resultCopied') : $t('developerConsole.copyFailed');
   }
 
   function statusTone(entry: RequestHistoryEntry) {
@@ -307,7 +303,7 @@
             </div>
 
             <div class="field-group">
-              <MdOutlinedField inputId={`${outlinedId}-1`} label={$t('developerConsole.businessName')}>
+              <OutlinedField inputId={`${outlinedId}-1`} label={$t('developerConsole.businessName')}>
                 <input id={`${outlinedId}-1`} data-focus-ring="delegated" class="cfms-native-field"
                   type="text"
                   autocomplete="off"
@@ -318,7 +314,7 @@
                   bind:value={action}
                   oninput={() => { if (actionError) validateAction(); }}
                 />
-              </MdOutlinedField>
+              </OutlinedField>
             </div>
             {#if actionError}
               <p id="developer-business-error" class="field-error">{actionError}</p>
@@ -383,8 +379,8 @@
                   appearance="subtle"
                   class="text-action"
                 >
-                  <Icon name={copyState === 'copied' ? 'checkmark' : 'document'} size="16px" />
-                  {copyState === 'copied' ? $t('developerConsole.copied') : $t('developerConsole.copyResult')}
+                  <Icon name={copyFeedback.copied ? 'checkmark' : 'document'} size="16px" />
+                  {copyFeedback.copied ? $t('developerConsole.copied') : $t('developerConsole.copyResult')}
                 </FluentButton>
               </div>
             </div>

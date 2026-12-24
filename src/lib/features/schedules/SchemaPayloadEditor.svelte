@@ -1,5 +1,5 @@
 <script lang="ts">
-  import MdOutlinedField from '#lib/shared/ui/MdOutlinedField.svelte';
+  import OutlinedField from '#lib/shared/ui/OutlinedField.svelte';
   import FluentButton from '#lib/shared/ui/FluentButton.svelte';
   import { _ as t } from 'svelte-i18n';
   import type { JsonValue } from '#lib/api.ts';
@@ -478,7 +478,7 @@
         </select>
       {:else if node.kind === 'string'}
         {#if (node.maxLength ?? 0) > 240}
-          <MdOutlinedField inputId={`payload-field-${pointer}`} label={displayLabel(node, fallbackLabel)} labelContent={outlinedLabel} error={fieldIssues.length > 0} {disabled}>
+          <OutlinedField inputId={`payload-field-${pointer}`} label={displayLabel(node, fallbackLabel)} labelContent={outlinedLabel} error={fieldIssues.length > 0} {disabled}>
             <textarea data-focus-ring="delegated" class="cfms-native-field"
               id={`payload-field-${pointer}`}
               value={current === undefined ? '' : String(current)}
@@ -489,9 +489,9 @@
               aria-describedby={fieldIssues.length > 0 ? `payload-errors-${pointer}` : undefined}
               oninput={(event) => setValue(path, event.currentTarget.value)}
             ></textarea>
-          </MdOutlinedField>
+          </OutlinedField>
         {:else}
-          <MdOutlinedField inputId={`payload-field-${pointer}`} label={displayLabel(node, fallbackLabel)} labelContent={outlinedLabel} error={fieldIssues.length > 0} {disabled}>
+          <OutlinedField inputId={`payload-field-${pointer}`} label={displayLabel(node, fallbackLabel)} labelContent={outlinedLabel} error={fieldIssues.length > 0} {disabled}>
             <input data-focus-ring="delegated"
               id={`payload-field-${pointer}`}
               type={node.format === 'email' ? 'email' : node.format === 'uri' ? 'url' : 'text'}
@@ -503,10 +503,10 @@
               aria-describedby={fieldIssues.length > 0 ? `payload-errors-${pointer}` : undefined}
               oninput={(event) => setValue(path, event.currentTarget.value)}
             />
-          </MdOutlinedField>
+          </OutlinedField>
         {/if}
       {:else if node.kind === 'integer' || node.kind === 'number'}
-        <MdOutlinedField inputId={`payload-field-${pointer}`} label={displayLabel(node, fallbackLabel)} labelContent={outlinedLabel} error={fieldIssues.length > 0} {disabled}>
+        <OutlinedField inputId={`payload-field-${pointer}`} label={displayLabel(node, fallbackLabel)} labelContent={outlinedLabel} error={fieldIssues.length > 0} {disabled}>
           <input data-focus-ring="delegated" class="cfms-native-field"
             id={`payload-field-${pointer}`}
             type="number"
@@ -522,7 +522,7 @@
               else if (Number.isFinite(event.currentTarget.valueAsNumber)) setValue(path, event.currentTarget.valueAsNumber);
             }}
           />
-        </MdOutlinedField>
+        </OutlinedField>
       {:else if node.kind === 'boolean'}
         <select class="cfms-native-field"
           id={`payload-field-${pointer}`}
@@ -630,7 +630,7 @@
           class="initialize-field"
         >{$t('schedules.payloadInitializeArray')}</FluentButton>
       {:else}
-        <MdOutlinedField inputId={`payload-field-${pointer}`} label={displayLabel(node, fallbackLabel)} labelContent={outlinedLabel} error={fieldIssues.length > 0} {disabled}>
+        <OutlinedField inputId={`payload-field-${pointer}`} label={displayLabel(node, fallbackLabel)} labelContent={outlinedLabel} error={fieldIssues.length > 0} {disabled}>
           <input data-focus-ring="delegated"
             id={`payload-field-${pointer}`}
             type={node.kind === 'integer' || node.kind === 'number' ? 'number' : 'text'}
@@ -646,7 +646,7 @@
               setValue(path, node.kind === 'integer' || node.kind === 'number' ? event.currentTarget.valueAsNumber : event.currentTarget.value);
             }}
           />
-        </MdOutlinedField>
+        </OutlinedField>
       {/if}
     {/if}
 

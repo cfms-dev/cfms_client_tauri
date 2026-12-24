@@ -1,8 +1,8 @@
 <script lang="ts">
-  import MdOutlinedField from '#lib/shared/ui/MdOutlinedField.svelte';
-  import { tick } from 'svelte';
+  import OutlinedField from '#lib/shared/ui/OutlinedField.svelte';
   import { _ as t } from 'svelte-i18n';
   import DialogActionButton from '#lib/shared/ui/DialogActionButton.svelte';
+  import DialogAlert from '#lib/shared/ui/DialogAlert.svelte';
   import Icon from '#lib/shared/ui/Icon.svelte';
   import ModalFrame from '#lib/shared/ui/ModalFrame.svelte';
   import ProgressRing from '#lib/shared/ui/ProgressRing.svelte';
@@ -20,11 +20,6 @@
   let displayName = $state('');
   let busy = $state(false);
   let error = $state<string | null>(null);
-  let groupNameInput = $state<HTMLInputElement | null>(null);
-
-  $effect(() => {
-    void tick().then(() => groupNameInput?.focus());
-  });
 
   async function submit() {
     const cleanGroupName = groupName.trim();
@@ -52,6 +47,7 @@
   title={$t('manage.createGroupTitle')}
   maxWidth="max-w-lg"
   closeLabel={$t('common.close')}
+  dismissible={!busy}
   onClose={() => {
     if (!busy) onClose();
   }}
@@ -71,24 +67,23 @@
     </div>
 
     <div class="block">
-      <MdOutlinedField inputId={`${outlinedId}-1`} label={$t('manage.groupNamePrompt')} disabled={busy}>
+      <OutlinedField inputId={`${outlinedId}-1`} label={$t('manage.groupNamePrompt')} disabled={busy}>
         <div data-outlined-content class="relative">
           <span class="absolute left-3 top-1/2 -translate-y-1/2 text-md3-on-surface-variant">
             <Icon name="people" size="18px" />
           </span>
           <input id={`${outlinedId}-1`} data-focus-ring="delegated"
-            bind:this={groupNameInput}
             bind:value={groupName}
             class="cfms-native-field w-full pl-10 pr-3 text-sm text-md3-on-surface transition"
             autocomplete="off"
             disabled={busy}
           />
         </div>
-      </MdOutlinedField>
+      </OutlinedField>
     </div>
 
     <div class="block">
-      <MdOutlinedField inputId={`${outlinedId}-2`} label={$t('manage.displayNamePrompt')} disabled={busy}>
+      <OutlinedField inputId={`${outlinedId}-2`} label={$t('manage.displayNamePrompt')} disabled={busy}>
         <div data-outlined-content class="relative">
           <span class="absolute left-3 top-1/2 -translate-y-1/2 text-md3-on-surface-variant">
             <Icon name="edit" size="18px" />
@@ -101,14 +96,11 @@
             placeholder={groupName || $t('manage.displayNamePrompt')}
           />
         </div>
-      </MdOutlinedField>
+      </OutlinedField>
     </div>
 
     {#if error}
-      <div class="flex items-start gap-2 rounded-lg border border-md3-error/35 bg-md3-error-container/25 p-3 text-sm text-md3-on-error-container">
-        <span class="cfms-icon-text__icon"><Icon name="errorCircle" size="16px" /></span>
-        <p class="min-w-0 break-words">{error}</p>
-      </div>
+      <DialogAlert message={error} />
     {/if}
 
     <div class="flex flex-wrap items-center justify-end gap-2 border-t border-md3-outline/60 pt-4">

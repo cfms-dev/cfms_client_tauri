@@ -6,7 +6,9 @@
   }
   let { variant = 'secondary', class: className = '', children, ...attributes }: Props = $props();
 </script>
-  <FluentButton {...attributes} appearance={variant === 'primary' || variant === 'danger' ? 'primary' : variant === 'tonal' ? 'outline' : 'subtle'}
+  <FluentButton {...attributes}
+    appearance={variant === 'primary' || variant === 'danger' ? 'primary' : variant === 'tonal' ? 'outline' : 'subtle'}
+    tone={variant === 'danger' ? 'danger' : attributes.tone}
     class="dialog-action-button dialog-action-button--{variant} {className}">
     {@render children()}
   </FluentButton>

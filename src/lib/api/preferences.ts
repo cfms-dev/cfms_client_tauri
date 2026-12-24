@@ -45,8 +45,6 @@ export async function setupPreferenceDek(
   return invoke("setup_preference_dek", { currentPassword });
 }
 
-// ---------------------------------------------------------------------------
-
 /** Reload download tasks for the current user from the encrypted persistence file.
  *
  * Returns the number of tasks loaded.  Must be called after login (when

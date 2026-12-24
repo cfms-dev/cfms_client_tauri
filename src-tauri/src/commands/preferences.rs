@@ -23,24 +23,9 @@ pub async fn load_user_preference(
 ) -> Result<serde_json::Value, String> {
     let _auth = state.inner.auth_update.lock().await;
     ensure_account_storage(&state).await?;
-    let user_id = {
-        let u = state.inner.user_id.read().await;
-        u.clone()
-    }
-    .ok_or_else(|| "Not logged in".to_string())?;
-
-    let server_addr = {
-        let a = state.inner.server_address.read().await;
-        a.clone()
-    }
-    .ok_or_else(|| "No server address".to_string())?;
-
-    let server_hash = cfms_core::get_server_hash(&server_addr);
-    let dek = {
-        let d = state.inner.dek.read().await;
-        d.clone()
-    }
-    .ok_or_else(|| {
+    let scope = super::session::active_account_storage_scope(&state).await?;
+    let (server_hash, user_id) = (scope.server_hash, scope.user_id);
+    let dek = scope.dek.ok_or_else(|| {
         "Preference DEK is unavailable; user preferences cannot be loaded".to_string()
     })?;
 

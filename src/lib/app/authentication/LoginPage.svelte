@@ -14,7 +14,7 @@
   import DialogActionButton from "#lib/shared/ui/DialogActionButton.svelte";
   import FluentTextInput from "#lib/shared/ui/FluentTextInput.svelte";
   import FluentButton from "#lib/shared/ui/FluentButton.svelte";
-  import MdOutlinedField from "#lib/shared/ui/MdOutlinedField.svelte";
+  import OutlinedField from "#lib/shared/ui/OutlinedField.svelte";
   import ModalFrame from "#lib/shared/ui/ModalFrame.svelte";
   import CorruptedPreferenceDialog from "#lib/features/authentication/CorruptedPreferenceDialog.svelte";
   import AuthenticationDialog from "#lib/features/authentication/AuthenticationDialog.svelte";
@@ -169,7 +169,7 @@
         <div class="login-credential-content" use:measureCredential>
         {#if workspace.loginMethod === 'password'}
         <div>
-          <MdOutlinedField
+          <OutlinedField
             inputId="password"
             controlSize="large"
             label={$t('login.password')}
@@ -199,12 +199,12 @@
                 aria-label={workspace.passwordVisible ? $t('login.hidePassword') : $t('login.showPassword')}
               >
                 <Icon
-                  name={workspace.passwordVisible ? "eye" : "eye"}
+                  name={workspace.passwordVisible ? "eyeOff" : "eye"}
                   size="18px"
                 />
               </button>
             {/snippet}
-          </MdOutlinedField>
+          </OutlinedField>
           {#if workspace.fieldErrors.password}
             <p id="login-password-error" role="alert" class="text-xs text-md3-error mt-1 ml-1">
               {workspace.fieldErrors.password}

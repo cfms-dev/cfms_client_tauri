@@ -6,11 +6,12 @@
     getDirectoryInfo,
     getDocument,
     loadUserPreference,
+    startDownloadBatch,
     type SearchDirectoryEntry,
     type SearchDocumentEntry,
   } from '#lib/api.ts';
   import { fromStore } from 'svelte/store';
-  import { isAccessDeniedError, serverErrorStatus } from '#lib/api/server-errors.ts';
+  import { isAccessDeniedError, serverErrorStatus } from '#lib/api.ts';
   import JumpResultCard from '#lib/features/files/JumpResultCard.svelte';
   import { resolveJumpResult, type JumpResult } from '#lib/features/files/object-jump.ts';
   import ContextMenu from '#lib/shared/ui/ContextMenu.svelte';
@@ -29,6 +30,7 @@
   } from '#lib/features/files/search-grouping.ts';
   import {
     createSearchPreviewController,
+    handleSearchPreviewKeydown,
   } from '#lib/features/files/search-preview-controller.svelte.ts';
   import {
     createServerSearchController,
@@ -55,7 +57,6 @@
   import { fileShortcutValidationStore } from '#lib/features/files/shortcut-state.svelte.ts';
   import { notificationStore } from '#lib/shared/notifications/notifications.svelte.ts';
   import { serverStateStore } from '#lib/features/connection/connection-state.svelte.ts';
-  import { startDirectoryDownload } from '#lib/features/transfers/directory-download-controller.ts';
   import { formatUserFacingError } from '#lib/shared/errors/user-facing-errors.ts';
   import { isReducedMotionEnabled } from '#lib/shared/appearance.ts';
   import { shortIdentifier } from '#lib/shared/format/identifiers.ts';
@@ -135,7 +136,7 @@
       lockdown: serverStateStore.lockdown,
       permissions: authStore.permissions,
     }),
-    downloadDirectoryItems: startDirectoryDownload,
+    downloadDirectoryItems: startDownloadBatch,
     onStatus: (message) => { notificationStore.success(message); },
     onError: (message) => { notificationStore.error(message); },
     onRefresh: async () => searchView.refresh(),
@@ -396,37 +397,18 @@
     }
 
     if (activeMode === 'search' && canUseServerSearch) {
-      if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && searchPreviewRows.length > 0) {
-        event.preventDefault();
-        previewDismissed = false;
-        const delta = event.key === 'ArrowDown' ? 1 : -1;
-        const start = searchPreviewActiveIndex < 0 ? (delta > 0 ? -1 : 0) : searchPreviewActiveIndex;
-        searchPreviewActiveIndex =
-          (start + delta + searchPreviewRows.length) % searchPreviewRows.length;
-        document
-          .getElementById(`home-search-preview-option-${searchPreviewActiveIndex}`)
-          ?.scrollIntoView({ block: 'nearest' });
-        return;
-      }
-
-      if ((event.key === 'Home' || event.key === 'End') && previewActive && searchPreviewRows.length > 0) {
-        event.preventDefault();
-        searchPreviewActiveIndex = event.key === 'Home' ? 0 : searchPreviewRows.length - 1;
-        document
-          .getElementById(`home-search-preview-option-${searchPreviewActiveIndex}`)
-          ?.scrollIntoView({ block: 'nearest' });
-        return;
-      }
-
-      if (event.key === 'Enter' && previewActive && searchPreviewActiveIndex >= 0) {
-        const row = searchPreviewRows[searchPreviewActiveIndex];
-        if (row) {
-          event.preventDefault();
+      handleSearchPreviewKeydown(event, {
+        rows: searchPreviewRows,
+        activeIndex: searchPreviewActiveIndex,
+        setActiveIndex: (index) => { searchPreviewActiveIndex = index; },
+        previewOpen: previewActive,
+        onOpenPreview: () => { previewDismissed = false; },
+        optionIdPrefix: 'home-search-preview-option',
+        onSelectRow: (row) => {
           if (row.kind === 'directory') void navigateToSearchDirectory(row.directory);
           else void navigateToSearchDocument(row.document);
-          return;
-        }
-      }
+        },
+      });
     }
   }
 

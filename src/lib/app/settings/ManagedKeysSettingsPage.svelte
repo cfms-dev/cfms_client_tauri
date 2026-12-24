@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import { _ as t } from 'svelte-i18n';
   import {
     deleteManagedAuthKeys,
@@ -26,10 +26,12 @@
   import { serverStateStore } from '#lib/features/connection/connection-state.svelte.ts';
   import { formatDate } from '#lib/shared/format/values.ts';
   import { notificationStore } from '#lib/shared/notifications/notifications.svelte.ts';
+  import { createKeyedCopyFeedback } from '#lib/shared/ui/copy-feedback.svelte.ts';
   import DialogActionButton from '#lib/shared/ui/DialogActionButton.svelte';
   import Icon from '#lib/shared/ui/Icon.svelte';
   import type { IconName } from '#lib/shared/ui/icons.ts';
-  import MdCheckbox from '#lib/shared/ui/MdCheckbox.svelte';
+  import { focusRovingItem } from '#lib/shared/ui/keyboard.ts';
+  import FluentCheckbox from '#lib/shared/ui/FluentCheckbox.svelte';
   import ProgressRing from '#lib/shared/ui/ProgressRing.svelte';
   import SettingsPageHeader from '#lib/shared/ui/SettingsPageHeader.svelte';
 
@@ -42,7 +44,12 @@
   let activeFilter = $state<ManagedKeyFilter>('all');
   let selectedIds = $state<Set<string>>(new Set());
   let pendingDeleteKeys = $state<ManagedKeyItem[]>([]);
-  let copiedKeyId = $state<string | null>(null);
+  const copyFeedback = createKeyedCopyFeedback<string>({
+    durationMs: 2000,
+    errorMessage: () => $t('settings.managedKeys.publicKeyCopyFailed'),
+  });
+  const copiedKeyId = $derived(copyFeedback.copiedKey);
+  onDestroy(() => copyFeedback.dispose());
   let loadSeq = 0;
 
   const allItems = $derived.by<ManagedKeyItem[]>(() => {
@@ -297,31 +304,16 @@
 
   async function copyPublicKey(item: ManagedKeyItem) {
     if (!item.publicKey) return;
-    try {
-      await navigator.clipboard.writeText(item.publicKey);
-      copiedKeyId = item.keyId;
+    if (await copyFeedback.copy(item.keyId, item.publicKey)) {
       notificationStore.success($t('settings.managedKeys.publicKeyCopied'));
-      window.setTimeout(() => {
-        if (copiedKeyId === item.keyId) copiedKeyId = null;
-      }, 2000);
-    } catch {
-      notificationStore.error($t('settings.managedKeys.publicKeyCopyFailed'));
     }
   }
 
-  function handleFilterKeydown(event: KeyboardEvent, currentIndex: number) {
-    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-    event.preventDefault();
-    const total = visibleFilters.length;
-    let nextIndex = currentIndex;
-    if (event.key === 'Home') nextIndex = 0;
-    else if (event.key === 'End') nextIndex = total - 1;
-    else if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % total;
-    else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + total) % total;
-    const nextFilter = visibleFilters[nextIndex];
-    if (!nextFilter) return;
-    activeFilter = nextFilter.id;
-    document.getElementById(`managed-keys-tab-${nextFilter.id}`)?.focus();
+  function handleFilterKeydown(event: KeyboardEvent) {
+    const container = (event.currentTarget as HTMLElement | null)?.parentElement;
+    if (!container) return;
+    const next = focusRovingItem(event, container, { selector: '[role="tab"]', orientation: 'horizontal' });
+    next?.click();
   }
 </script>
 
@@ -437,7 +429,7 @@
           role="tablist"
           aria-label={$t('settings.managedKeys.filterLabel')}
         >
-          {#each visibleFilters as filter, index (filter.id)}
+          {#each visibleFilters as filter (filter.id)}
             <button
               id={`managed-keys-tab-${filter.id}`}
               type="button"
@@ -445,7 +437,7 @@
               aria-selected={activeFilter === filter.id}
               tabindex={activeFilter === filter.id ? 0 : -1}
               onclick={() => { activeFilter = filter.id; }}
-              onkeydown={(event) => handleFilterKeydown(event, index)}
+              onkeydown={handleFilterKeydown}
             >
               <span>{$t(`settings.managedKeys.filters.${filter.id}`)}</span>
               <span class="managed-keys-tab-count">{filter.count}</span>
@@ -456,7 +448,7 @@
         <div class="managed-keys-toolbar">
           <div class="managed-keys-toolbar__selection">
             <label class="managed-keys-select-all">
-              <MdCheckbox
+              <FluentCheckbox
                 checked={allVisibleSelected}
                 indeterminate={someVisibleSelected}
                 disabled={visibleItems.length === 0 || deleting}
@@ -516,7 +508,7 @@
               <li class="managed-key-row" class:managed-key-row--selected={checked}>
                 <div class="managed-key-row__top">
                   <div class="managed-key-row__select">
-                    <MdCheckbox
+                    <FluentCheckbox
                       {checked}
                       disabled={deleting}
                       ariaLabel={$t('settings.managedKeys.selectItem', { values: { name: itemTitle(item) } })}

@@ -6,7 +6,7 @@
   import { getSetting, setSetting } from '#lib/api.ts';
   import { appUpdateState } from '#lib/features/updates/app-update-state.svelte.ts';
   import { formatUpdatePauseDate } from '#lib/features/updates/update-notifications.ts';
-  import type { UpdateChannel } from '#lib/api/updates.ts';
+  import type { UpdateChannel } from '#lib/api.ts';
   import {
     ACTIVE_UPDATE_CHECK_PAUSE,
     createUpdateCheckPause,
@@ -31,11 +31,10 @@
 
   let channel = $state<UpdateChannel>('stable');
   let loading = $state(true);
-  let error = $state<string | null>(null);
   const autoSave = createAutoSave({
     onError: (message) => {
       channel = appUpdateState.channel;
-      error = message;
+      notificationStore.error(message);
     },
   });
 
@@ -51,12 +50,6 @@
     return $t('settings.updates.automaticChecksActive');
   });
 
-  $effect(() => {
-    if (!error) return;
-    notificationStore.error(error);
-    error = null;
-  });
-
   onMount(async () => {
     try {
       const [saved] = await Promise.all([
@@ -70,7 +63,7 @@
         channel = appUpdateState.channel;
       }
     } catch (err) {
-      error = formatUserFacingError(err);
+      notificationStore.error(formatUserFacingError(err));
     } finally {
       loading = false;
     }
@@ -79,7 +72,6 @@
   function applyChannel(nextChannel: UpdateChannel) {
     if (loading || autoSave.saving || nextChannel === channel) return;
     channel = nextChannel;
-    error = null;
     void autoSave.run(async () => {
       await setSetting('update_channel', nextChannel);
       appUpdateState.setChannel(nextChannel);

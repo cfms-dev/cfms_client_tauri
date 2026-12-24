@@ -1,6 +1,5 @@
-import { get } from 'svelte/store';
-import { _ as t } from 'svelte-i18n';
-import { serverAvailability, serverErrorMessage } from '#lib/api/server-errors.ts';
+import { serverAvailability, serverErrorMessage } from '#lib/api.ts';
+import { translate } from '#lib/shared/i18n/translate.ts';
 
 const transferErrors: Record<string, string> = {
   'Upload was interrupted when the application closed': 'tasks.errors.previousSessionIncomplete',
@@ -17,25 +16,24 @@ const transferErrors: Record<string, string> = {
 /** Format a server error for UI display using the active application locale. */
 export function formatUserFacingError(error: unknown): string {
   const message = serverErrorMessage(error);
-  if (message.includes('certificate_revoked')) return get(t)('settings.connection.crlState.revoked');
-  if (message.includes('crl_invalid_hosts')) return get(t)('settings.connection.crlAllowedHostsInvalid');
+  if (message.includes('certificate_revoked')) return translate('settings.connection.crlState.revoked');
+  if (message.includes('crl_invalid_hosts')) return translate('settings.connection.crlAllowedHostsInvalid');
   const transferKey = transferErrors[message];
-  if (transferKey) return get(t)(transferKey);
+  if (transferKey) return translate(transferKey);
   const availability = serverAvailability(error);
   if (!availability) return message;
 
-  const translate = get(t);
   if (availability.kind === 'rate_limited') {
     return availability.retryAfterSeconds === null
       ? translate('common.tooManyRequests')
       : translate('common.tooManyRequestsRetry', {
-          values: { seconds: availability.retryAfterSeconds },
+          seconds: availability.retryAfterSeconds,
         });
   }
 
   return availability.retryAfterSeconds === null
     ? translate('common.serverBusy')
     : translate('common.serverBusyRetry', {
-        values: { seconds: availability.retryAfterSeconds },
+        seconds: availability.retryAfterSeconds,
       });
 }

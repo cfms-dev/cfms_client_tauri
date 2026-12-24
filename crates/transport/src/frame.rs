@@ -16,7 +16,7 @@
 use cfms_core::Result;
 
 /// Size of the fixed frame header on the wire.
-pub const HEADER_SIZE: usize = cfms_core::constants::FRAME_HEADER_LEN; // 5
+const HEADER_SIZE: usize = cfms_core::constants::FRAME_HEADER_LEN; // 5
 
 /// Frame kind tags sent as the 5th byte of the header.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -17,6 +17,7 @@
     type PermissionEntryFilter,
     type StartMode,
   } from '#lib/features/access/permission-entries.ts';
+  import { isReducedMotionEnabled } from '#lib/shared/appearance.ts';
   import { formatUserFacingError } from '#lib/shared/errors/user-facing-errors.ts';
   import DialogActionButton from '#lib/shared/ui/DialogActionButton.svelte';
   import Icon from '#lib/shared/ui/Icon.svelte';
@@ -215,7 +216,7 @@
     await tick();
     const editor = document.querySelector<HTMLElement>('.entry-editor-pane');
     if (typeof editor?.scrollIntoView !== 'function') return;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reducedMotion = isReducedMotionEnabled();
     editor.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
   }
 

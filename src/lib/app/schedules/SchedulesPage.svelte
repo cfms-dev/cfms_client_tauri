@@ -28,9 +28,9 @@ FORM: Grounded structure 7/7, a control-room ledger with persistent inspector; s
 import { notificationStore } from "#lib/shared/notifications/notifications.svelte.ts";
 import { serverStateStore } from "#lib/features/connection/connection-state.svelte.ts";
   import { formatUserFacingError } from '#lib/shared/errors/user-facing-errors.ts';
-  import { formatUnixTimestamp } from '#lib/shared/format/date-time.ts';
+  import { formatDateTime, formatUnixTimestamp } from '#lib/shared/format/date-time.ts';
   import Icon from '#lib/shared/ui/Icon.svelte';
-  import MdSwitch from '#lib/shared/ui/MdSwitch.svelte';
+  import FluentSwitch from '#lib/shared/ui/FluentSwitch.svelte';
   import ProgressRing from '#lib/shared/ui/ProgressRing.svelte';
   import ScheduleEditor from '#lib/features/schedules/ScheduleEditor.svelte';
 
@@ -329,12 +329,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
 
   function formatIsoDate(value: unknown): string {
     if (typeof value !== 'string') return $t('schedules.notScheduled');
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return $t('schedules.notScheduled');
-    return new Intl.DateTimeFormat(undefined, {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    }).format(date);
+    return formatDateTime(value) || $t('schedules.notScheduled');
   }
 
   function triggerSummary(schedule: Schedule): string {
@@ -501,7 +496,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
                 {#if canManage && schedule.status !== 'deleted'}
                   <div class="row-actions">
                     {#if schedule.status === 'active'}
-                      <MdSwitch
+                      <FluentSwitch
                         checked={schedule.enabled}
                         disabled={rowBusyId === schedule.id || editorMode !== null || !canToggle(schedule)}
                         ariaLabel={$t('schedules.toggleEnabled', { values: { task: schedule.task_name } })}

@@ -18,7 +18,7 @@ use webpki::{
     CertRevocationList, EndEntityCert, ExpirationPolicy, KeyUsage, RevocationOptionsBuilder,
     UnknownStatusPolicy,
 };
-use x509_parser::extensions::{DistributionPointName, GeneralName, ParsedExtension};
+use x509_parser::extensions::ParsedExtension;
 use x509_parser::prelude::{FromDer, X509Certificate};
 use x509_parser::revocation_list::CertificateRevocationList;
 use x509_parser::x509::SubjectPublicKeyInfo;
@@ -612,21 +612,12 @@ fn distribution_points(der: &[u8]) -> Vec<url::Url> {
         return vec![];
     };
     let mut urls = Vec::new();
-    for extension in cert.extensions() {
-        if let ParsedExtension::CRLDistributionPoints(points) = extension.parsed_extension() {
-            for point in &points.points {
-                if let Some(DistributionPointName::FullName(names)) = &point.distribution_point {
-                    for name in names {
-                        if let GeneralName::URI(uri) = name
-                            && let Ok(url) = url::Url::parse(uri)
-                            && !urls.contains(&url)
-                            && urls.len() < 8
-                        {
-                            urls.push(url);
-                        }
-                    }
-                }
-            }
+    for uri in crate::certificate::extract_crl_distribution_points(&cert) {
+        if let Ok(url) = url::Url::parse(&uri)
+            && !urls.contains(&url)
+            && urls.len() < 8
+        {
+            urls.push(url);
         }
     }
     urls

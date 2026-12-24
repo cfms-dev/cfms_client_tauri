@@ -27,7 +27,7 @@
 }
 
 /* The composite owns the border box. End actions span that full height just
- * like MdOutlinedField's end region, without adding to the row's height. */
+ * like OutlinedField's end region, without adding to the row's height. */
 :root .cfms-input-composite {
   box-sizing: border-box;
   block-size: var(--cfms-control-height-medium);
@@ -436,7 +436,6 @@
 }
 .settings-status-pill--success { color: var(--colorStatusSuccessForeground1); }
 .settings-status-pill--warning { color: var(--colorStatusWarningForeground2); }
-.settings-status-pill--brand { color: var(--colorBrandForeground1); }
 .workspace-page [role="tablist"] { min-inline-size: 0; overflow-x: auto; overscroll-behavior-inline: contain; }
 .workspace-page [role="tablist"] > [role="tab"] { flex-shrink: 0; }
 

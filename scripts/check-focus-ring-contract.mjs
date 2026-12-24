@@ -1,6 +1,7 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { extname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { listFiles } from './lib/source-utils.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const SOURCE_ROOT = resolve(ROOT, 'src');
@@ -13,16 +14,7 @@ function lineNumberAt(source, index) {
 }
 
 function listSourceFiles(directory) {
-  const files = [];
-  for (const entry of readdirSync(directory, { withFileTypes: true })) {
-    const path = resolve(directory, entry.name);
-    if (entry.isDirectory()) {
-      files.push(...listSourceFiles(path));
-    } else if (SOURCE_EXTENSIONS.has(extname(entry.name))) {
-      files.push(path);
-    }
-  }
-  return files;
+  return listFiles(directory, { extensions: SOURCE_EXTENSIONS });
 }
 
 function focusPaintProperties(declarations) {

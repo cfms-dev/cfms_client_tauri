@@ -1,10 +1,9 @@
 import { untrack } from 'svelte';
-import { get } from 'svelte/store';
-import { _ as t } from 'svelte-i18n';
 import { listServerSettings, getServerSettings, updateServerSettings, getServerState, getAuthStatus, getUserInfo, serverErrorStatus, type ServerSettingDefinition, type ServerSettingsValues } from '#lib/api.ts';
 import { authStore } from '#lib/features/authentication/auth-state.svelte.ts';
 import { serverStateStore } from '#lib/features/connection/connection-state.svelte.ts';
 import { dialogStore } from '#lib/shared/ui/dialogs.svelte.ts';
+import { translate } from '#lib/shared/i18n/translate.ts';
 import { notificationStore } from '#lib/shared/notifications/notifications.svelte.ts';
 import { formatUserFacingError } from '#lib/shared/errors/user-facing-errors.ts';
 import { parseSetting, settingChanges } from './server-settings';
@@ -17,7 +16,6 @@ interface NamespaceState {
   needsReload: boolean;
 }
 
-const translate = (key: string, values?: Record<string, string | number>) => get(t)(key, { values });
 const compare = (left: string, right: string) => left < right ? -1 : left > right ? 1 : 0;
 
 export function createServerSettingsWorkspace() {

@@ -119,24 +119,21 @@ impl GithubCredentialState {
         self.control.lock().unwrap().generation
     }
 
-    pub async fn save(&self, token: String) -> Result<(), String> {
-        let token = Zeroizing::new(token);
-        let token = Zeroizing::new(token.trim().to_owned());
-        if token.is_empty() || token.len() > MAX_TOKEN_LEN || token.chars().any(char::is_control) {
-            return Err("Enter a valid GitHub personal access token.".into());
-        }
+    async fn run_mutation(
+        &self,
+        check_reset: bool,
+        mutate: impl FnOnce(&dyn CredentialBackend) -> Result<(), String> + Send + 'static,
+    ) -> Result<(), String> {
         let backend = Arc::clone(&self.backend);
         let operation_lock = Arc::clone(&self.operation_lock);
         let control = Arc::clone(&self.control);
         let resetting = Arc::clone(&self.resetting);
         tokio::task::spawn_blocking(move || {
             let _operation = operation_lock.lock().unwrap();
-            if resetting.load(Ordering::SeqCst) {
+            if check_reset && resetting.load(Ordering::SeqCst) {
                 return Err("A local data reset is in progress.".to_owned());
             }
-            backend
-                .save(&token)
-                .map_err(|()| STORAGE_UNAVAILABLE.to_string())?;
+            mutate(backend.as_ref())?;
             let mut control = control.lock().unwrap();
             control.generation = control.generation.wrapping_add(1);
             control.needs_attention = false;
@@ -146,26 +143,27 @@ impl GithubCredentialState {
         .map_err(|_| STORAGE_UNAVAILABLE.to_string())?
     }
 
-    pub async fn delete(&self) -> Result<(), String> {
-        let backend = Arc::clone(&self.backend);
-        let operation_lock = Arc::clone(&self.operation_lock);
-        let control = Arc::clone(&self.control);
-        let resetting = Arc::clone(&self.resetting);
-        tokio::task::spawn_blocking(move || {
-            let _operation = operation_lock.lock().unwrap();
-            if resetting.load(Ordering::SeqCst) {
-                return Err("A local data reset is in progress.".to_owned());
-            }
+    pub async fn save(&self, token: String) -> Result<(), String> {
+        let token = Zeroizing::new(token);
+        let token = Zeroizing::new(token.trim().to_owned());
+        if token.is_empty() || token.len() > MAX_TOKEN_LEN || token.chars().any(char::is_control) {
+            return Err("Enter a valid GitHub personal access token.".into());
+        }
+        self.run_mutation(true, move |backend| {
             backend
-                .delete()
-                .map_err(|()| STORAGE_UNAVAILABLE.to_string())?;
-            let mut control = control.lock().unwrap();
-            control.generation = control.generation.wrapping_add(1);
-            control.needs_attention = false;
-            Ok(())
+                .save(&token)
+                .map_err(|()| STORAGE_UNAVAILABLE.to_string())
         })
         .await
-        .map_err(|_| STORAGE_UNAVAILABLE.to_string())?
+    }
+
+    pub async fn delete(&self) -> Result<(), String> {
+        self.run_mutation(true, |backend| {
+            backend
+                .delete()
+                .map_err(|()| STORAGE_UNAVAILABLE.to_string())
+        })
+        .await
     }
 
     async fn read(&self) -> Result<StoredCredential, ()> {
@@ -188,19 +186,7 @@ impl GithubCredentialState {
     }
 
     pub async fn delete_for_reset(&self) -> Result<(), String> {
-        let backend = Arc::clone(&self.backend);
-        let operation_lock = Arc::clone(&self.operation_lock);
-        let control = Arc::clone(&self.control);
-        tokio::task::spawn_blocking(move || {
-            let _operation = operation_lock.lock().unwrap();
-            clear_backend_for_reset(backend.as_ref())?;
-            let mut control = control.lock().unwrap();
-            control.generation = control.generation.wrapping_add(1);
-            control.needs_attention = false;
-            Ok(())
-        })
-        .await
-        .map_err(|_| STORAGE_UNAVAILABLE.to_string())?
+        self.run_mutation(false, clear_backend_for_reset).await
     }
 }
 

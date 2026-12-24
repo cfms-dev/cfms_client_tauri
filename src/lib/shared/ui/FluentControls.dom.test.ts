@@ -2,11 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import type { Switch, TextInput } from '@fluentui/web-components';
-import MdSwitch from '#lib/shared/ui/MdSwitch.svelte';
-import MdCheckbox from '#lib/shared/ui/MdCheckbox.svelte';
+import FluentSwitch from '#lib/shared/ui/FluentSwitch.svelte';
+import FluentCheckbox from '#lib/shared/ui/FluentCheckbox.svelte';
 import FluentButton from '#lib/shared/ui/FluentButton.svelte';
 import FluentTextInput from '#lib/shared/ui/FluentTextInput.svelte';
-import MdOutlinedField from '#lib/shared/ui/MdOutlinedField.svelte';
+import OutlinedField from '#lib/shared/ui/OutlinedField.svelte';
 
 afterEach(() => { cleanup(); document.body.innerHTML = ''; });
 const children = createRawSnippet(() => ({ render: () => '<span>Continue</span>' }));
@@ -19,7 +19,7 @@ describe('Svelte / Fluent interoperability', () => {
     document.body.append(form);
     const submit = vi.fn((event: Event) => event.preventDefault());
     form.addEventListener('submit', submit);
-    const view = render(MdOutlinedField, { target: form, props: { inputId: 'password-with-end', label: 'Password', children: input, end } });
+    const view = render(OutlinedField, { target: form, props: { inputId: 'password-with-end', label: 'Password', children: input, end } });
     const control = screen.getByLabelText('Password') as HTMLInputElement;
     expect(control.labels).toHaveLength(1);
     expect(control.type).toBe('password');
@@ -34,7 +34,7 @@ describe('Svelte / Fluent interoperability', () => {
 
   it('associates the notched label with a native input without naming it twice', () => {
     const input = createRawSnippet(() => ({ render: () => '<input id="native-password" type="password" data-focus-ring="delegated" />' }));
-    const view = render(MdOutlinedField, { inputId: 'native-password', label: 'Password', children: input });
+    const view = render(OutlinedField, { inputId: 'native-password', label: 'Password', children: input });
     const control = screen.getByLabelText('Password') as HTMLInputElement;
     expect(control.labels).toHaveLength(1);
     expect(control.labels?.[0].htmlFor).toBe(control.id);
@@ -59,7 +59,7 @@ describe('Svelte / Fluent interoperability', () => {
   it('retains rich required labels and native multiline semantics', () => {
     const labelContent = createRawSnippet(() => ({ render: () => '<span>Reason <span aria-label="required">*</span></span>' }));
     const textarea = createRawSnippet(() => ({ render: () => '<textarea id="reason-field" data-focus-ring="delegated" rows="3" maxlength="1024"></textarea>' }));
-    const view = render(MdOutlinedField, { inputId: 'reason-field', label: 'Reason', labelContent, children: textarea, error: true });
+    const view = render(OutlinedField, { inputId: 'reason-field', label: 'Reason', labelContent, children: textarea, error: true });
     const control = screen.getByRole('textbox', { name: /Reason/ }) as HTMLTextAreaElement;
     expect(control.labels).toHaveLength(1);
     expect(control.rows).toBe(3);
@@ -82,7 +82,7 @@ describe('Svelte / Fluent interoperability', () => {
 
   it('keeps native and Fluent field density explicit when the requested size changes', async () => {
     const native = createRawSnippet(() => ({ render: () => '<input id="sized-native" data-focus-ring="delegated" />' }));
-    const nativeView = render(MdOutlinedField, { inputId: 'sized-native', label: 'Native', children: native });
+    const nativeView = render(OutlinedField, { inputId: 'sized-native', label: 'Native', children: native });
     expect(screen.getByLabelText('Native').closest('.cfms-field')?.getAttribute('data-control-size')).toBe('medium');
     await nativeView.rerender({ inputId: 'sized-native', label: 'Native', children: native, controlSize: 'large' });
     expect(screen.getByLabelText('Native').closest('.cfms-field')?.getAttribute('data-control-size')).toBe('large');
@@ -107,7 +107,7 @@ describe('Svelte / Fluent interoperability', () => {
 
   it('keeps a switch disabled on first connection, then synchronizes a user change', async () => {
     const onChange = vi.fn();
-    const view = render(MdSwitch, { checked: true, disabled: true, ariaLabel: 'Secure transport', onChange });
+    const view = render(FluentSwitch, { checked: true, disabled: true, ariaLabel: 'Secure transport', onChange });
     const control = screen.getByRole('switch', { name: 'Secure transport' }) as Switch;
     expect(customElements.get('fluent-switch')).toBeDefined();
     expect(control.disabled).toBe(true);
@@ -121,7 +121,7 @@ describe('Svelte / Fluent interoperability', () => {
 
   it('toggles the official checkbox from the keyboard', async () => {
     const onChange = vi.fn();
-    render(MdCheckbox, { ariaLabel: 'Remember', onChange });
+    render(FluentCheckbox, { ariaLabel: 'Remember', onChange });
     const control = screen.getByRole('checkbox', { name: 'Remember' });
     await fireEvent.keyDown(control, { key: ' ' });
     await fireEvent.keyUp(control, { key: ' ' });

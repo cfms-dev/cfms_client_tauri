@@ -2,12 +2,10 @@ import { afterNavigate, goto } from '$app/navigation';
 import {
   getRootBackButtonBehavior,
   type RootBackButtonBehavior,
-} from '#lib/api/settings.ts';
-import { moveAppToBackground, exitAppAfterLauncherTransition } from '#lib/api/mobile.ts';
+} from '#lib/api.ts';
+import { moveAppToBackground, exitAppAfterLauncherTransition } from '#lib/api.ts';
 import { appLockStore } from '#lib/features/settings/app-lock.svelte.ts';
 import { authStore } from "#lib/features/authentication/auth-state.svelte.ts";
-
-export type { RootBackButtonBehavior } from '#lib/api/settings.ts';
 
 const HOME_ROOT_ROUTES = new Set([
   '/home/overview',

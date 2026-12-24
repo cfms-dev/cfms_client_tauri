@@ -80,7 +80,7 @@ import { notificationStore, type NotificationEntry } from "#lib/shared/notificat
   });
 
   $effect(() => {
-    const count = stackEntries.length;
+    stackEntries.length;
     const element = hostEl;
     if (!element) return;
     let previousHeight = element.clientHeight;
@@ -93,8 +93,6 @@ import { notificationStore, type NotificationEntry } from "#lib/shared/notificat
       }
       previousHeight = element.clientHeight;
       previousScrollHeight = element.scrollHeight;
-      const rect = element.getBoundingClientRect();
-      chromeStore.setSnackbarStackHeight(count ? rect.height + window.innerHeight - rect.bottom : 0);
     };
     updateHeight();
     if (typeof ResizeObserver === 'undefined') return;
@@ -113,7 +111,6 @@ import { notificationStore, type NotificationEntry } from "#lib/shared/notificat
   onDestroy(() => {
     for (const state of timers.values()) window.clearTimeout(state.timer);
     timers.clear();
-    chromeStore.setSnackbarStackHeight(0);
   });
 
   function resumeTimer(state: TimerState) {

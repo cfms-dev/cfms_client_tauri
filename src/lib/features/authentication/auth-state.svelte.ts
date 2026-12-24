@@ -1,4 +1,4 @@
-import type { AuthStatus } from "#lib/api/types.ts";
+import type { AuthStatus } from "#lib/api.ts";
 import { downloadStore } from "#lib/features/transfers/download-state.svelte.ts";
 import { uploadStore } from "#lib/features/transfers/upload-state.svelte.ts";
 

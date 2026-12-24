@@ -1,7 +1,8 @@
-import { readFileSync, readdirSync } from 'node:fs';
-import { extname, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { TEST_FILE_PATTERN, listFiles } from './lib/source-utils.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 
@@ -16,10 +17,6 @@ const BACKEND_CATALOGS = [
 ];
 
 const SOURCE_EXTENSIONS = new Set(['.js', '.mjs', '.rs', '.svelte', '.ts']);
-const IGNORED_SOURCE_NAMES = [
-  /(?:^|\.)test\.[^.]+$/,
-  /(?:^|\.)spec\.[^.]+$/,
-];
 const WARN_ONLY_LIST_LIMIT = 20;
 
 function unwrapExpression(node) {
@@ -145,18 +142,10 @@ export function isTranslationKeyUsed(key, facts) {
 }
 
 function listSourceFiles(directory) {
-  const files = [];
-  for (const entry of readdirSync(directory, { withFileTypes: true })) {
-    const path = resolve(directory, entry.name);
-    if (entry.isDirectory()) {
-      files.push(...listSourceFiles(path));
-      continue;
-    }
-    if (!SOURCE_EXTENSIONS.has(extname(entry.name))) continue;
-    if (IGNORED_SOURCE_NAMES.some((pattern) => pattern.test(entry.name))) continue;
-    files.push(path);
-  }
-  return files;
+  return listFiles(directory, {
+    extensions: SOURCE_EXTENSIONS,
+    ignore: (_fullPath, name) => TEST_FILE_PATTERN.test(name),
+  });
 }
 
 function loadCatalogs(catalogs, parser) {

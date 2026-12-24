@@ -81,7 +81,6 @@ afterEach(() => {
   stopEventListeners();
   eventCallbacks.clear();
   downloadStore.tasks.clear();
-  downloadStore.activeBadgeCount = 0;
   uploadStore.clear();
   notificationStore.clear();
   vi.restoreAllMocks();
@@ -218,6 +217,6 @@ describe('download replacement events', () => {
     expect(downloadStore.tasks.has('stale-task')).toBe(false);
     expect(downloadStore.tasks.get('fresh-task')).toEqual(replacement);
     expect(downloadStore.tasks.size).toBe(1);
-    expect(downloadStore.activeBadgeCount).toBe(1);
+    expect(downloadStore.activeTasks).toHaveLength(1);
   });
 });

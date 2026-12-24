@@ -3,7 +3,7 @@
   import type { TextInput } from '@fluentui/web-components';
   import { tick, type Snippet } from 'svelte';
   import { disabledAttribute } from '#lib/shared/fluent/control.ts';
-  import MdOutlinedField from '#lib/shared/ui/MdOutlinedField.svelte';
+  import OutlinedField from '#lib/shared/ui/OutlinedField.svelte';
 
   // Only non-sensitive types: this component reflects its value into attributes.
   interface Props {
@@ -79,7 +79,7 @@
   }
 </script>
 
-<MdOutlinedField inputId={id} {label} error={invalid} {disabled} {controlSize} end={fieldEnd}>
+<OutlinedField inputId={id} {label} error={invalid} {disabled} {controlSize} end={fieldEnd}>
   <fluent-text-input
     bind:this={element}
     use:forwardKeydown
@@ -102,7 +102,7 @@
     {#if start}<span slot="start">{@render start()}</span>{/if}
     {#if end}<span slot="end">{@render end()}</span>{/if}
   </fluent-text-input>
-</MdOutlinedField>
+</OutlinedField>
 
 <style>
   .cfms-text-input { display: block; inline-size: 100%; max-inline-size: none; }

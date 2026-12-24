@@ -160,7 +160,7 @@
           </p>
         </div>
         {#if onRefresh}
-          <FluentButton data-fluent-owner="lib-components-manage-list-editor-dialog"
+          <FluentButton
             type="button"
             title={$t('common.refresh')}
             disabled={loading || saving}
@@ -202,7 +202,7 @@
               bind:value={customValue}
               disabled={loading || saving}
             />
-            <FluentButton data-fluent-owner="lib-components-manage-list-editor-dialog"
+            <FluentButton
               type="submit"
               disabled={loading || saving || !customValue.trim()}
               title={$t('common.add')}
@@ -238,7 +238,7 @@
       {:else}
         <div class="cfms-list-rows overflow-hidden rounded-lg border border-md3-outline">
           {#each visibleItems as item (item.id)}
-            <FluentButton data-fluent-owner="lib-components-manage-list-editor-dialog"
+            <FluentButton
               type="button"
               disabled={saving}
               aria-pressed={selectedSet.has(item.id)}

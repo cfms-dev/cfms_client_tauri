@@ -46,14 +46,14 @@ impl std::fmt::Debug for SecretString {
 }
 
 /// Zeroizing byte storage with redacted debug output.
-pub struct SecretBytes(Zeroizing<Vec<u8>>);
+pub(crate) struct SecretBytes(Zeroizing<Vec<u8>>);
 
 impl SecretBytes {
-    pub fn new(value: Vec<u8>) -> Self {
+    pub(crate) fn new(value: Vec<u8>) -> Self {
         Self(Zeroizing::new(value))
     }
 
-    pub fn into_zeroizing(self) -> Zeroizing<Vec<u8>> {
+    pub(crate) fn into_zeroizing(self) -> Zeroizing<Vec<u8>> {
         self.0
     }
 }
@@ -104,7 +104,7 @@ struct ActionRequest<'a> {
 
 /// Serialize an authenticated action without first duplicating the token into
 /// a `serde_json::Value`. The returned byte buffer is zeroized on drop.
-pub fn encode_action_request(
+pub(crate) fn encode_action_request(
     action: &str,
     data: serde_json::Value,
     username: &str,

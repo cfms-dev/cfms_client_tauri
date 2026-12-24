@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { updateNotificationReporter } from '#lib/features/updates/update-notifications.ts';
 import { floatingProgressStore } from "#lib/shared/notifications/progress.svelte.ts";
-import type { UpdateProgressSnapshot } from '#lib/api/updates.ts';
+import type { UpdateProgressSnapshot } from '#lib/api.ts';
 
 vi.mock('@tauri-apps/plugin-os', () => ({ platform: () => 'windows' }));
 vi.mock('$app/env', () => ({ browser: true }));

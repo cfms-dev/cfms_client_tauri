@@ -290,7 +290,7 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
     const scopeKey = `${serverStateStore.remoteAddress ?? 'local'}:${authStore.userId}`;
     void appLockStore.init(scopeKey);
     void screenProtectionStore.init(scopeKey);
-    void uploadStore.initConcurrency(scopeKey);
+    uploadStore.syncScope(scopeKey);
   });
 
   $effect(() => {

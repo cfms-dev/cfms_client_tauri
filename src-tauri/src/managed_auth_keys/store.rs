@@ -1,7 +1,5 @@
 //! Atomic JSON index persistence and server/user-scoped queries for managed keys.
-use super::types::{
-    ManagedKeyBackend, ManagedKeyRecord, ManagedKeySummary, display_server_address,
-};
+use super::types::{ManagedKeyRecord, ManagedKeySummary, display_server_address};
 use serde::Deserialize;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -11,22 +9,10 @@ const INDEX_FILENAME: &str = "managed-auth-keys.json";
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct StoredManagedKeyRecord {
-    key_id: String,
-    backend: ManagedKeyBackend,
-    hardware_backed: bool,
-    algorithm: String,
-    fingerprint: String,
-    public_key: String,
-    label: Option<String>,
-    server_hash: String,
-    server_address: String,
-    user_id: String,
-    #[serde(default)]
-    username_hash: Option<String>,
+    #[serde(flatten)]
+    record: ManagedKeyRecord,
     #[serde(default, rename = "username")]
     legacy_username: Option<String>,
-    credential_id: Option<String>,
-    created_at: u64,
 }
 
 /// Path-scoped persistence store for managed key metadata records.
@@ -55,35 +41,20 @@ impl ManagedKeyIndex {
             serde_json::from_slice(&bytes).map_err(|_| crate::secure_store::UNAVAILABLE)?;
         let mut needs_migration = false;
         let mut records = Vec::with_capacity(stored_records.len());
-        for stored in stored_records {
+        for mut stored in stored_records {
             if stored.legacy_username.is_some() {
                 needs_migration = true;
             }
-            let username_hash = match stored.username_hash.filter(|hash| !hash.trim().is_empty()) {
-                Some(hash) => hash,
-                None => match stored.legacy_username {
+            if stored.record.username_hash.trim().is_empty() {
+                stored.record.username_hash = match stored.legacy_username {
                     Some(legacy) => {
                         needs_migration = true;
                         cfms_crypto::hash_username(&legacy)
                     }
                     None => String::new(),
-                },
-            };
-            records.push(ManagedKeyRecord {
-                key_id: stored.key_id,
-                backend: stored.backend,
-                hardware_backed: stored.hardware_backed,
-                algorithm: stored.algorithm,
-                fingerprint: stored.fingerprint,
-                public_key: stored.public_key,
-                label: stored.label,
-                server_hash: stored.server_hash,
-                server_address: stored.server_address,
-                user_id: stored.user_id,
-                username_hash,
-                credential_id: stored.credential_id,
-                created_at: stored.created_at,
-            });
+                };
+            }
+            records.push(stored.record);
         }
         if needs_migration && let Err(err) = self.write_records(&records) {
             tracing::warn!("Failed to persist migrated managed auth key index: {err}");

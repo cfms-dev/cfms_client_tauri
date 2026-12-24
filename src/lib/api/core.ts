@@ -35,5 +35,3 @@ export async function getAndroidPasskey(
 ): Promise<AndroidPasskeyAssertion> {
   return invoke("android_get_passkey", { requestJson });
 }
-
-// ---------------------------------------------------------------------------

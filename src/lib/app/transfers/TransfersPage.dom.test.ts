@@ -22,7 +22,8 @@ const mocks = vi.hoisted(() => ({
   controlTransferTasks: vi.fn(),
 }));
 
-vi.mock('#lib/api.ts', () => ({
+vi.mock('#lib/api.ts', async (importOriginal) => ({
+  ...await importOriginal<typeof import('#lib/api.ts')>(),
   cancelDownload: vi.fn(),
   controlTransferTasks: mocks.controlTransferTasks,
   deleteDownloadedFiles: mocks.deleteDownloadedFiles,

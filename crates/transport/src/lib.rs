@@ -31,7 +31,7 @@ pub mod connector;
 pub mod crl;
 mod crl_fetch;
 pub mod frame;
-pub mod proxy;
+pub(crate) mod proxy;
 pub mod stream;
 pub mod tls;
 

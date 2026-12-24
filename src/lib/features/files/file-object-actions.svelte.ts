@@ -28,7 +28,7 @@ import {
   type UploadRevisionProgressEvent,
   type UserPreference,
 } from '#lib/api.ts';
-import { isAccessDeniedError } from '#lib/api/server-errors.ts';
+import { isAccessDeniedError } from '#lib/api.ts';
 import { accessRulesTemplateKey } from '#lib/features/access/access-rules-edit.ts';
 import {
   batchRulesSessionProblem,
@@ -49,6 +49,10 @@ import {
   type DirectoryBreadcrumbSegment,
 } from '#lib/features/files/file-browser.ts';
 import {
+  buildDirectoryDetailRows,
+  buildDocumentDetailRows,
+} from '#lib/features/files/file-object-details.ts';
+import {
   buildDirectoryContextMenuItems,
   buildDocumentContextMenuItems,
   searchDirectoryToEntry,
@@ -56,7 +60,6 @@ import {
   type TranslateFn,
 } from '#lib/features/files/file-object-context-menu.ts';
 import {
-  directoryToRecord,
   documentToRecord,
   rememberVisit,
   setFavoriteRecord,
@@ -72,7 +75,7 @@ import { shortIdentifier } from '#lib/shared/format/identifiers.ts';
 import { formatBytes, formatDate, isPickerCancel } from '#lib/shared/format/values.ts';
 import { notificationStore } from '#lib/shared/notifications/notifications.svelte.ts';
 import { open } from '#lib/shared/platform/native-dialog.ts';
-import { listen, type UnlistenFn } from '#lib/shared/platform/native-events.ts';
+import { subscribeNativeEvent, type UnlistenFn } from '#lib/shared/platform/native-events.ts';
 import type { ContextMenuItem } from '#lib/shared/ui/context-menu.ts';
 import { dialogStore } from '#lib/shared/ui/dialogs.svelte.ts';
 import { keyboardMenuAnchor } from '#lib/shared/ui/keyboard.ts';
@@ -237,10 +240,6 @@ export function createFileObjectActions(options: FileObjectActionsOptions) {
     ),
   );
 
-  function formatList(value: string[] | undefined | null) {
-    return value?.length ? value.join(', ') : translate('common.none');
-  }
-
   async function runFileAction(action: () => Promise<void>) {
     try {
       await action();
@@ -251,9 +250,9 @@ export function createFileObjectActions(options: FileObjectActionsOptions) {
 
   function startUploadProgressListener() {
     if (disposed || unlistenUploadProgress) return;
-    try {
-      void listen<UploadRevisionProgressEvent>('cfms:upload-revision-progress', (event) => {
-        if (disposed) return;
+    unlistenUploadProgress = subscribeNativeEvent<UploadRevisionProgressEvent>(
+      'cfms:upload-revision-progress',
+      (event) => {
         uploadProgress = {
           documentId: event.payload.document_id,
           taskId: event.payload.task_id,
@@ -261,17 +260,8 @@ export function createFileObjectActions(options: FileObjectActionsOptions) {
           totalBytes: event.payload.total_bytes,
           progress: event.payload.progress,
         };
-      })
-        .then((fn) => {
-          if (disposed) fn();
-          else unlistenUploadProgress = fn;
-        })
-        .catch(() => {
-          /* Ignore when native event runtime is unavailable (e.g. non-Tauri test envs). */
-        });
-    } catch {
-      /* Ignore synchronous errors outside Tauri runtime. */
-    }
+      },
+    );
   }
 
   function dispose() {
@@ -448,17 +438,12 @@ export function createFileObjectActions(options: FileObjectActionsOptions) {
     await runFileAction(async () => {
       const info = await getDocumentInfo(doc.id);
       detailTitle = translate('files.documentDetails');
-      detailRows = [
-        { label: translate('files.documentId'), value: info.document_id ?? doc.id },
-        { label: translate('files.documentTitle'), value: info.title ?? doc.title },
-        { label: translate('files.size'), value: formatBytes(info.size ?? doc.size) },
-        { label: translate('files.created'), value: formatDate(info.created_time ?? null) },
-        { label: translate('files.modified'), value: formatDate(info.last_modified ?? doc.last_modified) },
-        { label: translate('files.parentId'), value: info.parent_id ?? '-' },
-        { label: translate('files.creator'), value: info.metadata?.creator ?? '-' },
-        { label: translate('files.lastModifiedBy'), value: info.metadata?.last_modified_by ?? '-' },
-        { label: translate('files.tags'), value: formatList(info.metadata?.tags) },
-      ];
+      detailRows = buildDocumentDetailRows(
+        info,
+        { id: doc.id, title: doc.title, size: doc.size, lastModified: doc.last_modified },
+        translate,
+        { includeTitle: true, includeParentAndModifier: true },
+      );
     });
   }
 
@@ -474,13 +459,12 @@ export function createFileObjectActions(options: FileObjectActionsOptions) {
     await runFileAction(async () => {
       const info = await getDirectoryInfo(directoryId);
       detailTitle = translate('files.directoryDetails');
-      detailRows = [
-        { label: translate('files.directoryId'), value: info.directory_id ?? directoryId },
-        { label: translate('files.directoryName'), value: info.name ?? fallbackName },
-        { label: translate('files.childCount'), value: String(info.count_of_child ?? '-') },
-        { label: translate('files.created'), value: formatDate(info.created_time ?? fallbackCreatedTime) },
-        { label: translate('files.parentId'), value: info.parent_id ?? '-' },
-      ];
+      detailRows = buildDirectoryDetailRows(
+        info,
+        { id: directoryId, name: fallbackName, createdTime: fallbackCreatedTime },
+        translate,
+        { includeName: true },
+      );
     });
   }
 

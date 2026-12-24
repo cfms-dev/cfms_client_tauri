@@ -1,4 +1,4 @@
-import type { UserAuthentication } from '#lib/api/types.ts';
+import type { UserAuthentication } from '#lib/api.ts';
 
 export const supportedVerificationMethods = ['totp', 'password'];
 

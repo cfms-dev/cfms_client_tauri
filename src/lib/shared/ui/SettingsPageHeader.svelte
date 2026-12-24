@@ -63,18 +63,7 @@
             <IconButton icon="arrowClockwise" label={$t('common.refresh')} disabled={refreshDisabled} onclick={onRefresh} />
           {/if}
           {#if onReset}
-            <FluentButton data-fluent-owner="lib-components-settings-page-header"
-              type="button"
-              onclick={onReset}
-              disabled={resetDisabled}
-              title={resetLabel ?? $t('common.reset')}
-              aria-label={resetLabel ?? $t('common.reset')}
-              appearance="subtle"
-              class="settings-reset-button"
-              iconOnly
-            >
-              <Icon name="arrowReset" size="20px" />
-            </FluentButton>
+            <IconButton icon="arrowReset" label={resetLabel ?? $t('common.reset')} disabled={resetDisabled} onclick={onReset} />
           {/if}
         </div>
       {/if}
@@ -136,43 +125,9 @@
     color: var(--colorBrandForeground1);
   }
 
-  :global(.settings-reset-button[data-fluent-owner="lib-components-settings-page-header"]) {
-    display: inline-flex;
-    inline-size: var(--cfms-control-height-medium);
-    block-size: var(--cfms-control-height-medium);
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid transparent;
-    border-radius: var(--borderRadiusMedium);
-    background: transparent;
-    color: var(--colorNeutralForeground2);
-    padding: 0;
-    transition:
-      background-color var(--durationFaster, 120ms) var(--curveEasyEase, ease),
-      color var(--durationFaster, 120ms) var(--curveEasyEase, ease),
-      opacity var(--durationFaster, 120ms) var(--curveEasyEase, ease);
-  }
-
-  :global(.settings-reset-button[data-fluent-owner="lib-components-settings-page-header"]:hover:not(:is(:disabled, [disabled]))) {
-    background: var(--colorSubtleBackgroundHover);
-    color: var(--colorNeutralForeground1);
-  }
-
-  :global(.settings-reset-button[data-fluent-owner="lib-components-settings-page-header"]:is(:disabled, [disabled])) {
-    cursor: not-allowed;
-    opacity: 0.45;
-  }
-
   @media (pointer: coarse) {
     :global(.settings-back-button[data-fluent-owner="lib-components-settings-page-header"]) {
       min-height: 44px;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    :global(.settings-reset-button[data-fluent-owner="lib-components-settings-page-header"]) {
-      transition: none;
     }
   }
 </style>

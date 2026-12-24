@@ -3,7 +3,7 @@
   import { _ as t } from 'svelte-i18n';
   import type { ObjectType } from 'codemirror-lang-cacl';
   import { getNodeDacl } from '#lib/api.ts';
-  import type { ServerCaclDiagnostic } from '#lib/api/types.ts';
+  import type { ServerCaclDiagnostic } from '#lib/api.ts';
   import {
     BatchAccessRulesController,
     batchRulesTargetKey,
@@ -21,7 +21,7 @@
   import AccessRulesManager, { type CaclDraftState } from '#lib/features/access/AccessRulesManager.svelte';
   import DialogActionButton from '#lib/shared/ui/DialogActionButton.svelte';
   import Icon from '#lib/shared/ui/Icon.svelte';
-  import MdCheckbox from '#lib/shared/ui/MdCheckbox.svelte';
+  import FluentCheckbox from '#lib/shared/ui/FluentCheckbox.svelte';
   import ModalFrame from '#lib/shared/ui/ModalFrame.svelte';
   import ProgressRing from '#lib/shared/ui/ProgressRing.svelte';
   import VirtualList from '#lib/shared/ui/VirtualList.svelte';
@@ -639,7 +639,7 @@
             {:else if !isReadOnly && roots.some((target) => target.objectType === 'directory')}
               <div class="recursive-block">
                 <label class="batch-rules-choice recursive-choice">
-                  <MdCheckbox bind:checked={recursive} disabled={!initialized || templateLoading} ariaLabel={$t('files.batchRules.recursive')} />
+                  <FluentCheckbox bind:checked={recursive} disabled={!initialized || templateLoading} ariaLabel={$t('files.batchRules.recursive')} />
                   <span class="recursive-copy">
                     <span class="recursive-label">{$t('files.batchRules.recursive')}</span>
                     <span class="batch-rules-muted recursive-hint">{$t('files.cacl.recursiveInheritanceHint')}</span>
@@ -930,7 +930,7 @@
         <VirtualList items={snapshot.scanIssues} keyOf={(issue) => batchRulesTargetKey(issue.target)} estimateSize={72} viewportClass="batch-rules-issues">
           {#snippet children(issue)}<div class="batch-rules-issue-row"><strong>{issue.target.path ?? issue.target.name}</strong><p>{problemText(issue.problem, true)}</p></div>{/snippet}
         </VirtualList>
-        <label class="batch-rules-choice"><MdCheckbox bind:checked={allowIncomplete} ariaLabel={$t('files.batchRules.allowIncomplete')} /><span>{$t('files.batchRules.allowIncomplete')}</span></label>
+        <label class="batch-rules-choice"><FluentCheckbox bind:checked={allowIncomplete} ariaLabel={$t('files.batchRules.allowIncomplete')} /><span>{$t('files.batchRules.allowIncomplete')}</span></label>
         <DialogActionButton onclick={() => retryScan()} disabled={!!guardIssue}>{$t('files.batchRules.retryScan')}</DialogActionButton>
       {/if}
       <details>

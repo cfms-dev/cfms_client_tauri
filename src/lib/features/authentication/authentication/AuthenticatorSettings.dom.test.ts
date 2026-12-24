@@ -6,7 +6,7 @@ import AuthenticatorSettings from '#lib/features/authentication/authentication/A
 import { dialogStore } from '#lib/shared/ui/dialogs.svelte.ts';
 
 const mocks = vi.hoisted(() => ({ status: vi.fn(), managedStatus: vi.fn(), setup: vi.fn(), verify: vi.fn(), cancel: vi.fn(), disable: vi.fn(), managedDisable: vi.fn(), before: vi.fn(), changed: vi.fn() }));
-vi.mock('#lib/api.ts', () => ({ getTwoFactorStatus: mocks.status, getManagedTwoFactorStatus: mocks.managedStatus, setupTwoFactor: mocks.setup, validateTwoFactor: mocks.verify, cancelTwoFactorSetup: mocks.cancel, disableTwoFactor: mocks.disable, disableManagedTwoFactor: mocks.managedDisable }));
+vi.mock('#lib/api.ts', async (importOriginal) => ({ ...await importOriginal<typeof import('#lib/api.ts')>(), getTwoFactorStatus: mocks.status, getManagedTwoFactorStatus: mocks.managedStatus, setupTwoFactor: mocks.setup, validateTwoFactor: mocks.verify, cancelTwoFactorSetup: mocks.cancel, disableTwoFactor: mocks.disable, disableManagedTwoFactor: mocks.managedDisable }));
 vi.mock('qrcode', () => ({ toDataURL: async () => 'data:image/png;base64,AA==' }));
 vi.mock('svelte-i18n', () => ({ _: { subscribe(run: (t: (key: string) => string) => void) { run((key) => key); return () => {}; } } }));
 const userId = 'aabbccdd-0000-4000-8000-000000000001';

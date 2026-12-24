@@ -1,5 +1,5 @@
 <script lang="ts">
-  import MdOutlinedField from '#lib/shared/ui/MdOutlinedField.svelte';
+  import OutlinedField from '#lib/shared/ui/OutlinedField.svelte';
   import FluentButton from '#lib/shared/ui/FluentButton.svelte';
   import { _ as t } from 'svelte-i18n';
   import { authStore } from "#lib/features/authentication/auth-state.svelte.ts";
@@ -570,9 +570,9 @@
             </span>
           </div>
           <div class="grid gap-2 text-sm text-md3-on-surface">
-            <MdOutlinedField inputId={`${outlinedId}-1`} label={workspace.activeDialog.info.status === 'disabled' ? $t('manage.replaceDisableReasonLabel') : $t('manage.disableReasonLabel')} disabled={workspace.busyKey !== null}>
+            <OutlinedField inputId={`${outlinedId}-1`} label={workspace.activeDialog.info.status === 'disabled' ? $t('manage.replaceDisableReasonLabel') : $t('manage.disableReasonLabel')} disabled={workspace.busyKey !== null}>
               <textarea id={`${outlinedId}-1`} data-focus-ring="delegated" bind:value={workspace.accountDisableReason} maxlength="1024" rows="3" placeholder={$t('manage.disableReasonPlaceholder')} class="cfms-native-field w-full resize-y px-3 py-2.5 text-sm text-md3-on-surface transition disabled:opacity-50" disabled={workspace.busyKey !== null}></textarea>
-            </MdOutlinedField>
+            </OutlinedField>
             <span class="text-xs text-md3-on-surface-variant">
               {workspace.activeDialog.info.status === 'disabled' ? $t('manage.replaceDisableReasonHelp') : $t('manage.reasonOptional')}
             </span>

@@ -44,26 +44,11 @@ pub async fn reset_local_data<R: Runtime>(
         return Err(error);
     }
 
-    // A locked vault leaves the current UI usable; no WebView or app files have
-    // been cleared yet. Once the credential is gone, preserve the reset marker
-    // through any later failure so cleanup can finish after restart.
-    let preference_cleanup = clear_all_vault_keys(&app).await;
-    if let Err(error) = preference_cleanup {
+    if let Err(error) = clear_credentials_and_mark(&app, &reset, &credentials).await {
         crate::local_data_reset::cancel_scheduled_reset(reset.marker_path());
         credentials.cancel_reset();
         reset.in_progress.store(false, Ordering::SeqCst);
         return Err(error);
-    }
-    if let Err(error) = credentials.delete_for_reset().await {
-        crate::local_data_reset::cancel_scheduled_reset(reset.marker_path());
-        credentials.cancel_reset();
-        reset.in_progress.store(false, Ordering::SeqCst);
-        return Err(error);
-    }
-    if let Err(error) = crate::local_data_reset::mark_credential_cleared(reset.marker_path()) {
-        // The credential has already been deleted. Keep the reset flag and
-        // restart into recovery with the still-present pending marker.
-        tracing::warn!("Credential cleanup succeeded, but reset marker update failed: {error}");
     }
 
     if app
@@ -95,6 +80,21 @@ pub async fn reset_local_data<R: Runtime>(
     }
 
     app.request_restart();
+    Ok(())
+}
+
+async fn clear_credentials_and_mark<R: Runtime>(
+    app: &tauri::AppHandle<R>,
+    reset: &crate::local_data_reset::LocalDataResetRuntime,
+    credentials: &crate::github_credentials::GithubCredentialState,
+) -> Result<(), String> {
+    clear_all_vault_keys(app).await?;
+    credentials.delete_for_reset().await?;
+    if let Err(error) = crate::local_data_reset::mark_credential_cleared(reset.marker_path()) {
+        // The credential has already been deleted. Keep the reset flag and
+        // restart into recovery with the still-present pending marker.
+        tracing::warn!("Credential cleanup succeeded, but reset marker update failed: {error}");
+    }
     Ok(())
 }
 
@@ -133,15 +133,7 @@ pub async fn retry_local_data_reset<R: Runtime>(
     let result: Result<crate::local_data_reset::LocalDataResetStatus, String> = async {
         crate::local_data_reset::ensure_retryable_marker(reset.marker_path())?;
         if !crate::local_data_reset::credential_cleared(reset.marker_path())? {
-            clear_all_vault_keys(&app).await?;
-            credentials.delete_for_reset().await?;
-            if let Err(error) =
-                crate::local_data_reset::mark_credential_cleared(reset.marker_path())
-            {
-                tracing::warn!(
-                    "Credential cleanup succeeded, but reset marker update failed: {error}"
-                );
-            }
+            clear_credentials_and_mark(&app, &reset, &credentials).await?;
         }
         if let Some(webview) = app.get_webview_window("main") {
             let _ = webview.clear_all_browsing_data();

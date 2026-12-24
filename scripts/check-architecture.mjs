@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
-import { parse } from 'svelte/compiler';
+import { extractSvelteScripts } from './lib/source-utils.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const normalize = (value) => value.replaceAll('\\', '/');
@@ -13,12 +13,7 @@ const isCode = (file) => /\.(?:ts|js|svelte)$/.test(file) && !file.endsWith('.d.
 /** Parse real module references, including mocks, type imports and worker URLs. */
 export function moduleReferences(source, file) {
   const scripts = file.endsWith('.svelte')
-    ? (() => {
-      const ast = parse(source, { modern: true });
-      return [ast.instance, ast.module].filter(Boolean).map(({ content }) => ({
-        source: source.slice(content.start, content.end), offset: content.start,
-      }));
-    })()
+    ? extractSvelteScripts(source)
     : [{ source, offset: 0 }];
   const references = [];
   for (const script of scripts) {

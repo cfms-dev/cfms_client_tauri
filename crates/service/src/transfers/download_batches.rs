@@ -74,7 +74,7 @@ impl DownloadBatchRegistry {
             batch_id: id.clone(),
             batch_name: name,
             batch_root_id: root_id,
-            batch_created_at: crate::authentication::unix_now() as i64,
+            batch_created_at: cfms_core::time::unix_now_secs(),
             phase: "collecting".into(),
             paused: false,
             discovered: 0,

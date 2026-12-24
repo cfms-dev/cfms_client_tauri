@@ -80,3 +80,77 @@ export function createCopyFeedback(options: CopyFeedbackOptions = {}): CopyFeedb
 		dispose
 	};
 }
+
+export interface KeyedCopyFeedback<K = string> {
+	readonly copiedKey: K | null;
+	copy(key: K, value: string | null | undefined, overrideErrorMessage?: string): Promise<boolean>;
+	reset(): void;
+	dispose(): void;
+}
+
+/** Manage transient checkmark feedback when a list renders multiple copyable rows. */
+export function createKeyedCopyFeedback<K = string>(
+	options: CopyFeedbackOptions = {}
+): KeyedCopyFeedback<K> {
+	let copiedKey = $state<K | null>(null);
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	let sequence = 0;
+	let disposed = false;
+
+	function clearTimer() {
+		clearTimeout(timer);
+		timer = undefined;
+	}
+
+	function reset() {
+		sequence += 1;
+		clearTimer();
+		copiedKey = null;
+	}
+
+	function dispose() {
+		disposed = true;
+		reset();
+	}
+
+	async function copy(
+		key: K,
+		value: string | null | undefined,
+		overrideErrorMessage?: string
+	): Promise<boolean> {
+		if (!value || disposed) return false;
+		const callSequence = ++sequence;
+		try {
+			await copyText(value);
+			if (disposed || callSequence !== sequence) return false;
+			clearTimer();
+			copiedKey = key;
+			const durationMs = options.durationMs ?? DEFAULT_COPY_FEEDBACK_DURATION_MS;
+			timer = setTimeout(() => {
+				if (!disposed && callSequence === sequence) {
+					copiedKey = null;
+					timer = undefined;
+				}
+			}, durationMs);
+			return true;
+		} catch {
+			if (disposed || callSequence !== sequence) return false;
+			clearTimer();
+			copiedKey = null;
+			const fallback =
+				typeof options.errorMessage === 'function' ? options.errorMessage() : options.errorMessage;
+			const message = overrideErrorMessage ?? fallback;
+			if (message) notificationStore.error(message);
+			return false;
+		}
+	}
+
+	return {
+		get copiedKey() {
+			return copiedKey;
+		},
+		copy,
+		reset,
+		dispose
+	};
+}

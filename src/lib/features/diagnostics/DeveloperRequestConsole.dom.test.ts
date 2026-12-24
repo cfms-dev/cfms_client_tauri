@@ -11,7 +11,8 @@ const apiMocks = vi.hoisted(() => ({
   sendDeveloperRequest: vi.fn(),
 }));
 
-vi.mock('#lib/api.ts', () => ({
+vi.mock('#lib/api.ts', async (importOriginal) => ({
+  ...await importOriginal<typeof import('#lib/api.ts')>(),
   sendDeveloperRequest: apiMocks.sendDeveloperRequest,
 }));
 

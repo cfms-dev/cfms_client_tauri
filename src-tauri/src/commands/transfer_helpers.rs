@@ -697,7 +697,7 @@ fn emit_upload_progress<R: Runtime>(
     emit_upload_snapshot(app_handle, upload_id);
 }
 
-fn extract_task_id(data: &serde_json::Value) -> Result<String, String> {
+pub(super) fn extract_task_id(data: &serde_json::Value) -> Result<String, String> {
     data.get("task_data")
         .and_then(|value| value.get("task_id"))
         .or_else(|| data.get("task_id"))

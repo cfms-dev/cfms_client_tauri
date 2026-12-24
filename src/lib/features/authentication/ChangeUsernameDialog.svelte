@@ -7,7 +7,7 @@
   import { ensureEscalation } from './escalation.svelte';
   import { canSetAccountName } from '#lib/features/authentication/auth-permissions.ts';
   import ModalFrame from '#lib/shared/ui/ModalFrame.svelte';
-  import MdOutlinedField from '#lib/shared/ui/MdOutlinedField.svelte';
+  import OutlinedField from '#lib/shared/ui/OutlinedField.svelte';
   import FluentButton from '#lib/shared/ui/FluentButton.svelte';
   import { formatUserFacingError } from '#lib/shared/errors/user-facing-errors.ts';
 
@@ -45,9 +45,9 @@
 <ModalFrame title={$t('dialog.changeUsername.title')} closeLabel={$t('common.close')} dismissible={!busy} onClose={onClose}>
   <form class="username-form" onsubmit={(event) => { event.preventDefault(); void save(); }}>
     <p>{$t('dialog.changeUsername.hint')}</p>
-    <MdOutlinedField inputId="new-username" label={$t('settings.account.username')} error={count > 64} disabled={busy}>
+    <OutlinedField inputId="new-username" label={$t('settings.account.username')} error={count > 64} disabled={busy}>
       <input id="new-username" data-focus-ring="delegated" class="cfms-native-field" bind:value autocomplete="off" disabled={busy} aria-describedby="username-count" aria-invalid={count > 64} />
-    </MdOutlinedField>
+    </OutlinedField>
     <span id="username-count">{count}/64</span>
     {#if error}<p role="alert" class="error">{error}</p>{/if}
     <div class="actions">

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import MdOutlinedField from '#lib/shared/ui/MdOutlinedField.svelte';
+  import OutlinedField from '#lib/shared/ui/OutlinedField.svelte';
   import type { Snippet } from 'svelte';
   import { _ as t } from 'svelte-i18n';
   import type { ManagedAuthKeyInventory, ManagedAuthKeySummary, UserAuthentication } from '#lib/api.ts';
@@ -127,9 +127,9 @@
       <form class="auth-form auth-inset" onsubmit={register}>
         <p>{$t('authManagement.keyHelp')}</p>
         <div>
-          <MdOutlinedField inputId={`${outlinedId}-2`} label={$t('authManagement.keyLabel')} disabled={!writable || Boolean(pendingAction)}>
+          <OutlinedField inputId={`${outlinedId}-2`} label={$t('authManagement.keyLabel')} disabled={!writable || Boolean(pendingAction)}>
             <input id={`${outlinedId}-2`} data-focus-ring="delegated" class="cfms-native-field" bind:value={label} disabled={!writable || Boolean(pendingAction)} maxlength="255" />
-          </MdOutlinedField>
+          </OutlinedField>
         </div>
         {#if !managed}
           <div class="auth-generate-panel">
@@ -158,9 +158,9 @@
           <div class="auth-method-or" aria-hidden="true"><span>{$t('authManagement.orDivider')}</span></div>
         {/if}
         <div>
-          <MdOutlinedField inputId={`${outlinedId}-1`} label={$t('authManagement.publicKey')} disabled={!writable || Boolean(pendingAction)}>
+          <OutlinedField inputId={`${outlinedId}-1`} label={$t('authManagement.publicKey')} disabled={!writable || Boolean(pendingAction)}>
             <textarea id={`${outlinedId}-1`} data-focus-ring="delegated" class="cfms-native-field" bind:value={publicKey} disabled={!writable || Boolean(pendingAction)} rows="3" spellcheck="false" placeholder="ssh-ed25519 AAAA…"></textarea>
-          </MdOutlinedField>
+          </OutlinedField>
         </div>
         <div class="auth-actions">
           <DialogActionButton type="submit" variant="primary" disabled={!writable || Boolean(pendingAction) || !publicKey.trim()}>

@@ -36,8 +36,8 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
   import Icon from "#lib/shared/ui/Icon.svelte";
   import AuthScene from "#lib/shared/ui/AuthScene.svelte";
   import FluentButton from "#lib/shared/ui/FluentButton.svelte";
-  import MdOutlinedField from "#lib/shared/ui/MdOutlinedField.svelte";
-  import MdSwitch from "#lib/shared/ui/MdSwitch.svelte";
+  import OutlinedField from "#lib/shared/ui/OutlinedField.svelte";
+  import FluentSwitch from "#lib/shared/ui/FluentSwitch.svelte";
   import ProgressRing from "#lib/shared/ui/ProgressRing.svelte";
   import { openKeyboardShortcutHelp } from "#lib/shared/ui/keyboard.ts";
   import { inlineNotice, menuScale } from "#lib/shared/motion/transitions.ts";
@@ -195,7 +195,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
       if (!cancelled) cancelRequested = false;
     } catch (e) {
       cancelRequested = false;
-      notificationStore.error(String(e));
+      notificationStore.error(formatUserFacingError(e));
     }
   }
 
@@ -311,7 +311,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
         <!-- Native server-address combobox with shared Fluent field. -->
         <div>
           <div class="relative" bind:this={serverAddressField}>
-            <MdOutlinedField
+            <OutlinedField
               inputId="serverUrl"
               controlSize="large"
               label={$t('connect.serverAddress')}
@@ -362,7 +362,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
                 <Icon name={recentAddressesOpen ? 'chevronUp' : 'chevronDown'} size="20px" />
                 </button>
               {/if}
-            </MdOutlinedField>
+            </OutlinedField>
 
             {#if canShowRecentAddresses && recentAddressesOpen}
               <div
@@ -407,7 +407,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
         <!-- TLS toggle -->
         <div class="connection-security-option">
           <div class="flex items-center gap-2.5 text-sm">
-            <MdSwitch
+            <FluentSwitch
               bind:checked={disableSsl}
               disabled={busy}
               ariaLabel={$t('connect.disableSsl')}
@@ -675,10 +675,6 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
   .connect-submit-progress :global(.md-progress-ring) {
     opacity: 0.78;
     filter: drop-shadow(0 1px 2px rgb(43 20 85 / 16%));
-  }
-
-  .connect-submit-progress :global(.md-progress-ring__track) {
-    display: none;
   }
 
   .connect-submit-busy-layer {

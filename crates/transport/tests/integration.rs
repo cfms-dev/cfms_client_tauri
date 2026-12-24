@@ -34,7 +34,7 @@ fn payload_sizes_from_0_to_64k() {
         let payload = vec![0xAAu8; size];
 
         let encoded = frame::encode(&header, &payload);
-        assert_eq!(encoded.len(), frame::HEADER_SIZE + size);
+        assert_eq!(encoded.len(), cfms_core::constants::FRAME_HEADER_LEN + size);
 
         let (decoded_header, decoded_payload) = frame::decode(&encoded).unwrap();
         assert_eq!(decoded_header, header);

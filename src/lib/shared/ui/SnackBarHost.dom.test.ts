@@ -248,7 +248,6 @@ describe('shared floating notifications', () => {
     expect(remove).not.toHaveBeenCalled();
     expect(notificationStore.entries.map((entry) => entry.text)).toEqual(['Timed']);
     expect(document.querySelector('.snackbar-host')).toBeNull();
-    expect(chromeStore.snackbarStackHeight).toBe(0);
   });
 
   it('suppresses floating progress cards while any ModalFrame is open while keeping notifications visible', async () => {

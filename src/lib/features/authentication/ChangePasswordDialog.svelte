@@ -1,16 +1,15 @@
 <script lang="ts">
-  import MdOutlinedField from '#lib/shared/ui/MdOutlinedField.svelte';
-  import FluentButton from '#lib/shared/ui/FluentButton.svelte';
   // Shared password change dialog for elevated self-service and POST_AUTH.
   import { onDestroy } from 'svelte';
   import DialogActionButton from '#lib/shared/ui/DialogActionButton.svelte';
+  import DialogAlert from '#lib/shared/ui/DialogAlert.svelte';
   import Icon from '#lib/shared/ui/Icon.svelte';
   import ModalFrame from '#lib/shared/ui/ModalFrame.svelte';
+  import PasswordField from '#lib/shared/ui/PasswordField.svelte';
   import ProgressRing from '#lib/shared/ui/ProgressRing.svelte';
   import { _ as t } from 'svelte-i18n';
   import { notificationStore } from "#lib/shared/notifications/notifications.svelte.ts";
   import { formatUserFacingError } from '#lib/shared/errors/user-facing-errors.ts';
-  import { estimatePasswordStrength, generateRandomPassword } from '#lib/shared/password.ts';
 
   interface Props {
     /** The username whose password is being changed. */
@@ -31,27 +30,12 @@
   }: Props = $props();
 
   let newPassword = $state('');
-  let newVisible = $state(false);
   let busy = $state(false);
   let error = $state<string | null>(null);
 
   onDestroy(() => {
     newPassword = '';
   });
-
-  // Live strength estimate of the new password (purely advisory — the server
-  // enforces the authoritative rules).
-  const strength = $derived.by(() => {
-    const result = estimatePasswordStrength(newPassword);
-    return { score: result.score, label: result.labelKey ? $t(result.labelKey) : '' };
-  });
-
-  function handleDice() {
-    const pw = generateRandomPassword();
-    newPassword = pw;
-    newVisible = true; // reveal so the user can copy/remember it
-    if (error) error = null;
-  }
 
   async function handleSubmit() {
     if (!newPassword) {
@@ -79,6 +63,7 @@
   title={$t('dialog.changePassword.title')}
   maxWidth="max-w-md"
   closeLabel={$t('common.close')}
+  dismissible={!busy}
   onClose={handleCancel}
 >
     <form
@@ -97,68 +82,17 @@
         </p>
       </div>
 
-      <div>
-        <MdOutlinedField inputId="cp-new" label={$t('dialog.changePassword.newPassword')} disabled={busy}>
-          <div data-outlined-content class="relative">
-            <span data-field-leading-icon class="absolute flex left-3 top-1/2 -translate-y-1/2 text-md3-on-surface-variant">
-              <Icon name="password" size="18px" />
-            </span>
-            <input data-focus-ring="delegated"
-              id="cp-new"
-              type={newVisible ? 'text' : 'password'}
-              class="w-full pl-10 text-md3-on-surface text-sm
-                     placeholder:text-md3-on-surface-variant
-                     transition-colors"
-              placeholder={$t('dialog.changePassword.newPasswordPlaceholder')}
-              bind:value={newPassword}
-              disabled={busy}
-              autocomplete="new-password"
-            />
-          </div>
-          {#snippet end()}
-            <FluentButton data-fluent-owner="lib-components-change-password-dialog"
-              type="button"
-              onclick={handleDice}
-              disabled={busy}
-              title={$t('dialog.changePassword.generateStrongPassword')}
-              aria-label={$t('dialog.changePassword.generateStrongPassword')}
-              appearance="subtle"
-              class="text-md3-on-surface-variant hover:text-md3-primary-emphasis\r\n                     transition-colors rounded p-1"
-              iconOnly
-            >
-              <Icon name="wand" size="18px" />
-            </FluentButton>
-            <FluentButton data-fluent-owner="lib-components-change-password-dialog"
-              type="button"
-              onclick={() => (newVisible = !newVisible)}
-              aria-label={newVisible ? $t('login.hidePassword') : $t('login.showPassword')}
-              appearance="subtle"
-              class="text-md3-on-surface-variant hover:text-md3-on-surface\r\n                     transition-colors rounded p-1"
-              iconOnly
-            >
-              <Icon name="eye" size="18px" />
-            </FluentButton>
-          {/snippet}
-        </MdOutlinedField>
-
-        <!-- Strength meter -->
-        {#if newPassword}
-          <div class="mt-2 flex items-center gap-2">
-            <div class="flex-1 h-1.5 rounded-full bg-md3-surface-container-high overflow-hidden">
-              <div
-                class="h-full rounded-full transition-all duration-300"
-                style="width: {(strength.score / 5) * 100}%;
-                       background: {strength.score <= 1
-                         ? 'var(--colorStatusDangerForeground1)'
-                         : strength.score <= 3
-                         ? 'var(--colorStatusWarningForeground1)'
-                         : 'var(--colorStatusSuccessForeground1)'};"
-              ></div>
-            </div>
-            <span class="text-xs text-md3-on-surface-variant w-16 text-right">{strength.label}</span>
-          </div>
-        {/if}
-      </div>
+      <PasswordField
+        id="cp-new"
+        label={$t('dialog.changePassword.newPassword')}
+        placeholder={$t('dialog.changePassword.newPasswordPlaceholder')}
+        autocomplete="new-password"
+        bind:value={newPassword}
+        disabled={busy}
+        allowGenerate
+        showStrength
+        onGenerate={() => { if (error) error = null; }}
+      />
 
       {#if tip || $t('dialog.changePassword.defaultTip')}
         <p class="text-xs text-md3-on-surface-variant flex items-start gap-1.5">
@@ -168,13 +102,7 @@
       {/if}
 
       {#if error}
-        <div
-          class="bg-md3-error-container/60 border border-md3-error/30
-                 text-md3-on-error-container text-sm rounded-xl p-3 flex items-start gap-2"
-        >
-          <span class="cfms-icon-text__icon shrink-0"><Icon name="errorCircle" size="16px" /></span>
-          <span>{error}</span>
-        </div>
+        <DialogAlert message={error} />
       {/if}
 
       <!-- Actions -->

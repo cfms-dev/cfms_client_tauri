@@ -40,6 +40,10 @@ pub struct QueueState {
 
     /// Persistence context. `None` until login.
     persist_ctx: Arc<Mutex<Option<PersistContext>>>,
+
+    /// Serializes encrypted disk writes so concurrent queue mutations never
+    /// overwrite a newer snapshot with an older one.
+    persistence_lock: Arc<Mutex<()>>,
 }
 
 impl Default for QueueState {
@@ -55,6 +59,7 @@ impl QueueState {
             tasks: Arc::new(Mutex::new(HashMap::new())),
             stopped_batches: Arc::new(Mutex::new(HashSet::new())),
             persist_ctx: Arc::new(Mutex::new(None)),
+            persistence_lock: Arc::new(Mutex::new(())),
         }
     }
 
@@ -110,6 +115,7 @@ impl QueueState {
 
     /// Persist the current task list to the encrypted JSON file.
     fn save(&self) {
+        let _persist_guard = self.persistence_lock.lock().unwrap();
         let ctx = self.persist_ctx.lock().unwrap().clone();
 
         let Some(ctx) = ctx else {
@@ -163,7 +169,7 @@ impl QueueState {
         tasks
     }
 
-    pub fn count_by_status(&self, status: DownloadTaskStatus) -> u32 {
+    fn count_by_status(&self, status: DownloadTaskStatus) -> u32 {
         let map = self.tasks.lock().unwrap();
         map.values().filter(|t| t.status == status).count() as u32
     }
@@ -262,7 +268,7 @@ impl QueueState {
             .collect()
     }
 
-    pub fn update_status(&self, task_id: &str, status: DownloadTaskStatus) -> Result<()> {
+    fn update_status(&self, task_id: &str, status: DownloadTaskStatus) -> Result<()> {
         {
             let mut map = self.tasks.lock().unwrap();
             if let Some(t) = map.get_mut(task_id) {
@@ -273,7 +279,7 @@ impl QueueState {
         Ok(())
     }
 
-    pub fn update_progress(&self, task_id: &str, params: UpdateProgressParams) -> Result<()> {
+    fn update_progress(&self, task_id: &str, params: UpdateProgressParams) -> Result<()> {
         {
             let mut map = self.tasks.lock().unwrap();
             if let Some(t) = map.get_mut(task_id) {
@@ -304,7 +310,7 @@ impl QueueState {
         Ok(())
     }
 
-    pub fn mark_completed(&self, task_id: &str, bytes: u64) -> Result<()> {
+    fn mark_completed(&self, task_id: &str, bytes: u64) -> Result<()> {
         let now = cfms_core::time::unix_now_secs();
         {
             let mut map = self.tasks.lock().unwrap();
@@ -330,11 +336,11 @@ impl QueueState {
         Ok(())
     }
 
-    pub fn mark_failed(&self, task_id: &str, error: &str) -> Result<()> {
+    fn mark_failed(&self, task_id: &str, error: &str) -> Result<()> {
         self.mark_failed_with_kind(task_id, error, None)
     }
 
-    pub fn mark_failed_with_kind(
+    fn mark_failed_with_kind(
         &self,
         task_id: &str,
         error: &str,
@@ -391,7 +397,7 @@ impl QueueState {
         Ok(())
     }
 
-    pub fn retry_or_fail(
+    fn retry_or_fail(
         &self,
         task_id: &str,
         error: &str,
@@ -448,7 +454,7 @@ impl QueueState {
         Ok(status)
     }
 
-    pub fn promote_scheduled(&self) -> usize {
+    fn promote_scheduled(&self) -> usize {
         let now = cfms_core::time::unix_now_secs();
         let mut count = 0;
         {
@@ -497,7 +503,7 @@ impl QueueState {
         (succeeded, failed)
     }
 
-    pub fn set_pause_position(&self, task_id: &str, position: u64) -> Result<()> {
+    fn set_pause_position(&self, task_id: &str, position: u64) -> Result<()> {
         {
             let mut map = self.tasks.lock().unwrap();
             if let Some(t) = map.get_mut(task_id) {
@@ -539,7 +545,7 @@ impl QueueState {
 
     /// Atomically replace one server task identifier while retaining the
     /// logical download's destination, ordering, priority, and batch metadata.
-    pub fn replace_server_task(
+    fn replace_server_task(
         &self,
         old_task_id: &str,
         expected_status: DownloadTaskStatus,
@@ -597,7 +603,7 @@ impl QueueState {
 }
 
 /// Parameters for updating task progress in a single call.
-pub struct UpdateProgressParams {
+struct UpdateProgressParams {
     pub status: DownloadTaskStatus,
     pub progress: f64,
     pub message: String,
@@ -607,7 +613,7 @@ pub struct UpdateProgressParams {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ServerDownloadTask {
+struct ServerDownloadTask {
     pub task_id: String,
     pub supports_resume: bool,
 }
@@ -630,10 +636,8 @@ async fn request_server_download_task(
         .clone()
         .ok_or_else(|| cfms_core::Error::Auth("Not logged in".into()))?;
     let token = state
-        .token
-        .read()
+        .request_token()
         .await
-        .clone()
         .ok_or_else(|| cfms_core::Error::Auth("Not logged in".into()))?;
 
     let response = crate::rpc::send_action_request(
@@ -649,19 +653,9 @@ async fn request_server_download_task(
         return Err(cfms_core::Error::from_server_response(&response));
     }
 
-    let task_data = response.data.get("task_data").ok_or_else(|| {
-        cfms_core::Error::Protocol("get_document response missing task_data".into())
-    })?;
-    let task_id = task_data
-        .get("task_id")
-        .and_then(serde_json::Value::as_str)
-        .filter(|task_id| !task_id.trim().is_empty())
-        .ok_or_else(|| cfms_core::Error::Protocol("get_document response missing task_id".into()))?
-        .to_string();
-    let supports_resume = task_data
-        .get("supports_resume")
-        .and_then(serde_json::Value::as_bool)
-        .unwrap_or(false);
+    let (task_id, supports_resume) =
+        crate::transfers::download_task::parse_server_download_task(&response.data)
+            .map_err(cfms_core::Error::Protocol)?;
 
     Ok(ServerDownloadTask {
         task_id,

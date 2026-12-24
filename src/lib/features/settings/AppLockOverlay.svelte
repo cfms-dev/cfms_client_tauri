@@ -1,24 +1,22 @@
 <script lang="ts">
   import FluentButton from '#lib/shared/ui/FluentButton.svelte';
-  import { fade } from 'svelte/transition';
   import { goto } from '$app/navigation';
   import { _ as t } from 'svelte-i18n';
   import { appLockStore, isCredentialOperationCancelled } from '#lib/features/settings/app-lock.svelte.ts';
   import { disconnect, logout } from '#lib/api.ts';
   import { authStore } from "#lib/features/authentication/auth-state.svelte.ts";
-import { notificationStore } from "#lib/shared/notifications/notifications.svelte.ts";
-import { serverStateStore } from "#lib/features/connection/connection-state.svelte.ts";
+  import { notificationStore } from "#lib/shared/notifications/notifications.svelte.ts";
+  import { serverStateStore } from "#lib/features/connection/connection-state.svelte.ts";
   import { formatUserFacingError } from '#lib/shared/errors/user-facing-errors.ts';
   import AppPinPad from '#lib/features/settings/AppPinPad.svelte';
+  import PinOverlayShell from '#lib/features/settings/PinOverlayShell.svelte';
   import Icon from '#lib/shared/ui/Icon.svelte';
   import ProgressRing from '#lib/shared/ui/ProgressRing.svelte';
-  import ViewportScaleFrame from '#lib/shared/ui/ViewportScaleFrame.svelte';
 
   let pin = $state('');
   let busy = $state(false);
   let status = $state<string | null>(null);
   let verificationMethod = $state<'biometric' | 'platform' | null>(null);
-  const failedAttempts = $derived(appLockStore.failedAttempts);
   const lockoutUntil = $derived(appLockStore.lockoutUntil);
   let now = $state(Date.now());
   let shake = $state(false);
@@ -235,24 +233,8 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
 <svelte:window onkeydown={handleKeydown} />
 
 {#if appLockStore.locked}
-  <div
-    class="app-lock-overlay fixed inset-0 z-[90] flex min-h-full items-center justify-center overflow-auto px-5 py-10 text-white"
-    role="dialog"
-    aria-modal="true"
-    aria-label={unlockTitle}
-    transition:fade|global={{ duration: 180 }}
-  >
-    <ViewportScaleFrame inlinePadding={40} blockPadding={136} mobileBlockPadding={36}>
-      <div class="app-lock-content flex flex-col items-center text-center">
-        <div class="mb-8 rounded-[2rem] bg-white/12 p-5 shadow-2xl shadow-black/20">
-          <Icon name="lockClosed" size="64px" />
-        </div>
-
-        <h2 class="text-3xl font-light tracking-normal sm:text-4xl" style="font-family: var(--font-md3-sans);">
-          {unlockTitle}
-        </h2>
-
-        <div class="mt-7 min-h-7 text-lg text-white/88">
+  <PinOverlayShell title={unlockTitle} icon="lockClosed" overlayClass="app-lock-overlay" contentClass="app-lock-content">
+    <div class="mt-7 min-h-7 text-lg text-white/88">
           {#if lockedOutMs > 0}
             {formatLockout(lockedOutMs)}
           {:else if status}
@@ -336,42 +318,10 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
             {$t('appLock.unlock.logoutAndDisconnect')}
           </FluentButton>
         </div>
-      </div>
-    </ViewportScaleFrame>
-  </div>
+  </PinOverlayShell>
 {/if}
 
 <style>
-  .app-lock-overlay {
-    min-block-size: 100dvh;
-    padding-block-start: calc(var(--safe-area-top, 0px) + 2rem);
-    padding-block-end: calc(var(--safe-area-bottom, 0px) + 2rem);
-    padding-inline-start: max(1.25rem, var(--safe-area-left, 0px));
-    padding-inline-end: max(1.25rem, var(--safe-area-right, 0px));
-    font-family: var(--font-md3-serif);
-    background:
-      linear-gradient(145deg, rgba(14, 19, 50, 0.98), rgba(43, 16, 55, 0.98) 58%, rgba(30, 20, 39, 0.98)),
-      radial-gradient(circle at 18% 14%, rgba(103, 80, 164, 0.28), transparent 34%);
-    -webkit-backdrop-filter: blur(20px);
-    backdrop-filter: blur(20px);
-  }
-
-  :global(html[data-theme='light']) .app-lock-overlay {
-    color: var(--color-md3-on-surface);
-    background:
-      linear-gradient(145deg, rgba(248, 250, 252, 0.98), rgba(224, 231, 255, 0.98) 58%, rgba(241, 245, 249, 0.98)),
-      radial-gradient(circle at 18% 14%, rgba(0, 103, 192, 0.12), transparent 34%);
-  }
-
-  :global(html[data-theme='light']) .app-lock-overlay :global(.text-white\/88) {
-    color: color-mix(in srgb, var(--color-md3-on-surface) 88%, transparent);
-  }
-
-  .app-lock-content {
-    inline-size: 520px;
-    animation: app-lock-enter 360ms var(--motion-easing-emphasized-decelerate) both;
-  }
-
   .app-lock-auth-actions {
     display: flex;
     justify-content: center;
@@ -474,19 +424,4 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
   :global(html[data-theme='light']) :global(.app-lock-flat-button[data-fluent-owner="lib-components-app-lock-overlay"]) {
     color: var(--color-md3-on-surface-variant);
   }
-
-  @keyframes app-lock-enter {
-    from {
-      opacity: 0;
-      transform: translateY(16px) scale(0.98);
-      filter: blur(8px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      filter: blur(0);
-    }
-  }
-
 </style>

@@ -6,8 +6,8 @@
   import FluentButton from '#lib/shared/ui/FluentButton.svelte';
   import Icon from '#lib/shared/ui/Icon.svelte';
   import MultiSelectFilter from '#lib/shared/ui/MultiSelectFilter.svelte';
-  import MdOutlinedField from '#lib/shared/ui/MdOutlinedField.svelte';
-  import MdSwitch from '#lib/shared/ui/MdSwitch.svelte';
+  import OutlinedField from '#lib/shared/ui/OutlinedField.svelte';
+  import FluentSwitch from '#lib/shared/ui/FluentSwitch.svelte';
   import JsonCodeEditor from '#lib/shared/ui/JsonCodeEditor.svelte';
   import { floatingProgressStore } from '#lib/shared/notifications/progress.svelte.ts';
   import { chromeStore } from '#lib/shared/ui/chrome-state.svelte.ts';
@@ -78,9 +78,9 @@
   {:else}
     <div class="settings-scroll">
       <div class="filters">
-        <MdOutlinedField inputId="setting-search" label={$t('serverSettings.search')}>
+        <OutlinedField inputId="setting-search" label={$t('serverSettings.search')}>
           <input id="setting-search" data-focus-ring="delegated" class="cfms-native-field" type="search" bind:value={workspace.search} />
-        </MdOutlinedField>
+        </OutlinedField>
         <MultiSelectFilter availableOptions={workspace.namespaces} selectedOptions={workspace.selectedNamespaces}
           disabled={!workspace.discovered || !workspace.namespaces.length}
           onApply={(values) => { workspace.selectedNamespaces = values; }} labels={{
@@ -153,7 +153,7 @@
                   </div>
                 {:else}
                   {#if control === 'boolean'}
-                    <MdSwitch
+                    <FluentSwitch
                       checked={scalarValue(item) === true}
                       ariaLabel={item.title}
                       disabled={disabled}
@@ -162,7 +162,7 @@
                       }}
                     />
                   {:else if control === 'enum'}
-                    <MdOutlinedField
+                    <OutlinedField
                       inputId={inputId}
                       label={item.title}
                       disabled={disabled}
@@ -183,7 +183,7 @@
                           </option>
                         {/each}
                       </select>
-                    </MdOutlinedField>
+                    </OutlinedField>
                   {:else if control === 'json'}
                     <JsonCodeEditor
                       value={entry.draft[key] ?? ''}
@@ -195,7 +195,7 @@
                       }}
                     />
                   {:else}
-                    <MdOutlinedField
+                    <OutlinedField
                       inputId={inputId}
                       label={item.title}
                       error={!parsed?.valid}
@@ -218,7 +218,7 @@
                             : event.currentTarget.value;
                         }}
                       />
-                    </MdOutlinedField>
+                    </OutlinedField>
                   {/if}
 
                   {#if !parsed?.valid}

@@ -2,7 +2,7 @@
   import { _ as t } from 'svelte-i18n';
   import DialogActionButton from '#lib/shared/ui/DialogActionButton.svelte';
   import Icon from '#lib/shared/ui/Icon.svelte';
-  import MdCheckbox from '#lib/shared/ui/MdCheckbox.svelte';
+  import FluentCheckbox from '#lib/shared/ui/FluentCheckbox.svelte';
   import ModalFrame from '#lib/shared/ui/ModalFrame.svelte';
   import ProgressRing from '#lib/shared/ui/ProgressRing.svelte';
   import { shortKeyIdentity } from '#lib/features/authentication/auth-policy-editor.ts';
@@ -132,7 +132,7 @@
 
       {#if elevatedRisk}
         <label class="remove-keys-ack">
-          <MdCheckbox
+          <FluentCheckbox
             bind:checked={riskAcknowledged}
             disabled={busy}
             ariaLabel={$t('settings.managedKeys.deleteDialog.acknowledgeLabel')}

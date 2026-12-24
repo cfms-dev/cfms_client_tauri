@@ -688,7 +688,7 @@ describe('ModalFrame', () => {
 
   it('clears resized and maximized state whenever the dialog reopens', async () => {
     const { container, props, rerender } = renderModal({ resizable: true, maximizable: true });
-    const geometry = installDialogGeometry(container);
+    installDialogGeometry(container);
     await resizeFrom(container, 'se', 36, { x: 550, y: 400 }, { x: 650, y: 480 });
     await fireEvent.click(await screen.findByRole('button', { name: 'Maximize dialog' }));
 

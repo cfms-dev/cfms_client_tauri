@@ -9,10 +9,11 @@
     type Scope,
   } from 'codemirror-lang-cacl';
   import { isReducedMotionEnabled } from '#lib/shared/appearance.ts';
+  import { shortIdentifier } from '#lib/shared/format/identifiers.ts';
   import { inlineNotice } from '#lib/shared/motion/transitions.ts';
   import FluentButton from '#lib/shared/ui/FluentButton.svelte';
   import Icon from '#lib/shared/ui/Icon.svelte';
-  import MdOutlinedField from '#lib/shared/ui/MdOutlinedField.svelte';
+  import OutlinedField from '#lib/shared/ui/OutlinedField.svelte';
   import CaclPrincipalPicker from './CaclPrincipalPicker.svelte';
   import type { CaclPrincipalDirectory } from './cacl-editor-extensions';
   import {
@@ -85,7 +86,7 @@
   function formatPrincipalLabel(principal: CaclPrincipalRef): string {
     if (principal.kind === 'group') return principal.value;
     const name = userDisplayById.get(principal.value);
-    const shortId = principal.value.slice(0, 8);
+    const shortId = shortIdentifier(principal.value, 8);
     return name ? `@${name} (${shortId})` : shortId;
   }
 
@@ -401,7 +402,7 @@
           </div>
         {:else}
           <div class="when-editor match-panel">
-            <MdOutlinedField inputId={`${fieldPrefix}-when`} label={$t('files.cacl.whenExpressionLabel')} {disabled}>
+            <OutlinedField inputId={`${fieldPrefix}-when`} label={$t('files.cacl.whenExpressionLabel')} {disabled}>
               <input
                 id={`${fieldPrefix}-when`}
                 class="cfms-native-field mono-input"
@@ -413,7 +414,7 @@
                   match: { kind: 'when', expression: event.currentTarget.value },
                 })}
               />
-            </MdOutlinedField>
+            </OutlinedField>
             <div class="when-chips">
               {#each ['and', 'or', 'not', 'user("")', 'group("")', 'perm("")'] as token (token)}
                 <button
@@ -432,7 +433,7 @@
 
       <div class="rule-section rule-section--grid">
         <div class="control-block">
-          <MdOutlinedField inputId={`${fieldPrefix}-from`} label={$t('files.cacl.validFrom')} {disabled}>
+          <OutlinedField inputId={`${fieldPrefix}-from`} label={$t('files.cacl.validFrom')} {disabled}>
             <input
               id={`${fieldPrefix}-from`}
               type="datetime-local"
@@ -459,11 +460,11 @@
                 </button>
               {/if}
             {/snippet}
-          </MdOutlinedField>
+          </OutlinedField>
         </div>
 
         <div class="control-block">
-          <MdOutlinedField inputId={`${fieldPrefix}-until`} label={$t('files.cacl.validUntil')} {disabled}>
+          <OutlinedField inputId={`${fieldPrefix}-until`} label={$t('files.cacl.validUntil')} {disabled}>
             <input
               id={`${fieldPrefix}-until`}
               type="datetime-local"
@@ -490,7 +491,7 @@
                 </button>
               {/if}
             {/snippet}
-          </MdOutlinedField>
+          </OutlinedField>
         </div>
 
         <div class="duration-presets">
@@ -524,7 +525,7 @@
       </div>
 
       <div class="rule-section">
-        <MdOutlinedField inputId={`${fieldPrefix}-remark`} label={$t('files.cacl.remarkLabel')} {disabled}>
+        <OutlinedField inputId={`${fieldPrefix}-remark`} label={$t('files.cacl.remarkLabel')} {disabled}>
           <input
             id={`${fieldPrefix}-remark`}
             type="text"
@@ -537,7 +538,7 @@
               remark: event.currentTarget.value || null,
             })}
           />
-        </MdOutlinedField>
+        </OutlinedField>
       </div>
     </div>
   {/if}

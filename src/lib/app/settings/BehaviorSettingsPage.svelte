@@ -33,21 +33,10 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
 
   let behavior = $state<RootBackButtonBehavior>('exit');
   let loading = $state(true);
-  let error = $state<string | null>(null);
-  const autoSave = createAutoSave({
-    onError: (message) => {
-      error = message;
-    },
-  });
+  const autoSave = createAutoSave();
 
   const canUseBackgroundBehavior = $derived(appLockStore.canUseRootBackBackground);
   const backgroundBehaviorUnavailable = $derived(!canUseBackgroundBehavior);
-
-  $effect(() => {
-    if (!error) return;
-    notificationStore.error(error);
-    error = null;
-  });
 
   onMount(async () => {
     if (!authStore.isLoggedIn) {
@@ -68,7 +57,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
         await setRootBackButtonBehavior(behavior);
       }
     } catch (err) {
-      error = formatUserFacingError(err);
+      notificationStore.error(formatUserFacingError(err));
     } finally {
       loading = false;
     }
@@ -87,7 +76,6 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
     }
 
     behavior = nextBehavior;
-    error = null;
     void autoSave.run(async () => {
       await setRootBackButtonBehavior(nextBehavior);
     });

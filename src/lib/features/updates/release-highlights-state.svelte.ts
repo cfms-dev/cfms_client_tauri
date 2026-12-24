@@ -20,7 +20,6 @@ const defaultDependencies: ReleaseHighlightsDependencies = {
 
 export class ReleaseHighlightsState {
   initialized = $state(false);
-  initializing = $state(false);
   currentVersion = $state<string | null>(null);
   currentTour = $state<ReleaseTour | null>(null);
   presentation = $state<ReleaseTourPresentation | null>(null);
@@ -38,7 +37,6 @@ export class ReleaseHighlightsState {
   }
 
   private async runInitialization() {
-    this.initializing = true;
     try {
       const version = await this.dependencies.loadVersion();
       this.currentVersion = version;
@@ -53,7 +51,6 @@ export class ReleaseHighlightsState {
         this.autoEligible = false;
       }
     } finally {
-      this.initializing = false;
       this.initialized = true;
       this.initialization = null;
     }

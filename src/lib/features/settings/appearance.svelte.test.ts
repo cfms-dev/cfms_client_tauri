@@ -9,8 +9,11 @@ const mocks = vi.hoisted(() => ({
   backdrop: vi.fn().mockResolvedValue('solid'),
   fluent: vi.fn(),
 }));
-vi.mock('#lib/api.ts', () => ({ loadAppearancePreference: vi.fn(), saveAppearancePreference: vi.fn() }));
-vi.mock('#lib/api/core.ts', () => ({ setWindowBackdrop: mocks.backdrop }));
+vi.mock('#lib/api.ts', () => ({
+  loadAppearancePreference: vi.fn(),
+  saveAppearancePreference: vi.fn(),
+  setWindowBackdrop: mocks.backdrop,
+}));
 vi.mock('@tauri-apps/api/core', () => ({ isTauri: () => true }));
 vi.mock('@tauri-apps/api/window', () => ({ getCurrentWindow: () => ({ setTheme: mocks.nativeTheme }) }));
 vi.mock('@fluentui/web-components/theme/set-theme.js', () => ({ setTheme: mocks.fluent }));

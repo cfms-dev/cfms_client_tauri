@@ -41,16 +41,18 @@ fn simulated_download_cycle() {
     store.commit().unwrap();
 
     // --- Phase 2: retrieve and decrypt (simulates post-key-delivery) ---
-    let stored_chunks = store.ordered_chunks().unwrap();
-    assert_eq!(stored_chunks.len(), chunks.len());
-
+    let mut stored_count = 0usize;
     let mut decrypted = Vec::new();
-    for row in &stored_chunks {
-        let plain =
-            decrypt::decrypt_chunk(&aes_key, &row.prefix, row.idx, &row.data, &row.tag).unwrap();
-        decrypted.extend_from_slice(&plain);
-    }
-
+    store
+        .for_each_ordered_chunk(|row| {
+            stored_count += 1;
+            let plain =
+                decrypt::decrypt_chunk(&aes_key, &row.prefix, row.idx, &row.data, &row.tag)?;
+            decrypted.extend_from_slice(&plain);
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(stored_count, chunks.len());
     assert_eq!(decrypted, file_data);
 
     // --- Phase 3: verify ---
@@ -73,8 +75,14 @@ fn chunk_store_empty() {
     let db_path = temp_dir.path().join("empty.db");
     let store = chunks::ChunkStore::open(&db_path).unwrap();
 
-    let chunks = store.ordered_chunks().unwrap();
-    assert!(chunks.is_empty());
+    let mut count = 0usize;
+    store
+        .for_each_ordered_chunk(|_| {
+            count += 1;
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(count, 0);
 
     store.purge().unwrap();
 }

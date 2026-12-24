@@ -3,7 +3,7 @@
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import { _ as t } from 'svelte-i18n';
-  import { relaunchApp } from '#lib/api/updates.ts';
+  import { relaunchApp } from '#lib/api.ts';
   import { appUpdateState } from '#lib/features/updates/app-update-state.svelte.ts';
   import {
     createUpdateNotificationCopy,

@@ -1,7 +1,7 @@
 import type {
   DistinguishedNameInfo,
   ServerCertificateInfo,
-} from '#lib/api/types/connection.ts';
+} from '#lib/api.ts';
 
 export type CertificateValidityState = 'valid' | 'expired' | 'not_yet_valid';
 

@@ -4,7 +4,7 @@ import {
   showAndroidUpdateNotification,
   cancelAndroidUpdateNotification,
   type UpdateProgressSnapshot
-} from '#lib/api/updates.ts';
+} from '#lib/api.ts';
 
 import { platform } from '#lib/shared/platform/native-os.ts';
 import { formatBytes } from '#lib/shared/format/values.ts';

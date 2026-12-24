@@ -58,3 +58,30 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
       {onClosed} onVerify={(method, data) => escalationFlow.verify(method, data)} onCancel={() => escalationFlow.cancel()} />
   {/key}
 {/if}
+
+<style>
+  :global(.escalation-button[data-fluent-owner="lib-components-escalation-control"]) {
+    display: inline-flex;
+    inline-size: 32px;
+    block-size: 32px;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+  }
+  @media (pointer: coarse) {
+    :global(.escalation-button[data-fluent-owner="lib-components-escalation-control"]) {
+      inline-size: 44px;
+      block-size: 44px;
+    }
+  }
+  :global(.escalation-button[data-fluent-owner="lib-components-escalation-control"][data-active='true']),
+  :global(.escalation-button[data-fluent-owner="lib-components-escalation-control"][data-active='true']:hover:not(:is(:disabled, [disabled]))) {
+    color: var(--explorer-danger);
+    background: color-mix(in srgb, var(--explorer-danger) 14%, transparent);
+  }
+  :global(.escalation-button[data-fluent-owner="lib-components-escalation-control"][data-active='false']:hover:not(:is(:disabled, [disabled]))),
+  :global(.escalation-button[data-fluent-owner="lib-components-escalation-control"][data-active='false']:focus-visible) {
+    color: var(--explorer-warning);
+    background: color-mix(in srgb, var(--explorer-warning) 14%, transparent);
+  }
+</style>

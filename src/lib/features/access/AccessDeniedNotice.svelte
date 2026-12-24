@@ -61,7 +61,8 @@
     <FluentButton data-fluent-owner="lib-components-access-denied-notice"
       type="button"
       onclick={onAction}
-      appearance="subtle"
+      appearance={presentation === 'dialog' ? 'primary' : 'subtle'}
+      tone={presentation === 'dialog' ? 'neutral' : 'primary'}
       class="access-denied-action"
     >
       {#if presentation === 'page'}
@@ -188,46 +189,15 @@
   }
 
   :global(.access-denied-action[data-fluent-owner="lib-components-access-denied-notice"]) {
-    display: inline-flex;
     min-height: 40px;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    border: 0;
-    border-radius: var(--borderRadiusMedium);
     padding: 0.55rem 1.15rem;
-    color: var(--color-md3-primary-emphasis, var(--color-md3-primary));
-    background: transparent;
     font-size: 14px;
     font-weight: 600;
-    transition:
-      background-color var(--motion-duration-short3) var(--motion-easing-standard),
-      border-color var(--motion-duration-short3) var(--motion-easing-standard),
-      transform var(--motion-duration-short3) var(--motion-easing-standard);
-  }
-
-  :global(.access-denied-action[data-fluent-owner="lib-components-access-denied-notice"]:hover) {
-    background: color-mix(in srgb, var(--color-md3-primary) 10%, transparent);
-  }
-
-  :global(.access-denied-action[data-fluent-owner="lib-components-access-denied-notice"]:active) {
-    background: color-mix(in srgb, var(--color-md3-primary) 16%, transparent);
-    transform: none;
   }
 
   .access-denied-notice--dialog :global(.access-denied-action[data-fluent-owner="lib-components-access-denied-notice"]) {
     min-width: 8rem;
     margin-top: 0.25rem;
-    color: var(--color-md3-on-primary);
-    background: var(--color-md3-primary);
-  }
-
-  .access-denied-notice--dialog :global(.access-denied-action[data-fluent-owner="lib-components-access-denied-notice"]:hover) {
-    background: color-mix(in srgb, var(--color-md3-primary) 88%, white);
-  }
-
-  .access-denied-notice--dialog :global(.access-denied-action[data-fluent-owner="lib-components-access-denied-notice"]:active) {
-    background: color-mix(in srgb, var(--color-md3-primary) 82%, black);
   }
 
   @keyframes access-denied-enter {

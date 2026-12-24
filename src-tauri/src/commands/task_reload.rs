@@ -15,24 +15,8 @@ pub async fn reload_tasks_for_user(
     state: tauri::State<'_, AppHandleState>,
 ) -> Result<usize, String> {
     super::preferences::ensure_account_storage(&state).await?;
-    let user_id = {
-        let u = state.inner.user_id.read().await;
-        u.clone()
-    }
-    .ok_or_else(|| "Not logged in".to_string())?;
-
-    let server_addr = {
-        let a = state.inner.server_address.read().await;
-        a.clone()
-    }
-    .ok_or_else(|| "No server address".to_string())?;
-
-    let server_hash = cfms_core::get_server_hash(&server_addr);
-
-    let dek = {
-        let d = state.inner.dek.read().await;
-        d.clone()
-    };
+    let scope = super::session::active_account_storage_scope(&state).await?;
+    let (server_hash, user_id, dek) = (scope.server_hash, scope.user_id, scope.dek);
 
     let count = state
         .tasks

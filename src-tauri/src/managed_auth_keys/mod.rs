@@ -390,10 +390,7 @@ fn record_matches_current_user(
     {
         return record.user_id == uid;
     }
-    current_username
-        .map(str::trim)
-        .filter(|value| !value.is_empty())
-        .is_some_and(|candidate| cfms_crypto::verify_username(&record.username_hash, candidate))
+    record.matches_username(current_username)
 }
 
 fn build_inspection_from_parts<F>(

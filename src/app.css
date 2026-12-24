@@ -79,15 +79,6 @@ html[data-theme="light"] { color-scheme: light; }
   --motion-duration-long4: 600ms;
 }
 
-@keyframes shimmer {
-  0% {
-    transform: translate3d(-120%, 0, 0);
-  }
-  100% {
-    transform: translate3d(120%, 0, 0);
-  }
-}
-
 @keyframes fade-scale-in {
   0% {
     opacity: 0;
@@ -99,41 +90,11 @@ html[data-theme="light"] { color-scheme: light; }
   }
 }
 
-@keyframes progress-stripe {
-  0% {
-    background-position: 0 0;
-  }
-  100% {
-    background-position: 2rem 0;
-  }
-}
-
-.animate-shimmer {
-  animation: shimmer var(--motion-duration-long4) linear infinite;
-  will-change: transform;
-}
-
 .animate-fade-scale-in {
   animation: fade-scale-in var(--motion-duration-medium2)
     var(--motion-easing-emphasized-decelerate) both;
   transform-origin: center;
   will-change: opacity, transform;
-}
-
-.animate-progress-stripe {
-  background-image: linear-gradient(
-    45deg,
-    rgba(255, 255, 255, 0.18) 25%,
-    transparent 25%,
-    transparent 50%,
-    rgba(255, 255, 255, 0.18) 50%,
-    rgba(255, 255, 255, 0.18) 75%,
-    transparent 75%,
-    transparent
-  );
-  background-size: 2rem 2rem;
-  animation: progress-stripe 0.8s linear infinite;
-  will-change: background-position;
 }
 
 .safe-area-shell {

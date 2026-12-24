@@ -933,22 +933,14 @@ pub async fn get_2fa_status(
 pub async fn setup_2fa(
     state: tauri::State<'_, AppHandleState>,
 ) -> Result<serde_json::Value, String> {
-    let (conn, username, token) = get_connection_auth(&state).await?;
-
-    let resp = send_action_request(
-        &conn,
+    let identity = cfms_service::rpc::SessionIdentity::capture(&state.inner).await?;
+    super::server_actions::server_action_once(
+        &state,
+        &identity,
         "core.user.authentication.totp.setup",
         serde_json::json!({"method": "totp"}),
-        &username,
-        &token,
     )
-    .await?;
-
-    if resp.code != 200 {
-        return Err(format_server_response_error(&resp));
-    }
-
-    Ok(resp.data)
+    .await
 }
 
 /// Verify the TOTP setup code and enable two-factor authentication.
@@ -958,42 +950,28 @@ pub async fn validate_2fa(
     token: String,
 ) -> Result<(), String> {
     let token = zeroize::Zeroizing::new(token);
-    let (conn, username, auth_token) = get_connection_auth(&state).await?;
-
-    let resp = send_action_request(
-        &conn,
+    let identity = cfms_service::rpc::SessionIdentity::capture(&state.inner).await?;
+    super::server_actions::server_action_once(
+        &state,
+        &identity,
         "core.user.authentication.totp.setup.confirm",
         serde_json::json!({"token": token.as_str()}),
-        &username,
-        &auth_token,
     )
     .await?;
-
-    if resp.code != 200 {
-        return Err(format_server_response_error(&resp));
-    }
-
     Ok(())
 }
 
 /// Cancel a pending TOTP setup before verification.
 #[tauri::command]
 pub async fn cancel_2fa_setup(state: tauri::State<'_, AppHandleState>) -> Result<(), String> {
-    let (conn, username, token) = get_connection_auth(&state).await?;
-
-    let resp = send_action_request(
-        &conn,
+    let identity = cfms_service::rpc::SessionIdentity::capture(&state.inner).await?;
+    super::server_actions::server_action_once(
+        &state,
+        &identity,
         "core.user.authentication.totp.setup.cancel",
         serde_json::json!({}),
-        &username,
-        &token,
     )
     .await?;
-
-    if resp.code != 200 {
-        return Err(format_server_response_error(&resp));
-    }
-
     Ok(())
 }
 
@@ -1004,22 +982,13 @@ pub async fn disable_2fa(
     password: String,
 ) -> Result<(), String> {
     let password = zeroize::Zeroizing::new(password);
-    let (conn, username, token) = get_connection_auth(&state).await?;
-
-    let resp = send_action_request(
-        &conn,
+    let identity = cfms_service::rpc::SessionIdentity::capture(&state.inner).await?;
+    super::server_actions::server_action_once(
+        &state,
+        &identity,
         "core.user.authentication.totp.delete",
         serde_json::json!({"password": password.as_str()}),
-        &username,
-        &token,
     )
     .await?;
-
-    if resp.code != 200 {
-        return Err(format_server_response_error(&resp));
-    }
-
     Ok(())
 }
-
-// ---------------------------------------------------------------------------

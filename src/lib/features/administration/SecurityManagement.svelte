@@ -1,5 +1,5 @@
 <script lang="ts">
-  import MdOutlinedField from '#lib/shared/ui/MdOutlinedField.svelte';
+  import OutlinedField from '#lib/shared/ui/OutlinedField.svelte';
   import FluentButton from '#lib/shared/ui/FluentButton.svelte';
   import { _ as t } from 'svelte-i18n';
   import {
@@ -20,7 +20,7 @@
   import { formatDate } from '#lib/shared/format/values.ts';
   import DialogActionButton from '#lib/shared/ui/DialogActionButton.svelte';
   import Icon from '#lib/shared/ui/Icon.svelte';
-  import MdSwitch from '#lib/shared/ui/MdSwitch.svelte';
+  import FluentSwitch from '#lib/shared/ui/FluentSwitch.svelte';
   import ModalFrame from '#lib/shared/ui/ModalFrame.svelte';
   import ProgressRing from '#lib/shared/ui/ProgressRing.svelte';
 
@@ -433,24 +433,24 @@
   >
     <form class="editor-form" onsubmit={(event) => { event.preventDefault(); void saveRule(); }}>
       <div>
-        <MdOutlinedField inputId={`${outlinedId}-1`} label={$t('manage.security.subnetLabel')} disabled={Boolean(editorRule) || busyKey !== null}>
+        <OutlinedField inputId={`${outlinedId}-1`} label={$t('manage.security.subnetLabel')} disabled={Boolean(editorRule) || busyKey !== null}>
           <input id={`${outlinedId}-1`} data-focus-ring="delegated" class="cfms-native-field" bind:value={subnet} disabled={Boolean(editorRule) || busyKey !== null} placeholder="192.0.2.0/24 · 2001:db8::/32" autocomplete="off" />
-        </MdOutlinedField>
+        </OutlinedField>
         <small>{$t('manage.security.subnetHelp')}</small>
       </div>
       <div>
-        <MdOutlinedField inputId={`${outlinedId}-2`} label={$t('manage.security.reasonLabel')} disabled={busyKey !== null}>
+        <OutlinedField inputId={`${outlinedId}-2`} label={$t('manage.security.reasonLabel')} disabled={busyKey !== null}>
           <textarea id={`${outlinedId}-2`} data-focus-ring="delegated" class="cfms-native-field" bind:value={reason} disabled={busyKey !== null} maxlength="1024" rows="3" placeholder={$t('manage.security.reasonPlaceholder')}></textarea>
-        </MdOutlinedField>
+        </OutlinedField>
       </div>
       <div>
-        <MdOutlinedField inputId={`${outlinedId}-3`} label={$t('manage.security.startsAt')} disabled={busyKey !== null}>
+        <OutlinedField inputId={`${outlinedId}-3`} label={$t('manage.security.startsAt')} disabled={busyKey !== null}>
           <input id={`${outlinedId}-3`} data-focus-ring="delegated" class="cfms-native-field" bind:value={startsAt} disabled={busyKey !== null} type="datetime-local" />
-        </MdOutlinedField>
+        </OutlinedField>
       </div>
       <div class="expiry-panel">
         <div class="expiry-toggle">
-          <MdSwitch bind:checked={expiryEnabled} disabled={busyKey !== null} ariaLabel={$t('manage.security.setEndTime')} />
+          <FluentSwitch bind:checked={expiryEnabled} disabled={busyKey !== null} ariaLabel={$t('manage.security.setEndTime')} />
           <div>
             <strong>{$t('manage.security.setEndTime')}</strong>
             <small>{$t('manage.security.endTimeHelp')}</small>
@@ -458,9 +458,9 @@
         </div>
         {#if expiryEnabled}
           <div>
-            <MdOutlinedField inputId={`${outlinedId}-4`} label={$t('manage.security.expiresAt')} disabled={busyKey !== null}>
+            <OutlinedField inputId={`${outlinedId}-4`} label={$t('manage.security.expiresAt')} disabled={busyKey !== null}>
               <input id={`${outlinedId}-4`} data-focus-ring="delegated" class="cfms-native-field" bind:value={expiresAt} disabled={busyKey !== null} type="datetime-local" />
-            </MdOutlinedField>
+            </OutlinedField>
           </div>
         {/if}
       </div>

@@ -24,9 +24,19 @@ pub struct ManagedKeyRecord {
     pub server_hash: String,
     pub server_address: String,
     pub user_id: String,
+    #[serde(default)]
     pub username_hash: String,
     pub credential_id: Option<String>,
     pub created_at: u64,
+}
+
+impl ManagedKeyRecord {
+    pub fn matches_username(&self, candidate: Option<&str>) -> bool {
+        candidate
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+            .is_some_and(|trimmed| cfms_crypto::verify_username(&self.username_hash, trimmed))
+    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -45,9 +55,7 @@ pub struct ManagedKeySummary {
 
 impl ManagedKeySummary {
     pub fn from_record(record: &ManagedKeyRecord, username: Option<&str>) -> Self {
-        let username_matches = username.is_some_and(|candidate| {
-            cfms_crypto::verify_username(&record.username_hash, candidate)
-        });
+        let username_matches = record.matches_username(username);
         Self {
             key_id: record.key_id.clone(),
             label: record.label.clone(),

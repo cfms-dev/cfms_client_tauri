@@ -782,6 +782,7 @@ pub async fn server_diagnostics(
     Ok(diagnostics)
 }
 
+/// Reserved IPC command for server `core.user.key.list`; not currently wired into the UI.
 #[tauri::command]
 pub async fn list_user_keys(
     state: tauri::State<'_, AppHandleState>,
@@ -802,6 +803,7 @@ pub async fn list_user_keys(
     .await
 }
 
+/// Reserved IPC command for server `core.user.key.get`; not currently wired into the UI.
 #[tauri::command]
 pub async fn get_user_key(
     state: tauri::State<'_, AppHandleState>,
@@ -810,6 +812,7 @@ pub async fn get_user_key(
     server_action_json(&state, "core.user.key.get", serde_json::json!({ "id": id })).await
 }
 
+/// Reserved IPC command for server `core.user.key.delete`; not currently wired into the UI.
 #[tauri::command]
 pub async fn delete_user_key(
     state: tauri::State<'_, AppHandleState>,
@@ -822,5 +825,3 @@ pub async fn delete_user_key(
     )
     .await
 }
-
-// ---------------------------------------------------------------------------

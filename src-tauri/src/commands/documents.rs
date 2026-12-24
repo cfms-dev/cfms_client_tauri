@@ -3,6 +3,7 @@ use super::browsing::fetch_all_listing_pages;
 use super::mobile_types::AndroidSelectedUploadDirectory;
 use super::server_actions::server_action_bool;
 use super::server_actions::server_action_json;
+use super::server_actions::server_action_once;
 use super::session::get_connection_auth;
 use super::shared_helpers::format_server_response_error;
 use super::shared_helpers::format_transport_error;
@@ -11,6 +12,7 @@ use super::transfer_helpers::UploadTransferSession;
 use super::transfer_helpers::clean_optional_upload_name;
 use super::transfer_helpers::create_server_directory;
 use super::transfer_helpers::download_root;
+use super::transfer_helpers::extract_task_id;
 use super::transfer_helpers::non_empty_optional;
 use super::transfer_helpers::prepare_upload_directory_source;
 use super::transfer_helpers::prepare_upload_source;
@@ -53,27 +55,9 @@ pub async fn create_directory(
     name: String,
     exists_ok: Option<bool>,
 ) -> Result<String, String> {
-    let (conn, username, token) = get_connection_auth(&state).await?;
-
-    let resp = send_action_request(
-        &conn,
-        "core.directory.create",
-        serde_json::json!({"parent_id": parent_id, "name": name, "exists_ok": exists_ok.unwrap_or(false)}),
-        &username,
-        &token,
-    )
-    .await?;
-
-    if resp.code != 200 {
-        return Err(format_server_response_error(&resp));
-    }
-
-    let id = resp.data["id"]
-        .as_str()
-        .ok_or_else(|| "Server response missing id".to_string())?
-        .to_string();
-
-    Ok(id)
+    let created =
+        create_server_directory(&state, parent_id, name, exists_ok.unwrap_or(false)).await?;
+    Ok(created.id)
 }
 
 /// Delete a directory on the CFMS server.
@@ -84,21 +68,14 @@ pub async fn delete_directory(
     state: tauri::State<'_, AppHandleState>,
     folder_id: String,
 ) -> Result<bool, String> {
-    let (conn, username, token) = get_connection_auth(&state).await?;
-
-    let resp = send_action_request(
-        &conn,
+    let identity = cfms_service::rpc::SessionIdentity::capture(&state.inner).await?;
+    server_action_once(
+        &state,
+        &identity,
         "core.directory.delete",
         serde_json::json!({"folder_id": folder_id}),
-        &username,
-        &token,
     )
     .await?;
-
-    if resp.code != 200 {
-        return Err(format_server_response_error(&resp));
-    }
-
     Ok(true)
 }
 
@@ -110,21 +87,14 @@ pub async fn delete_document(
     state: tauri::State<'_, AppHandleState>,
     document_id: String,
 ) -> Result<bool, String> {
-    let (conn, username, token) = get_connection_auth(&state).await?;
-
-    let resp = send_action_request(
-        &conn,
+    let identity = cfms_service::rpc::SessionIdentity::capture(&state.inner).await?;
+    server_action_once(
+        &state,
+        &identity,
         "core.document.delete",
         serde_json::json!({"document_id": document_id}),
-        &username,
-        &token,
     )
     .await?;
-
-    if resp.code != 200 {
-        return Err(format_server_response_error(&resp));
-    }
-
     Ok(true)
 }
 
@@ -462,14 +432,7 @@ pub async fn upload_new_revision<R: Runtime>(
         return Err(format_server_response_error(&resp));
     }
 
-    let task_data = resp
-        .data
-        .get("task_data")
-        .ok_or_else(|| "Server response missing task_data".to_string())?;
-    let task_id = task_data["task_id"]
-        .as_str()
-        .ok_or_else(|| "Server response missing task_id".to_string())?
-        .to_string();
+    let task_id = extract_task_id(&resp.data)?;
 
     let mut transfer_conn = cfms_service::connection::open_connection(&state.inner)
         .await

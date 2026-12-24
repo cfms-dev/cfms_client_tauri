@@ -63,7 +63,7 @@ pub fn open(
 }
 
 /// Generate a random 96-bit nonce suitable for AES-256-GCM.
-pub fn generate_nonce() -> [u8; NONCE_LEN] {
+pub(crate) fn generate_nonce() -> [u8; NONCE_LEN] {
     let mut nonce = [0u8; NONCE_LEN];
     rand::rng().fill_bytes(&mut nonce);
     nonce

@@ -11,6 +11,7 @@
   import Icon from '#lib/shared/ui/Icon.svelte';
   import ModalFrame from '#lib/shared/ui/ModalFrame.svelte';
   import ProgressRing from '#lib/shared/ui/ProgressRing.svelte';
+  import { formatUserFacingError } from '#lib/shared/errors/user-facing-errors.ts';
   import { _ as t } from 'svelte-i18n';
 
   interface Props {
@@ -104,7 +105,7 @@
         triggerErrorMotion();
       }
     } catch (e) {
-      error = String(e);
+      error = formatUserFacingError(e);
       triggerErrorMotion();
     } finally {
       busy = false;

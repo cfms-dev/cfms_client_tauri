@@ -16,8 +16,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('$app/navigation', () => ({ afterNavigate: mocks.afterNavigate, goto: mocks.goto }));
-vi.mock('#lib/api/settings.ts', () => ({ getRootBackButtonBehavior: mocks.getRootBackButtonBehavior }));
-vi.mock('#lib/api/mobile.ts', () => ({
+vi.mock('#lib/api.ts', () => ({
+  getRootBackButtonBehavior: mocks.getRootBackButtonBehavior,
   moveAppToBackground: mocks.moveAppToBackground,
   exitAppAfterLauncherTransition: mocks.exitAppAfterLauncherTransition,
 }));

@@ -2,7 +2,7 @@ import { _ as t } from 'svelte-i18n';
 import { onMount, tick, untrack } from 'svelte';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
-import { listen, type UnlistenFn } from '#lib/shared/platform/native-events.ts';
+import { subscribeNativeEvent, type UnlistenFn } from '#lib/shared/platform/native-events.ts';
 import { getCurrentWebview } from '#lib/shared/platform/native-webview.ts';
 import { open } from '#lib/shared/platform/native-dialog.ts';
 import {
@@ -19,6 +19,7 @@ import {
   moveDirectory,
   moveDocument,
   resolveNodeTarget,
+  startDownloadBatch,
   type ListDirectoryResponse,
   type DirectoryFileConflictResolution,
   type SearchDirectoryEntry,
@@ -43,6 +44,10 @@ import {
   type FileObjectMoveLocation,
   type FileObjectRefreshEvent,
 } from '#lib/features/files/file-object-actions.svelte.ts';
+import {
+  buildDirectoryDetailRows,
+  buildDocumentDetailRows,
+} from '#lib/features/files/file-object-details.ts';
 import {
   searchDirectoryToEntry,
   searchDocumentToEntry,
@@ -84,11 +89,12 @@ import {
 } from '#lib/features/files/search-grouping.ts';
 import {
   createSearchPreviewController,
+  handleSearchPreviewKeydown as navigateSearchPreviewByKey,
 } from '#lib/features/files/search-preview-controller.svelte.ts';
 import {
   createServerSearchController,
 } from '#lib/features/files/server-search-controller.svelte.ts';
-import { isAccessDeniedError, serverErrorStatus } from '#lib/api/server-errors.ts';
+import { isAccessDeniedError, serverErrorStatus } from '#lib/api.ts';
 import { isUnavailableLocation, resolveJumpDocument, type JumpDocument } from '#lib/features/files/object-jump.ts';
 import {
   FILE_SHORTCUTS,
@@ -121,7 +127,6 @@ import { floatingProgressStore } from "#lib/shared/notifications/progress.svelte
 import { notificationStore } from "#lib/shared/notifications/notifications.svelte.ts";
 import { serverStateStore } from "#lib/features/connection/connection-state.svelte.ts";
 import { uploadStore } from "#lib/features/transfers/upload-state.svelte.ts";
-import { startDirectoryDownload } from '#lib/features/transfers/directory-download-controller.ts';
 import { fromStore } from 'svelte/store';
 
 export type { SearchResultRow };
@@ -415,7 +420,7 @@ export function createFileWorkspace() {
       permissions: authStore.permissions,
     }),
     getDefaultMoveLocation: directoryMoveLocation,
-    downloadDirectoryItems: startDirectoryDownload,
+    downloadDirectoryItems: startDownloadBatch,
     onStatus: (message) => { status = message; },
     onError: (message) => { error = message; },
     onRefresh: handleObjectRefresh,
@@ -1743,12 +1748,11 @@ export function createFileWorkspace() {
           title: info.name ?? selectedFolder.name,
           subtitle: translator.current('files.directory'),
           icon: 'folder',
-          rows: [
-            { label: translator.current('files.directoryId'), value: info.directory_id ?? selectedFolder.id },
-            { label: translator.current('files.childCount'), value: String(info.count_of_child ?? '-') },
-            { label: translator.current('files.created'), value: formatDate(info.created_time ?? selectedFolder.created_time) },
-            { label: translator.current('files.parentId'), value: info.parent_id ?? '-' },
-          ],
+          rows: buildDirectoryDetailRows(
+            info,
+            { id: selectedFolder.id, name: selectedFolder.name, createdTime: selectedFolder.created_time },
+            (key, values) => translator.current(key, values),
+          ),
         };
       } else if (selectedDocument) {
         const info = await getDocumentInfo(selectedDocument.id);
@@ -1757,14 +1761,11 @@ export function createFileWorkspace() {
           title: info.title ?? selectedDocument.title,
           subtitle: translator.current('files.document'),
           icon: 'document',
-          rows: [
-            { label: translator.current('files.documentId'), value: info.document_id ?? selectedDocument.id },
-            { label: translator.current('files.size'), value: formatBytes(info.size ?? selectedDocument.size) },
-            { label: translator.current('files.created'), value: formatDate(info.created_time ?? null) },
-            { label: translator.current('files.modified'), value: formatDate(info.last_modified ?? selectedDocument.last_modified) },
-            { label: translator.current('files.creator'), value: info.metadata?.creator ?? '-' },
-            { label: translator.current('files.tags'), value: formatList(info.metadata?.tags) },
-          ],
+          rows: buildDocumentDetailRows(
+            info,
+            { id: selectedDocument.id, title: selectedDocument.title, size: selectedDocument.size, lastModified: selectedDocument.last_modified },
+            (key, values) => translator.current(key, values),
+          ),
         };
       }
     } catch (detailError) {
@@ -2165,7 +2166,7 @@ export function createFileWorkspace() {
       await createDirectory(refreshTarget.folderId, name.trim(), true);
       await refreshDirectory(refreshTarget);
     } catch (e) {
-      error = String(e);
+      error = formatUserFacingError(e);
     }
   }
 
@@ -2192,7 +2193,7 @@ export function createFileWorkspace() {
       clearSelection();
       await refreshDirectory(refreshTarget);
     } catch (e) {
-      error = String(e);
+      error = formatUserFacingError(e);
     } finally {
       batchBusy = false;
       floatingProgressStore.remove(progressId);
@@ -2215,7 +2216,7 @@ export function createFileWorkspace() {
     batchBusy = true;
     error = null;
     try {
-      await startDirectoryDownload([
+      await startDownloadBatch([
         ...documents.filter(doc => selectedDocumentIds.has(doc.id)).map(doc => ({ id: doc.id, name: doc.title, kind: 'document' as const })),
         ...folders.filter(folder => selectedFolderIds.has(folder.id)).map(folder => ({ id: folder.id, name: folder.name, kind: 'directory' as const })),
       ], selectedItemsLabel, currentFolderId);
@@ -2538,10 +2539,6 @@ export function createFileWorkspace() {
       : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
   }
 
-  function formatList(value: string[] | undefined | null) {
-    return value?.length ? value.join(', ') : translator.current('common.none');
-  }
-
   function updateSearchPreviewPanelPosition() {
     if (!searchPreviewRoot || typeof window === 'undefined') {
       searchPreviewPanelStyle = '';
@@ -2666,33 +2663,22 @@ export function createFileWorkspace() {
       return;
     }
 
-    if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && searchPreviewHasQuery && searchPreviewRows.length > 0) {
-      event.preventDefault();
-      searchPreviewDismissed = false;
-      const delta = event.key === 'ArrowDown' ? 1 : -1;
-      const start = searchPreviewActiveIndex < 0 ? (delta > 0 ? -1 : 0) : searchPreviewActiveIndex;
-      searchPreviewActiveIndex = (start + delta + searchPreviewRows.length) % searchPreviewRows.length;
-      document.getElementById(`files-search-preview-option-${searchPreviewActiveIndex}`)?.scrollIntoView({ block: 'nearest' });
-      return;
-    }
-
-    if ((event.key === 'Home' || event.key === 'End') && searchPreviewOpen && searchPreviewRows.length > 0) {
-      event.preventDefault();
-      searchPreviewActiveIndex = event.key === 'Home' ? 0 : searchPreviewRows.length - 1;
-      document.getElementById(`files-search-preview-option-${searchPreviewActiveIndex}`)?.scrollIntoView({ block: 'nearest' });
-      return;
-    }
+    if (navigateSearchPreviewByKey(event, {
+      rows: searchPreviewRows,
+      activeIndex: searchPreviewActiveIndex,
+      setActiveIndex: (index) => { searchPreviewActiveIndex = index; },
+      previewOpen: searchPreviewOpen,
+      canOpenOnArrow: searchPreviewHasQuery,
+      onOpenPreview: () => { searchPreviewDismissed = false; },
+      optionIdPrefix: 'files-search-preview-option',
+      onSelectRow: (row) => {
+        if (row.kind === 'directory') void navigateToSearchDirectory(row.directory);
+        else void navigateToSearchDocument(row.document);
+      },
+    })) return;
 
     if (event.key === 'Enter') {
       event.preventDefault();
-      if (searchPreviewOpen && searchPreviewActiveIndex >= 0) {
-        const row = searchPreviewRows[searchPreviewActiveIndex];
-        if (row) {
-          if (row.kind === 'directory') void navigateToSearchDirectory(row.directory);
-          else void navigateToSearchDocument(row.document);
-          return;
-        }
-      }
       if (!searchPreviewHasQuery) return;
       openSearchView(true);
     }
@@ -2842,17 +2828,16 @@ export function createFileWorkspace() {
   onMount(() => {
     let unlistenDragDrop: UnlistenFn | null = null;
     let disposed = false;
-    let unlistenUploads: UnlistenFn | null = null;
     let uploadRefreshTimer: ReturnType<typeof setTimeout> | undefined;
-    void listen<UploadTaskDto>('cfms:upload-task', ({ payload: task }) => {
-      if (disposed || !['completed', 'skipped'].includes(task.status) || !sameDirectoryId(task.target_parent_id, currentFolderId)) return;
+    const unlistenUploads = subscribeNativeEvent<UploadTaskDto>('cfms:upload-task', ({ payload: task }) => {
+      if (!['completed', 'skipped'].includes(task.status) || !sameDirectoryId(task.target_parent_id, currentFolderId)) return;
       const refreshTarget = captureDirectoryRefreshTarget();
       const refreshGeneration = directoryGeneration;
       clearTimeout(uploadRefreshTimer);
       uploadRefreshTimer = setTimeout(() => {
         if (!disposed && refreshGeneration === directoryGeneration) void refreshDirectory(refreshTarget);
       }, 250);
-    }).then(stop => { if (disposed) stop(); else unlistenUploads = stop; });
+    });
     directorySorter = createProgressiveDirectorySorter(handleDirectorySnapshot, handleDirectorySorterError);
     const unregisterKeyboardCommands = registerKeyboardCommands([
       ...([-1, 1] as const).map((direction) => ({

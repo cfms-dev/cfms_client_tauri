@@ -11,22 +11,17 @@
   import { pickDirectory } from '#lib/shared/platform/directory-picker.ts';
   import { notificationStore } from "#lib/shared/notifications/notifications.svelte.ts";
   import Icon from '#lib/shared/ui/Icon.svelte';
-  import MdSwitch from '#lib/shared/ui/MdSwitch.svelte';
+  import FluentSwitch from '#lib/shared/ui/FluentSwitch.svelte';
   import SettingsPageHeader from '#lib/shared/ui/SettingsPageHeader.svelte';
   import FluentTextInput from '#lib/shared/ui/FluentTextInput.svelte';
   import FluentButton from '#lib/shared/ui/FluentButton.svelte';
 
   let preferences = $state<UserPreference | null>(null);
   let loading = $state(true);
-  let error = $state<string | null>(null);
   let useExternalStorage = $state(false);
   let externalStoragePath = $state('');
   let selectingPath = $state(false);
-  const autoSave = createAutoSave({
-    onError: (message) => {
-      error = message;
-    },
-  });
+  const autoSave = createAutoSave();
 
   const storagePath = $derived(
     useExternalStorage && externalStoragePath.trim()
@@ -34,19 +29,13 @@
       : $t('settings.storage.defaultPath'),
   );
 
-  $effect(() => {
-    if (!error) return;
-    notificationStore.error(error);
-    error = null;
-  });
-
   onMount(async () => {
     try {
       preferences = await loadUserPreference();
       useExternalStorage = preferences.use_external_storage;
       externalStoragePath = preferences.external_storage_path;
     } catch (err) {
-      error = formatUserFacingError(err);
+      notificationStore.error(formatUserFacingError(err));
     } finally {
       loading = false;
     }
@@ -56,7 +45,6 @@
     if (!preferences) return;
     useExternalStorage = nextUseExternalStorage;
     externalStoragePath = nextExternalStoragePath;
-    error = null;
     void autoSave.run(async () => {
       preferences = await updateUserPreferences({ use_external_storage: nextUseExternalStorage, external_storage_path: nextExternalStoragePath.trim() });
     });
@@ -78,7 +66,7 @@
         applyStoragePreference(true, selected.path);
       }
     } catch (err) {
-      error = formatUserFacingError(err);
+      notificationStore.error(formatUserFacingError(err));
     } finally {
       selectingPath = false;
     }
@@ -106,7 +94,7 @@
           <div class="settings-row__copy">
             <span class="settings-row__title">{$t('settings.storage.useExternal')}</span>
           </div>
-          <MdSwitch
+          <FluentSwitch
             checked={useExternalStorage}
             disabled={loading || !preferences}
             ariaLabel={$t('settings.storage.useExternal')}

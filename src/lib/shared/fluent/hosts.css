@@ -67,28 +67,6 @@
   .cfms-checkbox[aria-disabled="true"] { border-color: GrayText; }
 }
 
-/* EscalationControl.svelte */
-.escalation-button[data-fluent-owner="lib-components-escalation-control"] { display: inline-flex; inline-size: 32px; block-size: 32px; padding: 0; align-items: center; justify-content: center; }
-@media (pointer: coarse) {
-  .escalation-button[data-fluent-owner="lib-components-escalation-control"] { inline-size: 44px; block-size: 44px; }
-}
-  .escalation-button[data-fluent-owner="lib-components-escalation-control"][data-active='true'],
-  .escalation-button[data-fluent-owner="lib-components-escalation-control"][data-active='true']:hover:not(:is(:disabled, [disabled])) {
-    color: var(--explorer-danger);
-    background: color-mix(in srgb, var(--explorer-danger) 14%, transparent);
-  }
-  .escalation-button[data-fluent-owner="lib-components-escalation-control"][data-active='false']:hover:not(:is(:disabled, [disabled])),
-  .escalation-button[data-fluent-owner="lib-components-escalation-control"][data-active='false']:focus-visible {
-    color: var(--explorer-warning);
-    background: color-mix(in srgb, var(--explorer-warning) 14%, transparent);
-  }
-
 /* DialogActionButton.svelte */
-.dialog-action-button--danger {
-    --colorBrandBackground: var(--colorStatusDangerBackground3);
-    --colorBrandBackgroundHover: var(--colorStatusDangerBackground3Hover);
-    --colorBrandBackgroundPressed: var(--colorStatusDangerBackground3Pressed);
-    --colorNeutralForegroundOnBrand: var(--colorNeutralForegroundStaticInverted);
-  }
-  .dialog-action-button--tonal { --colorNeutralBackground1: var(--colorBrandBackground2); }
-  .dialog-action-button .md-progress-ring { color: inherit; }
+.dialog-action-button--tonal { --colorNeutralBackground1: var(--colorBrandBackground2); }
+.dialog-action-button .md-progress-ring { color: inherit; }

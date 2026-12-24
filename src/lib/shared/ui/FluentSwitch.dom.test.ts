@@ -2,14 +2,14 @@
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import MdSwitch from '#lib/shared/ui/MdSwitch.svelte';
+import FluentSwitch from '#lib/shared/ui/FluentSwitch.svelte';
 
 afterEach(cleanup);
 
-describe('MdSwitch interaction', () => {
+describe('FluentSwitch interaction', () => {
   it('initializes checked state, responds to external values, and emits one change per activation', async () => {
     const onChange = vi.fn();
-    const { rerender } = render(MdSwitch, { checked: true, ariaLabel: 'Proxy', onChange });
+    const { rerender } = render(FluentSwitch, { checked: true, ariaLabel: 'Proxy', onChange });
     const control = screen.getByRole('switch', { name: 'Proxy' });
     await waitFor(() => expect(control.getAttribute('aria-checked')).toBe('true'));
     expect(onChange).not.toHaveBeenCalled();
@@ -22,7 +22,7 @@ describe('MdSwitch interaction', () => {
 
   it('shares press feedback with Space, toggles on release, and clears feedback on blur or cancellation', async () => {
     const onChange = vi.fn();
-    render(MdSwitch, { ariaLabel: 'Proxy', onChange });
+    render(FluentSwitch, { ariaLabel: 'Proxy', onChange });
     const control = screen.getByRole('switch', { name: 'Proxy' });
     await fireEvent.keyDown(control, { key: ' ' });
     expect(control.hasAttribute('data-pressed')).toBe(true);
@@ -45,7 +45,7 @@ describe('MdSwitch interaction', () => {
 
   it('does not toggle or show press feedback while disabled, including a change during a press', async () => {
     const onChange = vi.fn();
-    const { rerender } = render(MdSwitch, { ariaLabel: 'Proxy', onChange });
+    const { rerender } = render(FluentSwitch, { ariaLabel: 'Proxy', onChange });
     const control = screen.getByRole('switch', { name: 'Proxy' });
     await fireEvent.keyDown(control, { key: ' ' });
     await rerender({ disabled: true });

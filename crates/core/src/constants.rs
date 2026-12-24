@@ -28,9 +28,6 @@ pub const DACL_SOURCE_MAX_LENGTH: usize = 65_536;
 pub mod file_task_claim_code {
     pub const INVALID: u32 = 46_000;
     pub const IN_PROGRESS: u32 = 46_001;
-    pub const COMPLETED: u32 = 46_002;
-    pub const CANCELLED: u32 = 46_003;
-    pub const EXPIRED: u32 = 46_004;
     pub const CONFLICT: u32 = 46_005;
 }
 
@@ -80,7 +77,7 @@ pub const FRAME_HEADER_LEN: usize = 5;
 pub const MIN_DOWNLOAD_CHUNK_SIZE: u32 = 16 * 1024;
 pub const DEFAULT_DOWNLOAD_CHUNK_SIZE: u32 = 64 * 1024;
 pub const MAX_DOWNLOAD_CHUNK_SIZE: u32 = 2 * 1024 * 1024;
-pub const DOWNLOAD_CHUNK_SIZE_OPTIONS: [u32; 8] = [
+pub(crate) const DOWNLOAD_CHUNK_SIZE_OPTIONS: [u32; 8] = [
     16 * 1024,
     32 * 1024,
     64 * 1024,

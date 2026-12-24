@@ -1,12 +1,13 @@
-import { readFileSync, readdirSync } from 'node:fs';
-import { extname, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
-import { parse } from 'svelte/compiler';
 import { ICON_CATEGORIES } from '../src/lib/shared/fluent/icon-registry.ts';
 import { flattenIconRegistry } from './generate-fluent-icons.mjs';
+import { extractSvelteScripts, isTestFilePath, listFiles } from './lib/source-utils.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const TEST_ROOT = resolve(ROOT, 'src/test');
 const SOURCE_EXTENSIONS = new Set(['.js', '.mjs', '.svelte', '.ts']);
 const IGNORED_FILES = new Set([
   resolve(ROOT, 'src/lib/shared/fluent/icon-registry.ts'),
@@ -14,23 +15,11 @@ const IGNORED_FILES = new Set([
   resolve(ROOT, 'src/lib/shared/ui/icons.ts'),
 ]);
 
-function isTestFile(filePath) {
-  return /(?:^|\.)(?:test|spec)\.[^.]+$/.test(filePath) || filePath.startsWith(resolve(ROOT, 'src/test'));
-}
-
 function listSourceFiles(directory) {
-  const files = [];
-  for (const entry of readdirSync(directory, { withFileTypes: true })) {
-    const fullPath = resolve(directory, entry.name);
-    if (entry.isDirectory()) {
-      files.push(...listSourceFiles(fullPath));
-      continue;
-    }
-    if (!SOURCE_EXTENSIONS.has(extname(entry.name))) continue;
-    if (IGNORED_FILES.has(fullPath) || isTestFile(fullPath)) continue;
-    files.push(fullPath);
-  }
-  return files;
+  return listFiles(directory, {
+    extensions: SOURCE_EXTENSIONS,
+    ignore: (fullPath) => IGNORED_FILES.has(fullPath) || isTestFilePath(fullPath, TEST_ROOT),
+  });
 }
 
 /** Collect referenced identifiers from string literals and `ICON_VARIANTS`/`ICONS` property access. */
@@ -40,13 +29,10 @@ export function collectIconReferences(sources) {
   for (const { source, filename = 'source.ts' } of sources) {
     const scripts = filename.endsWith('.svelte')
       ? (() => {
-          const ast = parse(source, { modern: true });
           for (const match of source.matchAll(/<(?:Icon|IconButton)\b[^>]*?\b(?:name|icon)\s*=\s*["']([A-Za-z0-9_]+)["']/g)) {
             referenced.add(match[1]);
           }
-          return [ast.instance, ast.module]
-            .filter(Boolean)
-            .map(({ content }) => source.slice(content.start, content.end));
+          return extractSvelteScripts(source).map((script) => script.source);
         })()
       : [source];
 

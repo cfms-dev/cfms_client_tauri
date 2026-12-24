@@ -1,16 +1,8 @@
 // CFMS Client - typed Tauri IPC wrappers.
 import { Channel, invoke } from '@tauri-apps/api/core';
 import type { NodeDaclResponse, SetNodeDaclResponse } from './types/access';
-import type { BatchActionResult, DirectoryUploadConflict, SelectedUploadDirectory, UploadEnqueueRequest, UploadBatchResult, UploadTaskDto } from './types/transfers';
+import type { DirectoryUploadConflict, SelectedUploadDirectory, UploadEnqueueRequest, UploadBatchResult, UploadTaskDto } from './types/transfers';
 import type { ListDirectoryPageResponse, ListDirectoryResponse, RevisionEntry, RevisionListResponse, SearchFilesResponse, ServerDirectoryInfo, ServerDocumentInfo, ServerObjectType } from './types/files';
-
-export interface DownloadBatchMetadata {
-  batchId: string;
-  batchName: string;
-  batchRootId?: string | null;
-  batchCreatedAt: number;
-  batchEstimatedTotal?: number | null;
-}
 
 export interface ResolvedNodeTarget {
   segments: Array<{ id: string; label: string }>;
@@ -48,7 +40,6 @@ export async function listDirectoryPage(
 export async function getDocument(
   documentId: string,
   filename?: string,
-  batch?: DownloadBatchMetadata,
 ): Promise<{
   task_id: string;
   file_id: string;
@@ -58,11 +49,6 @@ export async function getDocument(
   return invoke("get_document", {
     documentId,
     filename: filename ?? null,
-    batchId: batch?.batchId ?? null,
-    batchName: batch?.batchName ?? null,
-    batchRootId: batch?.batchRootId ?? null,
-    batchCreatedAt: batch?.batchCreatedAt ?? null,
-    batchEstimatedTotal: batch?.batchEstimatedTotal ?? null,
   });
 }
 
@@ -330,5 +316,3 @@ export async function searchFiles(
     has_more: data.has_more ?? false,
   };
 }
-
-// ---------------------------------------------------------------------------

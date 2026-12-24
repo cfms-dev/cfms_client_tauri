@@ -2,7 +2,7 @@ import { loadAppearancePreference, saveAppearancePreference } from '#lib/api.ts'
 import type { AppearancePreference } from '#lib/api.ts';
 import { getCurrentWindow } from '#lib/shared/platform/native-window.ts';
 import { isTauri } from '#lib/shared/platform/native-core.ts';
-import { setWindowBackdrop } from '#lib/api/core.ts';
+import { setWindowBackdrop } from '#lib/api.ts';
 import { colorPalettes, DEFAULT_PALETTE_ID } from '#lib/shared/fluent/palettes.ts';
 import { paletteWindowAppearance } from '#lib/shared/fluent/theme.ts';
 import {

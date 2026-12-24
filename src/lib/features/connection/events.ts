@@ -1,4 +1,4 @@
-import type { ServiceEvent } from '#lib/api/types.ts';
+import type { ServiceEvent } from '#lib/api.ts';
 import { eventLog } from '#lib/features/diagnostics/event-log.svelte.ts';
 import { notificationStore } from '#lib/shared/notifications/notifications.svelte.ts';
 import { translate } from '#lib/shared/i18n/translate.ts';

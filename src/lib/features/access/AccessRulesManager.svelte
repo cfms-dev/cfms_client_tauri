@@ -5,13 +5,13 @@
   import { _ as t } from 'svelte-i18n';
   import { analyzeCacl, type CaclDiagnostic, type ObjectType } from 'codemirror-lang-cacl';
   import { listGroups, listUsers } from '#lib/api.ts';
-  import type { ServerCaclDiagnostic } from '#lib/api/types.ts';
+  import type { ServerCaclDiagnostic } from '#lib/api.ts';
   import { isReducedMotionEnabled } from '#lib/shared/appearance.ts';
   import { inlineNotice } from '#lib/shared/motion/transitions.ts';
   import DialogActionButton from '#lib/shared/ui/DialogActionButton.svelte';
   import FluentButton from '#lib/shared/ui/FluentButton.svelte';
   import Icon from '#lib/shared/ui/Icon.svelte';
-  import MdSwitch from '#lib/shared/ui/MdSwitch.svelte';
+  import FluentSwitch from '#lib/shared/ui/FluentSwitch.svelte';
   import ProgressRing from '#lib/shared/ui/ProgressRing.svelte';
   import CaclCodeEditor from './CaclCodeEditor.svelte';
   import CaclPrincipalPicker from './CaclPrincipalPicker.svelte';
@@ -346,7 +346,7 @@
         {/if}
 
         <label class="inherit-switch" class:inherit-switch--off={!currentInherit}>
-          <MdSwitch
+          <FluentSwitch
             checked={currentInherit}
             disabled={editingDisabled}
             onChange={(checked) => toggleInherit(checked)}
@@ -433,7 +433,7 @@
 
             <div class="source-toolbar-right">
               <label class="annotate-toggle">
-                <MdSwitch
+                <FluentSwitch
                   checked={annotateUsersInCode}
                   disabled={saving}
                   onChange={toggleAnnotateUsers}

@@ -1,5 +1,5 @@
 import type { DownloadTaskDto, UploadTaskDto } from '#lib/api.ts';
-import { serverAvailability, serverErrorMessage } from '#lib/api/server-errors.ts';
+import { serverAvailability, serverErrorMessage } from '#lib/api.ts';
 import { formatUserFacingError } from '#lib/shared/errors/user-facing-errors.ts';
 
 /** Shared text for the compact hint and the selectable, expanded task details. */

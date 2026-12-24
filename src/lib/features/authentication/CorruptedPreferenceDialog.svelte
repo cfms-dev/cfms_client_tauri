@@ -1,11 +1,11 @@
 <script lang="ts">
-  import MdOutlinedField from '#lib/shared/ui/MdOutlinedField.svelte';
   import FluentButton from '#lib/shared/ui/FluentButton.svelte';
   import { onDestroy } from 'svelte';
   import { _ as t } from 'svelte-i18n';
   import DialogActionButton from '#lib/shared/ui/DialogActionButton.svelte';
   import Icon from '#lib/shared/ui/Icon.svelte';
   import ModalFrame from '#lib/shared/ui/ModalFrame.svelte';
+  import PasswordField from '#lib/shared/ui/PasswordField.svelte';
   import { publicKeyError } from '#lib/features/authentication/public-key-errors.ts';
 
   let {
@@ -24,7 +24,6 @@
 
   let showRecovery = $state(false);
   let recoveryPassword = $state('');
-  let recoveryVisible = $state(false);
   let recoveryBusy = $state(false);
   let recoveryError = $state<string | null>(null);
 
@@ -89,35 +88,14 @@
               submitRecovery();
             }}
           >
-            <MdOutlinedField inputId="preference-recovery-password" label={$t('dialog.corruptedPreference.recoveryPassword')} disabled={recoveryBusy}>
-              <div data-outlined-content class="relative">
-                <span data-field-leading-icon class="absolute flex left-3 top-1/2 -translate-y-1/2 text-md3-on-surface-variant">
-                  <Icon name="password" size="18px" />
-                </span>
-                <input data-focus-ring="delegated"
-                  id="preference-recovery-password"
-                  class="w-full pl-10 text-sm text-md3-on-surface transition-colors placeholder:text-md3-on-surface-variant"
-                  type={recoveryVisible ? 'text' : 'password'}
-                  bind:value={recoveryPassword}
-                  autocomplete="current-password"
-                  placeholder={$t('dialog.corruptedPreference.recoveryPlaceholder')}
-                  disabled={recoveryBusy}
-                />
-              </div>
-              {#snippet end()}
-                <FluentButton data-fluent-owner="lib-components-corrupted-preference-dialog"
-                  type="button"
-                  onclick={() => (recoveryVisible = !recoveryVisible)}
-                  aria-label={recoveryVisible ? $t('login.hidePassword') : $t('login.showPassword')}
-                  disabled={recoveryBusy}
-                  appearance="subtle"
-                  class="text-md3-on-surface-variant transition-colors hover:text-md3-on-surface"
-                  iconOnly
-                >
-                  <Icon name="eye" size="18px" />
-                </FluentButton>
-              {/snippet}
-            </MdOutlinedField>
+            <PasswordField
+              id="preference-recovery-password"
+              label={$t('dialog.corruptedPreference.recoveryPassword')}
+              placeholder={$t('dialog.corruptedPreference.recoveryPlaceholder')}
+              autocomplete="current-password"
+              bind:value={recoveryPassword}
+              disabled={recoveryBusy}
+            />
             {#if recoveryError}
               <p class="text-xs leading-5 text-md3-error">{recoveryError}</p>
             {/if}
@@ -145,7 +123,7 @@
             </div>
           </form>
         {:else}
-          <FluentButton data-fluent-owner="lib-components-corrupted-preference-dialog"
+          <FluentButton
             type="button"
             onclick={() => (showRecovery = true)}
             appearance="subtle"

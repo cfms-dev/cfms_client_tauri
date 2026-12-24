@@ -1,5 +1,5 @@
 <script lang="ts">
-  import MdOutlinedField from '#lib/shared/ui/MdOutlinedField.svelte';
+  import OutlinedField from '#lib/shared/ui/OutlinedField.svelte';
   import FluentButton from '#lib/shared/ui/FluentButton.svelte';
   import { _ as t } from 'svelte-i18n';
   import type { PermissionEntry } from '#lib/api.ts';
@@ -12,7 +12,7 @@
     type StartMode,
   } from '#lib/features/access/permission-entries.ts';
   import Icon from '#lib/shared/ui/Icon.svelte';
-  import MdSwitch from '#lib/shared/ui/MdSwitch.svelte';
+  import FluentSwitch from '#lib/shared/ui/FluentSwitch.svelte';
 
   interface EditorRow {
     key: string;
@@ -121,7 +121,7 @@
         <div class="editor-form" aria-live="polite">
           <div class="field-group" class:field-error={validation?.permission !== null}>
             <span class="field-description">{$t('manage.permissionNameHelp')}</span>
-            <MdOutlinedField inputId="permission-entry-name" label={$t('manage.permissionName')} {disabled}>
+            <OutlinedField inputId="permission-entry-name" label={$t('manage.permissionName')} {disabled}>
               <input class="cfms-native-field" data-focus-ring="delegated"
                 id="permission-entry-name"
                 bind:this={permissionInput}
@@ -134,7 +134,7 @@
                 disabled={disabled}
                 oninput={(event) => onPatch({ permission: event.currentTarget.value })}
               />
-            </MdOutlinedField>
+            </OutlinedField>
             <datalist id="permission-entry-suggestions">
               {#each suggestions as suggestion (suggestion)}
                 <option value={suggestion}></option>
@@ -237,7 +237,7 @@
                 <Icon name="arrowRepeatAll" size="18px" />
                 <span>{$t('manage.permissionNeverExpires')}</span>
               </span>
-              <MdSwitch
+              <FluentSwitch
                 checked={row.endMode === 'never'}
                 ariaLabel={$t('manage.permissionNeverExpires')}
                 {disabled}
@@ -246,7 +246,7 @@
             </div>
             {#if row.endMode === 'specified'}
               <div class="end-time-section">
-                <MdOutlinedField inputId="permission-entry-end-time" label={$t('manage.permissionEndsAt')} disabled={disabled}>
+                <OutlinedField inputId="permission-entry-end-time" label={$t('manage.permissionEndsAt')} disabled={disabled}>
                   <input data-focus-ring="delegated" class="cfms-native-field"
                     id="permission-entry-end-time"
                     type="datetime-local"
@@ -257,7 +257,7 @@
                     disabled={disabled}
                     oninput={(event) => updateEndTime(event.currentTarget.value)}
                   />
-                </MdOutlinedField>
+                </OutlinedField>
               </div>
             {/if}
             {#if validation?.endTime}

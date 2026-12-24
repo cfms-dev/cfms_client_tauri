@@ -1,15 +1,14 @@
 <script lang="ts">
-  import MdOutlinedField from '#lib/shared/ui/MdOutlinedField.svelte';
-  import FluentButton from '#lib/shared/ui/FluentButton.svelte';
+  import OutlinedField from '#lib/shared/ui/OutlinedField.svelte';
   import { onDestroy } from 'svelte';
-  import { tick } from 'svelte';
   import { _ as t } from 'svelte-i18n';
   import DialogActionButton from '#lib/shared/ui/DialogActionButton.svelte';
+  import DialogAlert from '#lib/shared/ui/DialogAlert.svelte';
   import Icon from '#lib/shared/ui/Icon.svelte';
   import ModalFrame from '#lib/shared/ui/ModalFrame.svelte';
+  import PasswordField from '#lib/shared/ui/PasswordField.svelte';
   import ProgressRing from '#lib/shared/ui/ProgressRing.svelte';
   import { formatUserFacingError } from '#lib/shared/errors/user-facing-errors.ts';
-  import { generateRandomPassword } from '#lib/shared/password.ts';
 
   let {
     onSave,
@@ -22,24 +21,12 @@
   let username = $state('');
   let nickname = $state('');
   let password = $state('');
-  let passwordVisible = $state(false);
+  let busy = $state(false);
+  let error = $state<string | null>(null);
 
   onDestroy(() => {
     password = '';
   });
-  let busy = $state(false);
-  let error = $state<string | null>(null);
-  let usernameInput = $state<HTMLInputElement | null>(null);
-
-  $effect(() => {
-    void tick().then(() => usernameInput?.focus());
-  });
-
-  function generate() {
-    password = generateRandomPassword();
-    passwordVisible = true;
-    error = null;
-  }
 
   async function submit() {
     const cleanUsername = username.trim();
@@ -72,6 +59,7 @@
   title={$t('manage.createAccountTitle')}
   maxWidth="max-w-lg"
   closeLabel={$t('common.close')}
+  dismissible={!busy}
   onClose={() => {
     if (!busy) onClose();
   }}
@@ -91,24 +79,23 @@
     </div>
 
     <div class="block">
-      <MdOutlinedField inputId={`${outlinedId}-1`} label={$t('manage.username')} disabled={busy}>
+      <OutlinedField inputId={`${outlinedId}-1`} label={$t('manage.username')} disabled={busy}>
         <div data-outlined-content class="relative">
           <span class="absolute left-3 top-1/2 -translate-y-1/2 text-md3-on-surface-variant">
             <Icon name="personCircle" size="18px" />
           </span>
           <input id={`${outlinedId}-1`} data-focus-ring="delegated"
-            bind:this={usernameInput}
             bind:value={username}
             class="cfms-native-field w-full pl-10 pr-3 text-sm text-md3-on-surface transition"
             autocomplete="username"
             disabled={busy}
           />
         </div>
-      </MdOutlinedField>
+      </OutlinedField>
     </div>
 
     <div class="block">
-      <MdOutlinedField inputId={`${outlinedId}-2`} label={$t('manage.nickname')} disabled={busy}>
+      <OutlinedField inputId={`${outlinedId}-2`} label={$t('manage.nickname')} disabled={busy}>
         <div data-outlined-content class="relative">
           <span class="absolute left-3 top-1/2 -translate-y-1/2 text-md3-on-surface-variant">
             <Icon name="edit" size="18px" />
@@ -121,56 +108,21 @@
             placeholder={username || $t('manage.nickname')}
           />
         </div>
-      </MdOutlinedField>
+      </OutlinedField>
     </div>
 
-    <div class="block">
-      <MdOutlinedField inputId={`${outlinedId}-3`} label={$t('dialog.changePassword.newPassword')} disabled={busy}>
-        <div data-outlined-content class="relative">
-          <span data-field-leading-icon class="absolute flex left-3 top-1/2 -translate-y-1/2 text-md3-on-surface-variant">
-            <Icon name="password" size="18px" />
-          </span>
-          <input id={`${outlinedId}-3`} data-focus-ring="delegated"
-            bind:value={password}
-            type={passwordVisible ? 'text' : 'password'}
-            class="w-full pl-10 text-sm text-md3-on-surface transition"
-            autocomplete="new-password"
-            disabled={busy}
-          />
-        </div>
-        {#snippet end()}
-          <FluentButton data-fluent-owner="lib-components-create-user-account-dialog"
-            type="button"
-            title={$t('dialog.changePassword.generateStrongPassword')}
-            disabled={busy}
-            onclick={generate}
-            appearance="subtle"
-            class="rounded p-1 text-md3-on-surface-variant transition-colors hover:text-md3-primary-emphasis disabled:opacity-45"
-            iconOnly
-            aria-label={$t('dialog.changePassword.generateStrongPassword')}
-          >
-            <Icon name="wand" size="18px" />
-          </FluentButton>
-          <FluentButton data-fluent-owner="lib-components-create-user-account-dialog"
-            type="button"
-            aria-label={passwordVisible ? $t('login.hidePassword') : $t('login.showPassword')}
-            disabled={busy}
-            onclick={() => (passwordVisible = !passwordVisible)}
-            appearance="subtle"
-            class="rounded p-1 text-md3-on-surface-variant transition-colors hover:text-md3-on-surface disabled:opacity-45"
-            iconOnly
-          >
-            <Icon name="eye" size="18px" />
-          </FluentButton>
-        {/snippet}
-      </MdOutlinedField>
-    </div>
+    <PasswordField
+      id={`${outlinedId}-3`}
+      label={$t('dialog.changePassword.newPassword')}
+      autocomplete="new-password"
+      bind:value={password}
+      disabled={busy}
+      allowGenerate
+      onGenerate={() => { error = null; }}
+    />
 
     {#if error}
-      <div class="flex items-start gap-2 rounded-lg border border-md3-error/35 bg-md3-error-container/25 p-3 text-sm text-md3-on-error-container">
-        <span class="cfms-icon-text__icon"><Icon name="errorCircle" size="16px" /></span>
-        <p class="min-w-0 break-words">{error}</p>
-      </div>
+      <DialogAlert message={error} />
     {/if}
 
     <div class="flex flex-wrap items-center justify-end gap-2 border-t border-md3-outline/60 pt-4">

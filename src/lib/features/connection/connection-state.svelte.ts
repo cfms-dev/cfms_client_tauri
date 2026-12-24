@@ -1,4 +1,4 @@
-import type { ServerState, ServerInfo, RevocationStatus } from "#lib/api/types.ts";
+import type { ServerState, ServerInfo, RevocationStatus } from "#lib/api.ts";
 
 class ServerStateStoreImpl {
   connectionId = $state<number | null>(null);

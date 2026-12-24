@@ -1,5 +1,5 @@
 <script lang="ts">
-  import MdOutlinedField from '#lib/shared/ui/MdOutlinedField.svelte';
+  import OutlinedField from '#lib/shared/ui/OutlinedField.svelte';
   import FluentButton from '#lib/shared/ui/FluentButton.svelte';
   import { onMount } from 'svelte';
   import { page } from '$app/state';
@@ -360,14 +360,14 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
     }}
   >
     <div class="scope-field">
-      <MdOutlinedField inputId={`${outlinedId}-1`} label={$t('trash.folderId')} disabled={loading}>
+      <OutlinedField inputId={`${outlinedId}-1`} label={$t('trash.folderId')} disabled={loading}>
         <input id={`${outlinedId}-1`} class="cfms-native-field"
           data-focus-ring="delegated"
           bind:value={folderId}
           disabled={loading}
           placeholder="/"
         />
-      </MdOutlinedField>
+      </OutlinedField>
     </div>
 
     <FluentButton data-fluent-owner="routes-home-trash-page"

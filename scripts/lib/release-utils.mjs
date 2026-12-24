@@ -18,11 +18,11 @@ export function readText(relativePath) {
   return fs.readFileSync(resolveRepo(relativePath), "utf8");
 }
 
-export function detectNewline(text) {
+function detectNewline(text) {
   return text.includes("\r\n") ? "\r\n" : "\n";
 }
 
-export function detectNewlineFor(relativePath) {
+function detectNewlineFor(relativePath) {
   const absolutePath = resolveRepo(relativePath);
   if (!fs.existsSync(absolutePath)) {
     return "\n";
@@ -30,7 +30,7 @@ export function detectNewlineFor(relativePath) {
   return detectNewline(fs.readFileSync(absolutePath, "utf8"));
 }
 
-export function normalizeNewlines(text, newline) {
+function normalizeNewlines(text, newline) {
   const normalized = text.replace(/\r\n/g, "\n");
   return newline === "\r\n" ? normalized.replace(/\n/g, "\r\n") : normalized;
 }

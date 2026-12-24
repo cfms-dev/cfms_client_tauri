@@ -158,6 +158,7 @@ export const ICON_CATEGORIES = {
     checkbox_unchecked: {},
     circle: {},
     eye: {},
+    eye_off: {},
     laptop_briefcase: {},
     maximize: {},
     more_horizontal: {},

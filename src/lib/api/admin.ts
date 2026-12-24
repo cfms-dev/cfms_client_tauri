@@ -314,6 +314,11 @@ export async function getServerDiagnostics(): Promise<ServerDiagnostics> {
   return invoke('server_diagnostics');
 }
 
+/**
+ * Reserved IPC bindings for server `core.user.key.*` endpoints.
+ * The server continues to expose these operations, though the current client UI
+ * does not surface legacy user-key management.
+ */
 export async function listUserKeys(userId?: string | null): Promise<UserKeyMetadata[]> {
   const data = await invoke<{ keys?: UserKeyMetadata[] }>("list_user_keys", {
     userId: userId ?? null,
@@ -321,6 +326,7 @@ export async function listUserKeys(userId?: string | null): Promise<UserKeyMetad
   return data.keys ?? [];
 }
 
+/** Reserved IPC binding for `core.user.key.get`; not currently wired into the UI. */
 export async function getUserKey(id: string): Promise<UserKeyDetails> {
   const data = await invoke<Omit<UserKeyDetails, 'id'>>("get_user_key", { id });
   return {
@@ -329,6 +335,7 @@ export async function getUserKey(id: string): Promise<UserKeyDetails> {
   };
 }
 
+/** Reserved IPC binding for `core.user.key.delete`; not currently wired into the UI. */
 export async function deleteUserKey(id: string): Promise<boolean> {
   return invoke("delete_user_key", { id });
 }

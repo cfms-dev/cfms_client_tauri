@@ -1,5 +1,5 @@
 <script lang="ts">
-  import MdOutlinedField from '#lib/shared/ui/MdOutlinedField.svelte';
+  import OutlinedField from '#lib/shared/ui/OutlinedField.svelte';
   import ConnectionSecurity from '#lib/features/connection/ConnectionSecurity.svelte';
   import { formatUserFacingError } from '#lib/shared/errors/user-facing-errors.ts';
   import { formatDate } from '#lib/shared/format/values.ts';
@@ -19,7 +19,7 @@
   import { notifyGithubAuthFallback } from '#lib/features/updates/github-auth-notices.ts';
   import { notificationStore } from "#lib/shared/notifications/notifications.svelte.ts";
   import Icon from '#lib/shared/ui/Icon.svelte';
-  import MdSwitch from '#lib/shared/ui/MdSwitch.svelte';
+  import FluentSwitch from '#lib/shared/ui/FluentSwitch.svelte';
   import ProgressRing from '#lib/shared/ui/ProgressRing.svelte';
   import SettingsPageHeader from '#lib/shared/ui/SettingsPageHeader.svelte';
   import SettingsRadioGroup, { type SettingsRadioOption } from '#lib/shared/ui/SettingsRadioGroup.svelte';
@@ -72,13 +72,7 @@
   let caResult = $state<string | null>(null);
   let loading = $state(true);
   let selectingIdentityField = $state<IdentityFieldTarget | null>(null);
-  let status = $state<string | null>(null);
-  let error = $state<string | null>(null);
-  const autoSave = createAutoSave({
-    onError: (message) => {
-      error = formatUserFacingError(message);
-    },
-  });
+  const autoSave = createAutoSave();
 
   const proxyMode = $derived<ProxyMode>(
     !config.enable_proxy ? 'direct' : config.follow_system_proxy ? 'system' : 'custom',
@@ -101,18 +95,6 @@
     },
   ]);
 
-  $effect(() => {
-    if (!status) return;
-    notificationStore.success(status);
-    status = null;
-  });
-
-  $effect(() => {
-    if (!error) return;
-    notificationStore.error(error);
-    error = null;
-  });
-
   onMount(async () => {
     try {
       const [connectionConfig, certificateStatus] = await Promise.all([
@@ -124,7 +106,7 @@
       crlHostsText = connectionConfig.crl_allowed_hosts.join(', ');
       caStatus = certificateStatus;
     } catch (err) {
-      error = formatUserFacingError(err);
+      notificationStore.error(formatUserFacingError(err));
     } finally {
       loading = false;
     }
@@ -144,7 +126,6 @@
 
   function applyConnection(nextConfig: ConnectionSettings) {
     config = nextConfig;
-    error = null;
     void autoSave.run(async () => {
       const payload = normalizeConnectionSettings(nextConfig);
       await setConnectionSettings(payload);
@@ -156,7 +137,6 @@
     customProxyText = '';
     crlHostsText = '';
     caResult = null;
-    error = null;
     applyConnection({ ...defaultConfig });
   }
 
@@ -204,7 +184,6 @@
     if (!canBrowsePaths || loading || selectingIdentityField !== null) return;
     const meta = IDENTITY_PICKER_META[target];
     selectingIdentityField = target;
-    error = null;
     try {
       const selected = await pickFile({
         title: $t(meta.titleKey),
@@ -218,7 +197,7 @@
         applyConnection({ ...config, [meta.configKey]: selected });
       }
     } catch (err) {
-      error = formatUserFacingError(err);
+      notificationStore.error(formatUserFacingError(err));
     } finally {
       selectingIdentityField = null;
     }
@@ -243,18 +222,17 @@
   async function updateCertificates() {
     caUpdating = true;
     caResult = null;
-    error = null;
     try {
       const result = await updateCaCertificates();
       caStatus = await getCaCertificateStatus();
       caResult = summarizeCaUpdate(result);
       if (result.errors.length > 0) {
-        error = $t('settings.connection.caUpdateErrors', { values: { errors: result.errors.slice(0, 3).join('; ') } });
+        notificationStore.error($t('settings.connection.caUpdateErrors', { values: { errors: result.errors.slice(0, 3).join('; ') } }));
       } else {
-        status = $t('settings.connection.caUpdateComplete');
+        notificationStore.success($t('settings.connection.caUpdateComplete'));
       }
     } catch (err) {
-      error = formatUserFacingError(err);
+      notificationStore.error(formatUserFacingError(err));
     } finally {
       caUpdating = false;
       void notifyGithubAuthFallback();
@@ -299,7 +277,7 @@
         >
           <div class="settings-field-stack">
             <!-- Proxy URLs can contain credentials; keep the value in a native field. -->
-            <MdOutlinedField inputId="connection-custom-proxy" label={$t('settings.connection.customProxy')} disabled={loading}>
+            <OutlinedField inputId="connection-custom-proxy" label={$t('settings.connection.customProxy')} disabled={loading}>
               <input
                 data-focus-ring="delegated"
                 id="connection-custom-proxy"
@@ -311,7 +289,7 @@
                 placeholder={$t('settings.connection.customProxyHint')}
                 disabled={loading}
               />
-            </MdOutlinedField>
+            </OutlinedField>
             <p class="settings-footnote">{$t('settings.connection.customProxyProtocolsHint')}</p>
           </div>
         </div>
@@ -329,7 +307,7 @@
             <span class="settings-row__title">{$t('settings.connection.forceIpv4')}</span>
             <p class="settings-row__description">{$t('settings.connection.forceIpv4Hint')}</p>
           </div>
-          <MdSwitch
+          <FluentSwitch
             checked={config.force_ipv4}
             disabled={loading}
             ariaLabel={$t('settings.connection.forceIpv4')}
@@ -342,7 +320,7 @@
             <span class="settings-row__title">{$t('settings.connection.history')}</span>
             <p class="settings-row__description">{$t('settings.connection.historyHint')}</p>
           </div>
-          <MdSwitch
+          <FluentSwitch
             checked={config.remember_connection_addresses}
             disabled={loading}
             ariaLabel={$t('settings.connection.rememberAddresses')}

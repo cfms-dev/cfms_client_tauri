@@ -1,25 +1,16 @@
-import { cancelUpload, enqueueUploadBatch, loadUserPreference, pauseUpload, resumeUpload } from "#lib/api.ts";
-import type { UploadTaskDto, UploadEnqueueRequest } from "#lib/api/types.ts";
-
-const DEFAULT_TASK_CONCURRENCY = 3;
-const MIN_TASK_CONCURRENCY = 1;
-const MAX_TASK_CONCURRENCY = 8;
+import { cancelUpload, enqueueUploadBatch, pauseUpload, resumeUpload, type UploadEnqueueRequest, type UploadTaskDto } from "#lib/api.ts";
+import { UPLOAD_ACTIVE_STATUSES } from '#lib/features/transfers/transfer-task-view.ts';
 
 export class UploadStoreImpl {
   tasks = $state<Map<string, UploadTaskDto>>(new Map());
-  maxConcurrent = $state(DEFAULT_TASK_CONCURRENCY);
   private removed = new Set<string>();
-  private concurrencyScopeKey: string | null = null;
+  private scopeKey: string | null = null;
 
-  async initConcurrency(scopeKey: string) {
-    if (this.concurrencyScopeKey === scopeKey) return;
-    if (this.concurrencyScopeKey !== null) this.clear();
-    this.concurrencyScopeKey = scopeKey;
-    try { this.configureConcurrency((await loadUserPreference()).task_concurrency?.max_uploads); }
-    catch { this.configureConcurrency(DEFAULT_TASK_CONCURRENCY); }
+  syncScope(scopeKey: string) {
+    if (this.scopeKey === scopeKey) return;
+    if (this.scopeKey !== null) this.clear();
+    this.scopeKey = scopeKey;
   }
-
-  configureConcurrency(value: number | null | undefined) { this.maxConcurrent = normalizeTaskConcurrency(value); }
 
   async addBatch(requests: UploadEnqueueRequest[]) {
     const result = await enqueueUploadBatch(requests);
@@ -53,19 +44,7 @@ export class UploadStoreImpl {
 
   clear() { this.tasks = new Map(); this.removed.clear(); }
   get allTasks() { return [...this.tasks.values()].sort((a, b) => b.created_at - a.created_at); }
-  get activeTasks() { return this.allTasks.filter(t => ['pending', 'uploading'].includes(t.status)); }
-  get pausedTasks() { return this.allTasks.filter(t => t.status === 'paused'); }
-  get completedTasks() { return this.allTasks.filter(t => ['completed', 'skipped'].includes(t.status)); }
-  get failedTasks() { return this.allTasks.filter(t => ['failed', 'interrupted'].includes(t.status)); }
-  get cancelledTasks() { return this.allTasks.filter(t => t.status === 'cancelled'); }
+  get activeTasks() { return this.allTasks.filter(t => UPLOAD_ACTIVE_STATUSES.has(t.status)); }
 }
 
 export const uploadStore = new UploadStoreImpl();
-
-function normalizeTaskConcurrency(value: number | null | undefined) {
-  if (!Number.isFinite(value)) return DEFAULT_TASK_CONCURRENCY;
-  return Math.min(
-    MAX_TASK_CONCURRENCY,
-    Math.max(MIN_TASK_CONCURRENCY, Math.trunc(value ?? DEFAULT_TASK_CONCURRENCY)),
-  );
-}

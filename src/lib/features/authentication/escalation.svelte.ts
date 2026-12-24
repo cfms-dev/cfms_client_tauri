@@ -1,8 +1,7 @@
-import { get } from 'svelte/store';
-import { _ as t } from 'svelte-i18n';
 import { dropEscalation, getUserAuthentication, requestEscalation, type JsonValue } from '#lib/api.ts';
 import { escalationMethods } from '#lib/features/authentication/authentication.ts';
 import { authStore } from "#lib/features/authentication/auth-state.svelte.ts";
+import { translate } from '#lib/shared/i18n/translate.ts';
 import { notificationStore } from "#lib/shared/notifications/notifications.svelte.ts";
 import { serverStateStore } from "#lib/features/connection/connection-state.svelte.ts";
 import { formatUserFacingError } from '#lib/shared/errors/user-facing-errors.ts';
@@ -84,7 +83,7 @@ class EscalationFlow {
         } else if (this.request === request) this.finish(false);
       } else {
         const available = escalationMethods(authentication);
-        if (!available.length) throw new Error(get(t)('authentication.unavailable'));
+        if (!available.length) throw new Error(translate('authentication.unavailable'));
         this.methods = available;
       }
     } catch (error) {

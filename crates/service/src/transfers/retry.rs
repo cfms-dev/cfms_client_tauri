@@ -7,7 +7,7 @@ use rand::RngExt;
 pub const MAX_BACKGROUND_RETRIES: usize = 3;
 const MAX_BACKOFF_SECONDS: u64 = 30;
 
-pub fn response_retry_after_seconds(response: &cfms_core::Response) -> Option<u64> {
+pub(crate) fn response_retry_after_seconds(response: &cfms_core::Response) -> Option<u64> {
     response
         .data
         .get("retry_after_seconds")
@@ -15,11 +15,11 @@ pub fn response_retry_after_seconds(response: &cfms_core::Response) -> Option<u6
         .filter(|seconds| *seconds > 0)
 }
 
-pub fn is_transient_response(response: &cfms_core::Response) -> bool {
+pub(crate) fn is_transient_response(response: &cfms_core::Response) -> bool {
     matches!(response.code, 429 | 503)
 }
 
-pub fn error_retry_after_seconds(error: &cfms_core::Error) -> Option<u64> {
+pub(crate) fn error_retry_after_seconds(error: &cfms_core::Error) -> Option<u64> {
     match error {
         cfms_core::Error::ConnectionRejected {
             status: 429 | 503,
@@ -35,7 +35,7 @@ pub fn error_retry_after_seconds(error: &cfms_core::Error) -> Option<u64> {
     }
 }
 
-pub fn is_transient_error(error: &cfms_core::Error) -> bool {
+pub(crate) fn is_transient_error(error: &cfms_core::Error) -> bool {
     matches!(
         error,
         cfms_core::Error::Connection(_)
@@ -58,7 +58,7 @@ pub fn is_transient_error(error: &cfms_core::Error) -> bool {
 ///
 /// Attempts are one-based. Without a server hint, attempts 1, 2, and 3 use
 /// bases of 1, 2, and 4 seconds, randomized within the upper half of the base.
-pub fn retry_delay(attempt: usize, retry_after_seconds: Option<u64>) -> Duration {
+pub(crate) fn retry_delay(attempt: usize, retry_after_seconds: Option<u64>) -> Duration {
     retry_delay_with(attempt, retry_after_seconds, |window| {
         rand::rng().random_range(window)
     })

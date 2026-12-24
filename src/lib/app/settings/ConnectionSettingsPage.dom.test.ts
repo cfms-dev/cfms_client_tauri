@@ -25,7 +25,8 @@ const mocks = vi.hoisted(() => ({
   pickFile: vi.fn(),
   supportsDesktopFilePicker: vi.fn(() => true),
 }));
-vi.mock('#lib/api.ts', () => ({
+vi.mock('#lib/api.ts', async (importOriginal) => ({
+  ...await importOriginal<typeof import('#lib/api.ts')>(),
   getConnectionSettings: mocks.load,
   getCaCertificateStatus: async () => ({ caDir: '/ca', certificateCount: 1, lastChecked: null }),
   setConnectionSettings: mocks.save,

@@ -571,7 +571,6 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
       <FluentButton
         appearance="subtle"
         iconOnly
-        data-fluent-owner="workspace-public-utility-close"
         class="explorer-public-utility-close"
         title={$t('connect.returnToConnection')}
         aria-label={$t('connect.returnToConnection')}

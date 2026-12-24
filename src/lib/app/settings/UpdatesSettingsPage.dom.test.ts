@@ -31,7 +31,8 @@ const mocks = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('#lib/api.ts', () => ({
+vi.mock('#lib/api.ts', async (importOriginal) => ({
+  ...await importOriginal<typeof import('#lib/api.ts')>(),
   getSetting: mocks.getSetting,
   setSetting: mocks.setSetting,
 }));

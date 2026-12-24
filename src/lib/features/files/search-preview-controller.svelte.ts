@@ -1,7 +1,62 @@
 import { searchFiles, type SearchFilesResponse } from '#lib/api.ts';
-import { serverErrorStatus } from '#lib/api/server-errors.ts';
+import { serverErrorStatus } from '#lib/api.ts';
 import { mergeSearchResponses } from '#lib/features/files/search-grouping.ts';
 import { formatUserFacingError } from '#lib/shared/errors/user-facing-errors.ts';
+
+export function handleSearchPreviewKeydown<Row>(
+  event: KeyboardEvent,
+  options: {
+    rows: readonly Row[];
+    activeIndex: number;
+    setActiveIndex: (index: number) => void;
+    previewOpen: boolean;
+    canOpenOnArrow?: boolean;
+    onOpenPreview?: () => void;
+    optionIdPrefix: string;
+    onSelectRow: (row: Row) => void;
+  },
+): boolean {
+  const {
+    rows,
+    activeIndex,
+    setActiveIndex,
+    previewOpen,
+    canOpenOnArrow = true,
+    onOpenPreview,
+    optionIdPrefix,
+    onSelectRow,
+  } = options;
+
+  if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && canOpenOnArrow && rows.length > 0) {
+    event.preventDefault();
+    onOpenPreview?.();
+    const delta = event.key === 'ArrowDown' ? 1 : -1;
+    const start = activeIndex < 0 ? (delta > 0 ? -1 : 0) : activeIndex;
+    const next = (start + delta + rows.length) % rows.length;
+    setActiveIndex(next);
+    document.getElementById(`${optionIdPrefix}-${next}`)?.scrollIntoView({ block: 'nearest' });
+    return true;
+  }
+
+  if ((event.key === 'Home' || event.key === 'End') && previewOpen && rows.length > 0) {
+    event.preventDefault();
+    const next = event.key === 'Home' ? 0 : rows.length - 1;
+    setActiveIndex(next);
+    document.getElementById(`${optionIdPrefix}-${next}`)?.scrollIntoView({ block: 'nearest' });
+    return true;
+  }
+
+  if (event.key === 'Enter' && previewOpen && activeIndex >= 0) {
+    const row = rows[activeIndex];
+    if (row) {
+      event.preventDefault();
+      onSelectRow(row);
+      return true;
+    }
+  }
+
+  return false;
+}
 
 export interface SearchPreviewState {
   query: string;
@@ -68,13 +123,10 @@ export function createSearchPreviewController({
   function resetAll() {
     clearDebounce();
     runId += 1;
-    state = {
-      ...state,
-      loading: false,
-      loadingMore: false,
-      results: null,
-      error: null,
-    };
+    state.loading = false;
+    state.loadingMore = false;
+    state.results = null;
+    state.error = null;
   }
 
   async function loadPage({

@@ -7,7 +7,7 @@ import {
   toCodeMirrorDiagnostics,
   type ObjectType,
 } from 'codemirror-lang-cacl';
-import type { ServerCaclDiagnostic } from '#lib/api/types.ts';
+import type { ServerCaclDiagnostic } from '#lib/api.ts';
 import { KNOWN_GLOBAL_PERMISSIONS } from './permission-entries';
 
 export interface CaclPrincipalDirectory {

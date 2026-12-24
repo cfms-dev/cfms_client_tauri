@@ -1,7 +1,8 @@
 use super::authentication::finish_authentication;
 use super::server_actions::server_action_once;
 use super::session::{clear_auth_state, get_connection_auth};
-use super::shared_helpers::format_server_error_parts;
+use super::shared_helpers::{format_server_error_parts, run_blocking_vault_op};
+use super::transfer_helpers::non_empty_optional;
 use crate::AppHandleState;
 use cfms_service::authentication::{AUTH, GENERAL};
 #[cfg(target_os = "android")]
@@ -27,22 +28,15 @@ where
     T: Send + 'static,
     F: FnOnce(&tauri::AppHandle<R>) -> Result<T, String> + Send + 'static,
 {
-    let app = app.clone();
-    tokio::task::spawn_blocking(move || {
-        let vault = app.state::<crate::managed_auth_keys::ManagedAuthKeys>();
-        let _guard = vault.operation.lock().unwrap_or_else(|e| e.into_inner());
-        if check_reset
-            && app
-                .state::<crate::local_data_reset::LocalDataResetRuntime>()
-                .in_progress
-                .load(std::sync::atomic::Ordering::SeqCst)
-        {
-            return Err(crate::secure_store::UNAVAILABLE.to_string());
-        }
-        op(&app)
-    })
+    run_blocking_vault_op::<R, crate::managed_auth_keys::ManagedAuthKeys, T, F>(
+        app,
+        |vault| &vault.operation,
+        check_reset,
+        crate::secure_store::UNAVAILABLE,
+        error_fallback,
+        op,
+    )
     .await
-    .map_err(|_| error_fallback.to_string())?
 }
 
 pub(super) async fn rebind_used_rescue_keys<R: Runtime>(
@@ -98,14 +92,7 @@ pub async fn get_managed_auth_keys<R: Runtime>(
 ) -> Result<crate::managed_auth_keys::ManagedKeyInventory, String> {
     let current_server = state.inner.server_address.read().await.clone();
     let effective_username = match username {
-        Some(explicit) => {
-            let trimmed = explicit.trim();
-            if trimmed.is_empty() {
-                None
-            } else {
-                Some(trimmed.to_string())
-            }
-        }
+        Some(explicit) => non_empty_optional(Some(explicit)),
         None => state.inner.username.read().await.clone(),
     };
     if app

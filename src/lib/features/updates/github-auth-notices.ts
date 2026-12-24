@@ -1,6 +1,5 @@
-import { get } from 'svelte/store';
-import { _ as t } from 'svelte-i18n';
 import { getGithubAuthStatus, type GithubAuthStatus } from '#lib/api.ts';
+import { translate } from '#lib/shared/i18n/translate.ts';
 import { notificationStore } from "#lib/shared/notifications/notifications.svelte.ts";
 
 type WarningMode = Extract<GithubAuthStatus['mode'], 'needs_attention' | 'unavailable'>;
@@ -27,7 +26,7 @@ export async function notifyGithubAuthFallback(): Promise<void> {
   const key = mode === 'needs_attention'
     ? 'settings.githubApi.authFallbackWarning'
     : 'settings.githubApi.storeUnavailableWarning';
-  notificationStore.warning(get(t)(key), 8_000);
+  notificationStore.warning(translate(key), 8_000);
 }
 
 /** A saved replacement or explicit removal starts a fresh warning cycle. */

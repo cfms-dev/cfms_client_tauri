@@ -9,23 +9,12 @@
 import { notificationStore } from "#lib/shared/notifications/notifications.svelte.ts";
 import { serverStateStore } from "#lib/features/connection/connection-state.svelte.ts";
   import Icon from '#lib/shared/ui/Icon.svelte';
-  import MdSwitch from '#lib/shared/ui/MdSwitch.svelte';
+  import FluentSwitch from '#lib/shared/ui/FluentSwitch.svelte';
   import SettingsPageHeader from '#lib/shared/ui/SettingsPageHeader.svelte';
 
   let loading = $state(true);
   let screenshotProtectionEnabled = $state(true);
-  let error = $state<string | null>(null);
-  const autoSave = createAutoSave({
-    onError: (message) => {
-      error = message;
-    },
-  });
-
-  $effect(() => {
-    if (!error) return;
-    notificationStore.error(error);
-    error = null;
-  });
+  const autoSave = createAutoSave();
 
   onMount(async () => {
     if (!authStore.isLoggedIn) {
@@ -39,7 +28,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
       }
       screenshotProtectionEnabled = screenProtectionStore.userEnabled;
     } catch (err) {
-      error = formatUserFacingError(err);
+      notificationStore.error(formatUserFacingError(err));
     } finally {
       loading = false;
     }
@@ -47,7 +36,6 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
 
   function applyScreenshotProtection(enabled: boolean) {
     screenshotProtectionEnabled = enabled;
-    error = null;
     void autoSave.run(async () => {
       await screenProtectionStore.setUserEnabled(enabled);
     });
@@ -79,7 +67,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
               {$t('settings.privacy.screenshotProtectionHint')}
             </p>
           </div>
-          <MdSwitch
+          <FluentSwitch
             checked={screenshotProtectionEnabled}
             disabled={loading}
             ariaLabel={$t('settings.privacy.screenshotProtection')}

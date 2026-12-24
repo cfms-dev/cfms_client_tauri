@@ -7,7 +7,7 @@ import {
   type AppUpdateMetadata,
   type UpdateChannel,
   type UpdateProgressSnapshot,
-} from '#lib/api/updates.ts';
+} from '#lib/api.ts';
 import {
   updateNotificationReporter,
   type UpdateNotificationCopy,
@@ -35,7 +35,6 @@ export class AppUpdateState {
   checking = $state(false);
   update = $state<AppUpdateMetadata | null>(null);
   error = $state<string | null>(null);
-  checkedAt = $state<number | null>(null);
   installing = $state(false);
   installed = $state(false);
   installError = $state<string | null>(null);
@@ -141,7 +140,6 @@ export class AppUpdateState {
     this.checked = false;
     this.update = null;
     this.error = null;
-    this.checkedAt = null;
     this.resetInstallState();
   }
 
@@ -168,7 +166,6 @@ export class AppUpdateState {
       const found = await checkAppUpdate(channel);
       this.update = found;
       this.checked = true;
-      this.checkedAt = Date.now();
       if (!found || found.version !== previousVersion) {
         this.resetInstallState();
       }
@@ -177,7 +174,6 @@ export class AppUpdateState {
       this.error = formatUserFacingError(err);
       this.checked = false;
       this.update = null;
-      this.checkedAt = Date.now();
       this.resetInstallState();
       return null;
     } finally {

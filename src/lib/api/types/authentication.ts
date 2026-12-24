@@ -1,5 +1,6 @@
 import type { JsonValue } from './common';
 
+/** Reserved DTO for server `core.user.key.*` endpoints; not currently wired into the UI. */
 export interface UserKeyMetadata {
   id: string;
   label?: string | null;
@@ -7,6 +8,7 @@ export interface UserKeyMetadata {
   created_time?: number | null;
 }
 
+/** Reserved DTO for server `core.user.key.get`; not currently wired into the UI. */
 export interface UserKeyDetails extends UserKeyMetadata {
   key_id: string;
   user_id: string;
