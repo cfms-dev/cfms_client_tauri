@@ -40,7 +40,7 @@
   "dependencies": {
     "@cfworker/json-schema": "^4.1.9",
     "@codemirror/autocomplete": "6.20.3",
-    "@codemirror/commands": "6.11.0",
+    "@codemirror/commands": "6.11.2",
     "@codemirror/lang-json": "^6.0.2",
     "@codemirror/language": "6.12.4",
     "@codemirror/lint": "^6.9.8",
@@ -65,7 +65,7 @@
     "codemirror-lang-cacl": "github:cfms-dev/cacl#9c08c9b630740448ae3018b72fb9be9904de3cd4&path:editors/codemirror-lang-cacl",
     "dompurify": "^3.5.2",
     "lottie-web": "^5.13.0",
-    "markdown-it": "^14.4.0",
+    "markdown-it": "^15.2.1",
     "qrcode": "^1.5.4",
     "svelte-i18n": "^4.0.1"
   },
@@ -76,8 +76,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@tauri-apps/cli": "^2.13.1",
     "@testing-library/svelte": "^5.4.2",
-    "@types/markdown-it": "^14.2.0",
-    "@types/node": "^25.9.13",
+    "@types/node": "^26.6.12",
     "@types/qrcode": "^1.5.6",
     "jsdom": "^29.1.1",
     "prettier": "^3.10.3",

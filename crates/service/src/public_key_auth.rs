@@ -12,11 +12,11 @@ pub use ssh_key::PrivateKey as AuthPrivateKey;
 
 fn rsa_private(pair: &ssh_key::private::RsaKeypair) -> Result<rsa::PrivateKey, String> {
     fn integer(value: &ssh_key::Mpint) -> Result<rsa::BoxedUint, String> {
-        Ok(rsa::BoxedUint::from_be_slice_vartime(
-            value
-                .as_positive_bytes()
-                .ok_or_else(|| "RSA key component must be positive".to_string())?,
-        ))
+        let bytes = value.as_bytes();
+        if bytes.is_empty() {
+            return Err("RSA key component must be positive".to_string());
+        }
+        Ok(rsa::BoxedUint::from_be_slice_vartime(bytes))
     }
     rsa::PrivateKey::from_components(
         integer(pair.public().n())?,

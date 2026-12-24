@@ -1,7 +1,6 @@
 import { browser } from '$app/env';
 import DOMPurify, { type Config } from 'dompurify';
-import MarkdownIt from 'markdown-it';
-import type Token from 'markdown-it/lib/token.mjs';
+import MarkdownIt, { type Token } from 'markdown-it';
 
 const markdownSanitizeConfig: Config = {
   USE_PROFILES: { html: true },
