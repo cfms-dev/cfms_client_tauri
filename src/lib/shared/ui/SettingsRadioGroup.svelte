@@ -130,8 +130,8 @@
   ></span>
 
   {#each options as option (option.value)}
-    {@const selected = value === option.value}
-    {@const itemDisabled = disabled || Boolean(option.disabled)}
+    {const selected = $derived(value === option.value)}
+    {const itemDisabled = $derived(disabled || Boolean(option.disabled))}
     <button
       data-radio-item
       type="button"

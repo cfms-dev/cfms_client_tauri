@@ -22,13 +22,13 @@
     <div class="terminal terminal-start"><Icon name="playCircle" size="17px" /><span>{$t('authManagement.start')}</span></div>
     <ol class="branches">
       {#each chains as chain, chainIndex}
-        <li class="branch" class:unavailable={!canCompleteChain(chain, credentials)}>
+        <li class={['branch', { unavailable: !canCompleteChain(chain, credentials) }]}>
           <span class="branch-label">{$t('authManagement.alternative', { values: { count: chainIndex + 1 } })}</span>
           <ol class="steps">
             {#each chain as step, stepIndex}
               <li class="step">
                 {#if stepIndex > 0}<svg class="arrow" viewBox="0 0 32 20" aria-hidden="true"><path d="M1 10H28M22 4L28 10L22 16" /></svg>{/if}
-                <button type="button" class="node" class:selected={selectedChain === chainIndex && selectedStep === stepIndex} aria-pressed={selectedChain === chainIndex && selectedStep === stepIndex} aria-label={`${$t('authManagement.selectedStep', { values: { alternative: chainIndex + 1, step: stepIndex + 1 } })}: ${authMethodName(step.method, $t)}`} onclick={() => onSelect(chainIndex, stepIndex)}>
+                <button type="button" class={['node', { selected: selectedChain === chainIndex && selectedStep === stepIndex }]} aria-pressed={selectedChain === chainIndex && selectedStep === stepIndex} aria-label={`${$t('authManagement.selectedStep', { values: { alternative: chainIndex + 1, step: stepIndex + 1 } })}: ${authMethodName(step.method, $t)}`} onclick={() => onSelect(chainIndex, stepIndex)}>
                   <span class="node-title"><span class="step-number">{stepIndex + 1}</span>{authMethodName(step.method, $t)}</span>
                   {#if step.method !== 'password'}<span class="node-copy">{summary(step)}</span>{/if}
                   {#if step.method === 'publickey' && step.credential_ids.length > 1}<span class="node-hint">{$t('authManagement.candidateKeys')}</span>{/if}

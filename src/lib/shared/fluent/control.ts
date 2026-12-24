@@ -1,9 +1,10 @@
-import type { Action } from 'svelte/action';
+import type { Attachment } from 'svelte/attachments';
 
 // Checkable Fluent controls distinguish their disabled property from the
 // disabled HTML attribute. Set the attribute so connectedCallback cannot reset
 // an initially disabled control when Svelte upgrades/connects it.
-export const disabledAttribute: Action<HTMLElement, boolean> = (node, disabled) => {
-  node.toggleAttribute('disabled', disabled);
-  return { update(value) { node.toggleAttribute('disabled', value); } };
-};
+export function disabledAttribute(disabled: boolean): Attachment<HTMLElement> {
+  return (node) => {
+    node.toggleAttribute('disabled', disabled);
+  };
+}

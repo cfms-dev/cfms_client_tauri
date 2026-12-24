@@ -397,9 +397,7 @@
                 <div class="app-lock-method-heading">
                   <h2 class="settings-row__title">{$t('appLock.settings.biometricTitle')}</h2>
                   <span
-                    class="settings-status-pill"
-                    class:settings-status-pill--success={appLockStore.biometricAvailable}
-                    class:settings-status-pill--warning={!appLockStore.biometricAvailable}
+                    class={['settings-status-pill', { 'settings-status-pill--success': appLockStore.biometricAvailable, 'settings-status-pill--warning': !appLockStore.biometricAvailable }]}
                   >
                     <Icon name={appLockStore.biometricAvailable ? 'shieldCheckmark' : 'warning'} size="14px" />
                     {biometricStatus}
@@ -430,9 +428,7 @@
                 <div class="app-lock-method-heading">
                   <h2 class="settings-row__title">{$t('appLock.settings.platformTitle')}</h2>
                   <span
-                    class="settings-status-pill"
-                    class:settings-status-pill--success={appLockStore.platformAvailable}
-                    class:settings-status-pill--warning={!appLockStore.platformAvailable}
+                    class={['settings-status-pill', { 'settings-status-pill--success': appLockStore.platformAvailable, 'settings-status-pill--warning': !appLockStore.platformAvailable }]}
                   >
                     <Icon name={appLockStore.platformAvailable ? 'shieldCheckmark' : 'warning'} size="14px" />
                     {platformStatus}

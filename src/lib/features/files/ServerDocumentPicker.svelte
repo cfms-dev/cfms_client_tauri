@@ -116,8 +116,7 @@
               type="button"
               disabled={selectionBusy}
               onclick={() => void picker.navigateToFolder(row.folder)}
-              class="server-picker-row"
-              class:server-picker-row--last={index === pickerRows.length - 1}
+              class={['server-picker-row', { 'server-picker-row--last': index === pickerRows.length - 1 }]}
             >
               <span class="text-md3-primary-emphasis"><Icon name="folder" size="20px" /></span>
               <span class="min-w-0 truncate text-sm font-medium text-md3-primary-emphasis">{row.folder.name}</span>
@@ -127,8 +126,7 @@
               type="button"
               disabled={selectionBusy}
               onclick={() => onSelect(row.document)}
-              class="server-picker-row server-picker-document"
-              class:server-picker-row--last={index === pickerRows.length - 1}
+              class={['server-picker-row server-picker-document', { 'server-picker-row--last': index === pickerRows.length - 1 }]}
             >
               <span class="text-md3-on-surface-variant"><Icon name="document" size="20px" /></span>
               <span class="min-w-0 truncate text-sm text-md3-on-surface">{row.document.title}</span>

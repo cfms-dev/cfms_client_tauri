@@ -441,8 +441,7 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
           onkeydown={handleAccountTriggerKeydown}
         >
           <span
-            class="explorer-connection-dot"
-            class:connected={serverStateStore.connected}
+            class={['explorer-connection-dot', { connected: serverStateStore.connected }]}
             aria-hidden="true"
           ></span>
           <strong>{accountDisplayName}</strong>
@@ -588,11 +587,11 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
     {/if}
 
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-    <aside class="explorer-navigation" class:explorer-navigation--open={drawerOpen} aria-label={$t('workspace.navigation')} data-keyboard-region="navigation" onkeydown={handleNavigationKeydown}>
+    <aside class={['explorer-navigation', { 'explorer-navigation--open': drawerOpen }]} aria-label={$t('workspace.navigation')} data-keyboard-region="navigation" onkeydown={handleNavigationKeydown}>
       <nav class="explorer-navigation-main">
         {#if authStore.isLoggedIn}
         {#each primaryNavigation as item (item.id)}
-          <button data-nav-item tabindex={isActive(item) || (!navigationHasActiveItem && item.id === 'home') ? 0 : -1} class="explorer-nav-item" class:explorer-nav-item--active={isActive(item)} aria-current={isActive(item) ? 'page' : undefined} aria-keyshortcuts={navigationShortcut(item)} onclick={() => navigate(item.href)}>
+          <button data-nav-item tabindex={isActive(item) || (!navigationHasActiveItem && item.id === 'home') ? 0 : -1} class={['explorer-nav-item', { 'explorer-nav-item--active': isActive(item) }]} aria-current={isActive(item) ? 'page' : undefined} aria-keyshortcuts={navigationShortcut(item)} onclick={() => navigate(item.href)}>
             <Icon name={item.icon} size="19px" />
             <span>{item.label}</span>
             {#if item.badge}
@@ -635,7 +634,7 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
 
       <nav class="explorer-navigation-bottom">
         {#each bottomNavigation as item (item.id)}
-          <button data-nav-item tabindex={isActive(item) ? 0 : -1} class="explorer-nav-item" class:explorer-nav-item--active={isActive(item)} aria-current={isActive(item) ? 'page' : undefined} aria-keyshortcuts={navigationShortcut(item)} onclick={() => navigate(item.href)}>
+          <button data-nav-item tabindex={isActive(item) ? 0 : -1} class={['explorer-nav-item', { 'explorer-nav-item--active': isActive(item) }]} aria-current={isActive(item) ? 'page' : undefined} aria-keyshortcuts={navigationShortcut(item)} onclick={() => navigate(item.href)}>
             <Icon name={item.icon} size="19px" /><span>{item.label}</span>
           </button>
         {/each}

@@ -185,14 +185,7 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <article
-  class="task-row"
-  class:task-row-selected={selected}
-  class:task-row-selection-active={selectionActive}
-  class:task-row-muted={muted}
-  class:task-row-deleted={deleted}
-  class:task-row-expanded={expanded}
-  class:task-row-indented={indented}
-  class:task-row-openable={openable}
+  class={['task-row', { 'task-row-selected': selected, 'task-row-selection-active': selectionActive, 'task-row-muted': muted, 'task-row-deleted': deleted, 'task-row-expanded': expanded, 'task-row-indented': indented, 'task-row-openable': openable }]}
   data-transfer-row-kind="task"
   data-transfer-row-id={rowId}
   aria-label={displayName}
@@ -217,7 +210,7 @@
       </div>
     {/if}
 
-    <span class="kind-icon" class:kind-folder={folderKind} aria-hidden="true">
+    <span class={['kind-icon', { 'kind-folder': folderKind }]} aria-hidden="true">
       <Icon name={kindIcon} size="20px" />
     </span>
 
@@ -261,7 +254,7 @@
         title={expanded ? $t('common.showLess') : $t('common.showMore')}
         aria-label={expanded ? $t('common.showLess') : $t('common.showMore')}
       >
-        <span class:row-chevron-expanded={expanded} class="row-chevron"><Icon name="chevronDown" size="16px" /></span>
+        <span class={['row-chevron', { 'row-chevron-expanded': expanded }]}><Icon name="chevronDown" size="16px" /></span>
       </button>
     </div>
   </div>
@@ -301,7 +294,7 @@
         {#each extraMeta as item}
           <div class="detail-meta-item">
             <dt>{item.label}</dt>
-            <dd class:tabular={item.tabular}>{item.value}</dd>
+            <dd class={{ tabular: item.tabular }}>{item.value}</dd>
           </div>
         {/each}
       </dl>

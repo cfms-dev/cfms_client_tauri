@@ -15,7 +15,7 @@
     return small ? filled ? icon.smallFilled : icon.small : filled ? icon.filled : icon.regular;
   });
 </script>
-<span class="cfms-icon select-none {className}" class:duotone={isDuotone} class:primary-brand={primaryIsBrand} class:warning={tone === 'warning'} style:width={iconSize} style:height={iconSize} aria-hidden="true" data-icon={name}>
+<span class={['cfms-icon select-none', className, { duotone: isDuotone, 'primary-brand': primaryIsBrand, warning: tone === 'warning' }]} style:width={iconSize} style:height={iconSize} aria-hidden="true" data-icon={name}>
   {@html artwork}
 </span>
 <style>

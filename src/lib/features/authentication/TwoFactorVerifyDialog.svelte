@@ -221,9 +221,7 @@
               data-focus-ring="delegated"
               type="text"
               inputmode="text"
-              class="cfms-native-field w-full rounded-xl border bg-md3-field py-3.5 pl-12 pr-4 text-sm text-md3-on-surface outline-none transition-all placeholder:text-md3-on-surface-variant
-                     {error ? 'border-md3-error shadow-[0_0_0_4px_rgba(248,113,113,0.12)]' : 'border-md3-outline focus:border-md3-primary focus:shadow-[0_0_0_4px_rgba(79,70,229,0.18)]'}"
-              class:twofa-field-shake={errorShake}
+              class={['cfms-native-field w-full rounded-xl border bg-md3-field py-3.5 pl-12 pr-4 text-sm text-md3-on-surface outline-none transition-all placeholder:text-md3-on-surface-variant', error ? 'border-md3-error shadow-[0_0_0_4px_rgba(248,113,113,0.12)]' : 'border-md3-outline focus:border-md3-primary focus:shadow-[0_0_0_4px_rgba(79,70,229,0.18)]', { 'twofa-field-shake': errorShake }]}
               placeholder={inputPlaceholder}
               maxlength={inputMaxLength}
               value={code}
@@ -238,9 +236,7 @@
           </div>
         {:else}
           <div
-            class="code-entry group relative grid w-full cursor-text grid-cols-6 gap-2 rounded-3xl px-1 py-2 transition-all sm:gap-3"
-            class:code-entry-error={Boolean(error)}
-            class:code-entry-shake={errorShake}
+            class={['code-entry group relative grid w-full cursor-text grid-cols-6 gap-2 rounded-3xl px-1 py-2 transition-all sm:gap-3', { 'code-entry-error': Boolean(error), 'code-entry-shake': errorShake }]}
           >
             <!-- svelte-ignore a11y_autofocus -->
             <input
@@ -264,10 +260,7 @@
             />
             {#each codeCells as digit, index}
               <span
-                class="code-cell"
-                class:code-cell-active={code.length === index}
-                class:code-cell-pulse={pulseIndex === index}
-                class:code-cell-error-pop={errorShake}
+                class={['code-cell', { 'code-cell-active': code.length === index, 'code-cell-pulse': pulseIndex === index, 'code-cell-error-pop': errorShake }]}
               >
                 {digit}
               </span>
@@ -279,8 +272,7 @@
           <p
             id="twofa-error"
             role="alert"
-            class="mt-3 flex items-center justify-center gap-1.5 text-sm text-md3-error"
-            class:twofa-error-shake={errorShake}
+            class={['mt-3 flex items-center justify-center gap-1.5 text-sm text-md3-error', { 'twofa-error-shake': errorShake }]}
           >
             <Icon name="errorCircle" size="17px" />
             {error}

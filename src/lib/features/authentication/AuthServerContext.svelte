@@ -5,7 +5,7 @@
   let { label }: { label: string } = $props();
 </script>
 
-<header class="auth-server-context" aria-label={label} use:smoothPosition>
+<header class="auth-server-context" aria-label={label} {@attach smoothPosition()}>
   <div class="auth-server-context__label">
     <Icon name="laptopBriefcase" size="19px" />
     <span>{label}</span>

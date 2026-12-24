@@ -150,8 +150,7 @@
 </script>
 
 <div
-  class="release-highlights-overlay workspace-palette fixed inset-0 z-[85]"
-  class:closing
+  class={['release-highlights-overlay workspace-palette fixed inset-0 z-[85]', { closing }]}
   role="presentation"
   onanimationend={handleOverlayAnimationEnd}
 >

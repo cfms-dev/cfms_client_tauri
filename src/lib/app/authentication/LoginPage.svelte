@@ -57,10 +57,7 @@
   </div>
   <section class="auth-panel auth-scene-panel">
   <div
-    class="auth-form-stage"
-    class:animate-fade-scale-in={!workspace.playConnectTransition}
-    class:auth-form-stage--connect-intro={workspace.playConnectTransition}
-    class:auth-form-stage--server-context={workspace.accountDisabled || !(workspace.busy && workspace.loadingPhase)}
+    class={['auth-form-stage', { 'animate-fade-scale-in': !workspace.playConnectTransition, 'auth-form-stage--connect-intro': workspace.playConnectTransition, 'auth-form-stage--server-context': workspace.accountDisabled || !(workspace.busy && workspace.loadingPhase) }]}
   >
     {#if !workspace.accountDisabled && workspace.busy && workspace.loadingPhase}
       <!-- Data loading state -->
@@ -166,7 +163,7 @@
         </div>
 
         <div class="login-credential-region" style:height={workspace.credentialHeight ? `${workspace.credentialHeight}px` : undefined}>
-        <div class="login-credential-content" use:measureCredential>
+        <div class="login-credential-content" {@attach measureCredential}>
         {#if workspace.loginMethod === 'password'}
         <div>
           <OutlinedField

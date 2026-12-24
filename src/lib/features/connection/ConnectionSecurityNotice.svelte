@@ -17,7 +17,7 @@
   } = $props();
 </script>
 
-<div class="connection-security-notice" class:warning={tone === 'warning'} class:danger={tone === 'danger'} role="status" aria-live="polite">
+<div class={['connection-security-notice', { warning: tone === 'warning', danger: tone === 'danger' }]} role="status" aria-live="polite">
   <div class="notice-main">
     <span class="cfms-icon-text__icon">
       <Icon name={checked ? 'checkmarkCircle' : 'warning'} size="16px" tone={tone === 'warning' ? 'warning' : 'default'} />

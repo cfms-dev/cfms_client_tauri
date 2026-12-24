@@ -43,14 +43,12 @@
   <div id="changelog-entries" class="entry-list">
     {#each visibleEntries as entry, index (entry.version)}
       <article
-        class="changelog-entry"
-        class:changelog-entry--latest={index === 0}
-        class:entry-revealed={expanded && index > 0}
+        class={['changelog-entry', { 'changelog-entry--latest': index === 0, 'entry-revealed': expanded && index > 0 }]}
         style:animation-delay={expanded && index > 0 ? `${Math.min(index * 35, 175)}ms` : undefined}
       >
         <header class="entry-header">
           <div class="entry-identity">
-            <span class="version" class:version--latest={index === 0}>{entry.version}</span>
+            <span class={['version', { 'version--latest': index === 0 }]}>{entry.version}</span>
             <h3>{entry.title}</h3>
           </div>
           <time datetime={entry.date ?? undefined}>{entryDate(entry)}</time>
@@ -58,7 +56,7 @@
 
         <div class="entry-body">
           {#if entry.lead}
-            <div class="entry-lead" class:entry-lead--warning={entry.leadIsWarning}>
+            <div class={['entry-lead', { 'entry-lead--warning': entry.leadIsWarning }]}>
               <MarkdownView content={entry.lead} />
             </div>
           {/if}

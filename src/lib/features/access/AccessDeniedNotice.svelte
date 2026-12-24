@@ -22,8 +22,7 @@
 </script>
 
 <section
-  class="access-denied-notice"
-  class:access-denied-notice--dialog={presentation === 'dialog'}
+  class={['access-denied-notice', { 'access-denied-notice--dialog': presentation === 'dialog' }]}
   aria-label={title}
   aria-live="polite"
 >

@@ -91,9 +91,7 @@
 </script>
 
 <div
-  class="file-address"
-  class:file-address--editing={editing}
-  class:file-address--error={Boolean(error)}
+  class={['file-address', { 'file-address--editing': editing, 'file-address--error': Boolean(error) }]}
   aria-busy={busy}
 >
   {#if editing}
@@ -127,15 +125,14 @@
     </form>
     <span
       id="file-address-supporting-text"
-      class="file-address__support"
-      class:file-address__support--error={Boolean(error)}
+      class={['file-address__support', { 'file-address__support--error': Boolean(error) }]}
       role={error ? 'alert' : undefined}
       aria-live="polite"
     >
       {error ?? $t('files.addressHelp')}
     </span>
   {:else}
-    <div class="file-address__view cfms-field-surface" class:file-address__view--editable={lookupEnabled && !busy} role="group" aria-label={$t('files.addressLabel')} onpointerup={handleBlankPointer}>
+    <div class={['file-address__view cfms-field-surface', { 'file-address__view--editable': lookupEnabled && !busy }]} role="group" aria-label={$t('files.addressLabel')} onpointerup={handleBlankPointer}>
       <div class="file-address__breadcrumb">
         <Breadcrumb {segments} {onNavigate} collapseOverflow />
       </div>

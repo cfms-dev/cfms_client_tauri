@@ -816,11 +816,7 @@
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <div
       bind:this={scrollViewport}
-      class="file-table-scroll-viewport"
-      class:is-virtualized={virtualized}
-      class:is-marquee-selecting={marquee?.active}
-      class:is-item-dragging={itemDrag?.active}
-      class:is-item-drop-forbidden={itemDrag?.active && dropTarget !== null && !dropTarget.allowed}
+      class={['file-table-scroll-viewport', { 'is-virtualized': virtualized, 'is-marquee-selecting': marquee?.active, 'is-item-dragging': itemDrag?.active, 'is-item-drop-forbidden': itemDrag?.active && dropTarget !== null && !dropTarget.allowed }]}
       onclick={handleBlankClick}
       oncontextmenu={handleBlankContextMenu}
       onpointerdown={handleTablePointerDown}
@@ -829,7 +825,7 @@
       onpointercancel={(event) => finishTablePointer(event, true)}
     >
       <div class="file-table-content" style={columnGridStyle}>
-        <div bind:this={tableHeader} class="file-table-grid file-table-header" class:is-column-resizing={columnResize !== null}>
+        <div bind:this={tableHeader} class={['file-table-grid file-table-header', { 'is-column-resizing': columnResize !== null }]}>
           <span aria-hidden="true"></span>
           <div class="file-table-column-header" data-file-column="name">
             <button class="file-table-sort-button" type="button" title={sortTitle('name')} onclick={() => onSort('name')}>
@@ -894,9 +890,9 @@
           {/if}
         {/if}
         {#if rowCount > 0}
-          <div class="file-table-row-space" class:is-virtualized={virtualized} style={virtualized ? `height:${$rowVirtualizer.getTotalSize()}px;` : undefined}>
+          <div class={['file-table-row-space', { 'is-virtualized': virtualized }]} style={virtualized ? `height:${$rowVirtualizer.getTotalSize()}px;` : undefined}>
             {#each renderedRows as rendered (rowKey(rendered.row))}
-              {@const row = rendered.row}
+              {const row = $derived(rendered.row)}
               {#if row.kind === 'folder'}
                 <button
                   data-file-table-row
@@ -904,11 +900,7 @@
                   data-selection-key={fileSelectionKey('folder', row.folder.id)}
                   data-folder-drop-target={row.folder.id}
                   type="button"
-                  class="file-table-grid file-table-row file-table-row--folder"
-                  class:file-table-row--selected={isSelected(row)}
-                  class:file-table-row--dragged={isDragged(row)}
-                  class:file-table-row--drop-target={dropTarget?.folderId === row.folder.id && dropTarget.allowed}
-                  class:file-table-row--drop-forbidden={dropTarget?.folderId === row.folder.id && !dropTarget.allowed}
+                  class={['file-table-grid file-table-row file-table-row--folder', { 'file-table-row--selected': isSelected(row), 'file-table-row--dragged': isDragged(row), 'file-table-row--drop-target': dropTarget?.folderId === row.folder.id && dropTarget.allowed, 'file-table-row--drop-forbidden': dropTarget?.folderId === row.folder.id && !dropTarget.allowed }]}
                   aria-pressed={isSelected(row)}
                   tabindex={activeRowKey === rowKey(row) ? 0 : -1}
                   style={rowStyle(rendered.virtualItem)}
@@ -918,7 +910,7 @@
                   onfocus={() => (activeRowKey = rowKey(row))}
                   oncontextmenu={(event) => onFolderContextMenu(event, row.folder)}
                 >
-                  <span class="file-table-icon" class:file-table-icon--selected={isSelected(row)}>
+                  <span class={['file-table-icon', { 'file-table-icon--selected': isSelected(row) }]}>
                     <Icon name={selectMode ? (isSelected(row) ? 'checkboxChecked' : 'checkboxUnchecked') : 'folder'} size="20px" />
                   </span>
                   <span
@@ -935,9 +927,7 @@
                   data-file-row-index={rendered.index}
                   data-selection-key={fileSelectionKey('document', row.document.id)}
                   type="button"
-                  class="file-table-grid file-table-row"
-                  class:file-table-row--selected={isSelected(row)}
-                  class:file-table-row--dragged={isDragged(row)}
+                  class={['file-table-grid file-table-row', { 'file-table-row--selected': isSelected(row), 'file-table-row--dragged': isDragged(row) }]}
                   aria-pressed={isSelected(row)}
                   tabindex={activeRowKey === rowKey(row) ? 0 : -1}
                   style={rowStyle(rendered.virtualItem)}
@@ -947,7 +937,7 @@
                   onfocus={() => (activeRowKey = rowKey(row))}
                   oncontextmenu={(event) => onDocumentContextMenu(event, row.document)}
                 >
-                  <span class="file-table-icon" class:file-table-icon--selected={isSelected(row)}>
+                  <span class={['file-table-icon', { 'file-table-icon--selected': isSelected(row) }]}>
                     <Icon name={selectMode ? (isSelected(row) ? 'checkboxChecked' : 'checkboxUnchecked') : 'document'} size="20px" />
                   </span>
                   <span

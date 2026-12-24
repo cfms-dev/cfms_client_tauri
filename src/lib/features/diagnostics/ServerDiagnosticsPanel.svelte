@@ -139,7 +139,7 @@
         {/if}
         <div class="extension-flags">
           <strong>{$t('diagnostics.extensionFlags')}</strong>
-          <code class:human-readable={diagnostics.extension_flags.length === 0}>{diagnostics.extension_flags.length > 0 ? diagnostics.extension_flags.join(', ') : $t('diagnostics.noExtensionFlags')}</code>
+          <code class={{ 'human-readable': diagnostics.extension_flags.length === 0 }}>{diagnostics.extension_flags.length > 0 ? diagnostics.extension_flags.join(', ') : $t('diagnostics.noExtensionFlags')}</code>
         </div>
       </section>
     </div>

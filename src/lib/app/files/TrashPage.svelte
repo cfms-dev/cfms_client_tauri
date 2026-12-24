@@ -482,16 +482,13 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
           >
             {#snippet children(item, index)}
               <div
-                class="trash-row"
-                class:selected={isSelected(item)}
-                class:last-row={index === items.length - 1}
+                class={['trash-row', { selected: isSelected(item), 'last-row': index === items.length - 1 }]}
                 role="row"
               >
                 {#if selectMode}
                   <button data-fluent-owner="routes-home-trash-page"
                     type="button"
-                    class="row-select"
-                    class:checked={isSelected(item)}
+                    class={['row-select', { checked: isSelected(item) }]}
                     aria-label={`${$t('files.select')} ${item.name}`}
                     aria-pressed={isSelected(item)}
                     onclick={() => item.kind === 'directory' ? toggleSelectFolder(item.id) : toggleSelectDocument(item.id)}
@@ -499,7 +496,7 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
                     <Icon name={isSelected(item) ? 'checkboxChecked' : 'checkboxUnchecked'} size="22px" />
                   </button>
                 {:else}
-                  <span class="kind-icon" class:folder={item.kind === 'directory'} aria-hidden="true">
+                  <span class={['kind-icon', { folder: item.kind === 'directory' }]} aria-hidden="true">
                     <Icon name={item.kind === 'directory' ? 'folder' : 'document'} size="20px" />
                   </span>
                 {/if}

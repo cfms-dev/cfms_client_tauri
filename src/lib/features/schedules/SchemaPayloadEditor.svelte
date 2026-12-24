@@ -317,7 +317,7 @@
         <Icon name="code" size="16px" />{$t('schedules.payloadSourceMode')}
       </button>
     </div>
-    <span class:valid={valid} class:error={!valid} class="validation-state" aria-live="polite">
+    <span class={['validation-state', { valid, error: !valid }]} aria-live="polite">
       <Icon name={valid ? 'checkmarkCircle' : 'errorCircle'} size="15px" />
       {valid ? $t('schedules.payloadValid') : $t('schedules.payloadInvalid')}
     </span>
@@ -386,18 +386,18 @@
 </div>
 
 {#snippet field(node: VisualSchemaNode, path: Array<string | number>, fallbackLabel: string, required: boolean)}
-  {@const current = valueAt(path)}
-  {@const pointer = jsonPointer(path)}
-  {@const fieldIssues = issuesAt(path)}
-  {@const summary = constraintSummary(node)}
-  {@const outlined = current !== null && (current !== undefined || required)
+  {const current = $derived(valueAt(path))}
+  {const pointer = $derived(jsonPointer(path))}
+  {const fieldIssues = $derived(issuesAt(path))}
+  {const summary = $derived(constraintSummary(node))}
+  {const outlined = $derived(current !== null && (current !== undefined || required)
     && node.constValue === undefined && !node.enumValues
-    && (node.kind === 'string' || node.kind === 'integer' || node.kind === 'number')}
+    && (node.kind === 'string' || node.kind === 'integer' || node.kind === 'number'))}
   {#snippet outlinedLabel()}
     <span>{displayLabel(node, fallbackLabel)}</span>
     {#if required}<span class="required-mark" aria-label={$t('schedules.payloadRequired')}>*</span>{/if}
   {/snippet}
-  <div class="schema-field" class:field-error={fieldIssues.length > 0}>
+  <div class={['schema-field', { 'field-error': fieldIssues.length > 0 }]}>
     {#if !outlined || (node.title && node.title !== fallbackLabel) || !required || node.nullable}
       <div class="field-heading">
         <div>

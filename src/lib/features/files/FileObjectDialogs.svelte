@@ -177,8 +177,7 @@
                   {#each row.before as lane, index}
                     {#if lane !== null && (index !== row.lane || row.hasChildren)}
                       <line
-                        class="revision-graph-path"
-                        class:revision-graph-path--active={lane.isCurrentLineage}
+                        class={['revision-graph-path', { 'revision-graph-path--active': lane.isCurrentLineage }]}
                         x1={laneX(index)}
                         y1="0"
                         x2={laneX(index)}
@@ -190,8 +189,7 @@
                   {/each}
                   {#if row.parentLane !== null}
                     <path
-                      class="revision-graph-path"
-                      class:revision-graph-path--active={row.parentPathInCurrentLineage}
+                      class={['revision-graph-path', { 'revision-graph-path--active': row.parentPathInCurrentLineage }]}
                       d={row.parentLane === row.lane
                         ? `M ${laneX(row.lane)} 32 L ${laneX(row.lane)} 64`
                         : `M ${laneX(row.lane)} 32 C ${laneX(row.lane)} 48, ${laneX(row.parentLane)} 48, ${laneX(row.parentLane)} 64`}
@@ -202,8 +200,7 @@
                   {/if}
                   {#if row.parentLaneContinuation}
                     <path
-                      class="revision-graph-path"
-                      class:revision-graph-path--active={row.parentLaneContinuation.isCurrentLineage}
+                      class={['revision-graph-path', { 'revision-graph-path--active': row.parentLaneContinuation.isCurrentLineage }]}
                       d={row.parentLaneContinuation.fromLane === row.parentLaneContinuation.toLane
                         ? `M ${laneX(row.parentLaneContinuation.fromLane)} 32 L ${laneX(row.parentLaneContinuation.toLane)} 64`
                         : `M ${laneX(row.parentLaneContinuation.fromLane)} 32 C ${laneX(row.parentLaneContinuation.fromLane)} 48, ${laneX(row.parentLaneContinuation.toLane)} 48, ${laneX(row.parentLaneContinuation.toLane)} 64`}
@@ -215,8 +212,7 @@
                   {#each row.after as lane, index}
                     {#if lane !== null && index !== row.parentLane}
                       <line
-                        class="revision-graph-path"
-                        class:revision-graph-path--active={lane.isCurrentLineage}
+                        class={['revision-graph-path', { 'revision-graph-path--active': lane.isCurrentLineage }]}
                         x1={laneX(index)}
                         y1="32"
                         x2={laneX(index)}
@@ -228,9 +224,7 @@
                   {/each}
                 </svg>
                 <span
-                  class="revision-graph-node"
-                  class:revision-graph-node--lineage={row.isCurrentLineage}
-                  class:revision-graph-node--current={row.isCurrentRevision}
+                  class={['revision-graph-node', { 'revision-graph-node--lineage': row.isCurrentLineage, 'revision-graph-node--current': row.isCurrentRevision }]}
                   style={`left: ${laneX(row.lane)}px;`}
                   aria-hidden="true"
                 ></span>

@@ -69,8 +69,7 @@
   >
     <form class="remove-keys-dialog" onsubmit={handleSubmit}>
       <div
-        class="remove-keys-banner"
-        class:remove-keys-banner--danger={elevatedRisk}
+        class={['remove-keys-banner', { 'remove-keys-banner--danger': elevatedRisk }]}
         role={elevatedRisk ? 'alert' : 'status'}
       >
         <span class="cfms-icon-text__icon" aria-hidden="true">
@@ -119,9 +118,7 @@
                 </span>
               </div>
               <span
-                class="remove-keys-status"
-                class:remove-keys-status--active={item.status === 'active'}
-                class:remove-keys-status--cleanup={item.recommendedCleanup}
+                class={['remove-keys-status', { 'remove-keys-status--active': item.status === 'active', 'remove-keys-status--cleanup': item.recommendedCleanup }]}
               >
                 {$t(`settings.managedKeys.status.${item.status}`)}
               </span>

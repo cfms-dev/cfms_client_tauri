@@ -524,9 +524,7 @@ import { notificationStore } from "#lib/shared/notifications/notifications.svelt
   Each route area provides its own chrome (tab bar, AppBar, etc.).
 -->
 <div
-  class="safe-area-shell flex h-full flex-col"
-  class:lockdown-banner-active={showRootLockdownBanner}
-  class:lockdown-banner-releasing={hasShownLockdownBanner && !showRootLockdownBanner}
+  class={['safe-area-shell flex h-full flex-col', { 'lockdown-banner-active': showRootLockdownBanner, 'lockdown-banner-releasing': hasShownLockdownBanner && !showRootLockdownBanner }]}
 >
   <a class="keyboard-skip-link" href="#app-main-content">{$t('keyboard.skipToContent')}</a>
   <LockdownBanner active={showRootLockdownBanner} />

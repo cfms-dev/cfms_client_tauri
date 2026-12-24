@@ -241,9 +241,7 @@
 
 {#snippet batchStatusSnippet()}
   <span
-    class="batch-state"
-    class:batch-state-warning={isRateLimited}
-    class:batch-state-active={!isRateLimited && group.preparing && !group.batchPaused}
+    class={['batch-state', { 'batch-state-warning': isRateLimited, 'batch-state-active': !isRateLimited && group.preparing && !group.batchPaused }]}
   >
     {#if isRateLimited}<span class="cfms-icon-text__icon" aria-hidden="true"><Icon name="warning" size="15px" /></span>{/if}
     <span>{statusText}</span>

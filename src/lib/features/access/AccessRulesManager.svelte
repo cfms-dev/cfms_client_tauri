@@ -345,7 +345,7 @@
           </span>
         {/if}
 
-        <label class="inherit-switch" class:inherit-switch--off={!currentInherit}>
+        <label class={['inherit-switch', { 'inherit-switch--off': !currentInherit }]}>
           <FluentSwitch
             checked={currentInherit}
             disabled={editingDisabled}
@@ -364,7 +364,7 @@
       </div>
     {/if}
 
-    <div class="dacl-workspace" class:dacl-workspace--source={activeView === 'source'}>
+    <div class={['dacl-workspace', { 'dacl-workspace--source': activeView === 'source' }]}>
       {#if activeView === 'visual'}
         <div
           class="visual-view-pane"
@@ -456,7 +456,7 @@
             </div>
           {/if}
 
-          <div class="source-editor-wrap" class:has-error={hasErrors}>
+          <div class={['source-editor-wrap', { 'has-error': hasErrors }]}>
             <CaclCodeEditor
               bind:this={codeEditorRef}
               value={sourceText}
@@ -516,16 +516,14 @@
 
           {#if showCharCounter}
             <span
-              class="char-counter"
-              class:char-counter--warn={!lengthExceeded}
-              class:char-counter--error={lengthExceeded}
+              class={['char-counter', { 'char-counter--warn': !lengthExceeded, 'char-counter--error': lengthExceeded }]}
             >
               {sourceText.length} / {DACL_SOURCE_MAX_LENGTH}
             </span>
           {/if}
 
           {#if hasDiagnosticItems}
-            <span class="diag-chevron" class:diag-chevron--open={showDiagnosticsPanel} aria-hidden="true">
+            <span class={['diag-chevron', { 'diag-chevron--open': showDiagnosticsPanel }]} aria-hidden="true">
               <Icon name="chevronDown" size="15px" />
             </span>
           {/if}

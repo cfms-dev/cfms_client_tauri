@@ -327,8 +327,7 @@
       }}
     >
       <div
-        class="search-view-box cfms-field-surface"
-        class:search-view-box--focused={searchBoxFocused}
+        class={['search-view-box cfms-field-surface', { 'search-view-box--focused': searchBoxFocused }]}
         data-search-box
         onfocusin={handleSearchBoxFocusIn}
         onfocusout={handleSearchBoxFocusOut}
@@ -412,8 +411,7 @@
           <button
             type="button"
             role="tab"
-            class="search-filter-tab"
-            class:search-filter-tab--active={filter === tab.id}
+            class={['search-filter-tab', { 'search-filter-tab--active': filter === tab.id }]}
             data-filter-tab={tab.id}
             aria-selected={filter === tab.id}
             tabindex={filter === tab.id ? 0 : -1}
@@ -451,8 +449,7 @@
           {#each SORT_FIELDS as field (field)}
             <button
               type="button"
-              class="search-sort-field"
-              class:search-sort-field--active={sortBy === field}
+              class={['search-sort-field', { 'search-sort-field--active': sortBy === field }]}
               data-search-sort={field}
               aria-pressed={sortBy === field}
               tabindex={sortBy === field ? 0 : -1}

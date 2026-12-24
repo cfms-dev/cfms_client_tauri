@@ -488,7 +488,7 @@ export function createLoginFlow() {
     if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(() => { credentialHeight = node.getBoundingClientRect().height; });
     observer.observe(node);
-    return { destroy: () => observer.disconnect() };
+    return () => observer.disconnect();
   }
 
   function switchLoginMethod(method: 'password' | 'publickey') {

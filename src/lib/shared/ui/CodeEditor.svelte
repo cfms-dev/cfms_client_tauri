@@ -167,8 +167,7 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
-  class={`code-editor ${editorClass}`.trim()}
-  class:disabled
+  class={[`code-editor ${editorClass}`.trim(), { disabled }]}
   style={`--cfms-editor-min-height: ${minHeight};`}
   oncontextmenu={handleContextMenu}
 >

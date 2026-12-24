@@ -159,7 +159,7 @@
   }
 </script>
 
-<article class="rule-card" class:rule-card--deny={rule.effect === 'deny'}>
+<article class={['rule-card', { 'rule-card--deny': rule.effect === 'deny' }]}>
   <header class="rule-header">
     <button
       type="button"
@@ -167,11 +167,11 @@
       aria-expanded={expanded}
       onclick={onToggleExpand}
     >
-      <span class="rule-chevron" class:rule-chevron--open={expanded} aria-hidden="true">
+      <span class={['rule-chevron', { 'rule-chevron--open': expanded }]} aria-hidden="true">
         <Icon name="chevronRight" size="16px" />
       </span>
       <span class="rule-index">#{index + 1}</span>
-      <span class="effect-badge" class:effect-badge--deny={rule.effect === 'deny'}>
+      <span class={['effect-badge', { 'effect-badge--deny': rule.effect === 'deny' }]}>
         {$t(rule.effect === 'deny' ? 'files.cacl.effectDeny' : 'files.cacl.effectAllow')}
       </span>
       <code class="op-summary" title={opSetPreview}>{opSetPreview}</code>
@@ -226,8 +226,7 @@
           <div class="segmented-group" role="group" aria-label={$t('files.cacl.effectLabel')}>
             <button
               type="button"
-              class="segment-btn"
-              class:active={rule.effect === 'allow'}
+              class={['segment-btn', { active: rule.effect === 'allow' }]}
               disabled={disabled}
               onclick={() => patch({ effect: 'allow' })}
             >
@@ -235,8 +234,7 @@
             </button>
             <button
               type="button"
-              class="segment-btn segment-btn--deny"
-              class:active={rule.effect === 'deny'}
+              class={['segment-btn segment-btn--deny', { active: rule.effect === 'deny' }]}
               disabled={disabled}
               onclick={() => patch({ effect: 'deny' })}
             >
@@ -274,11 +272,10 @@
 
         <div class="macro-grid">
           {#each CACL_PRESET_MACRO_ORDER as macroName (macroName)}
-            {@const active = isMacroActive(macroName)}
+            {const active = $derived(isMacroActive(macroName))}
             <button
               type="button"
-              class="macro-chip"
-              class:active
+              class={['macro-chip', { active }]}
               disabled={disabled}
               title={PRESET_MACRO_DESCRIPTIONS[macroName]}
               aria-pressed={active}
@@ -295,7 +292,7 @@
           aria-expanded={showAtomicMatrix}
           onclick={() => { showAtomicMatrix = !showAtomicMatrix; }}
         >
-          <span class="matrix-chevron" class:matrix-chevron--open={showAtomicMatrix} aria-hidden="true">
+          <span class={['matrix-chevron', { 'matrix-chevron--open': showAtomicMatrix }]} aria-hidden="true">
             <Icon name="chevronDown" size="15px" />
           </span>
           <span>{$t(showAtomicMatrix ? 'files.cacl.hideAtomicOps' : 'files.cacl.showAtomicOps')}</span>
@@ -308,12 +305,10 @@
                 <span class="atomic-group-title">{$t(group.labelKey)}</span>
                 <div class="atomic-op-list">
                   {#each group.ops as op (op.name)}
-                    {@const state = atomicOpState(op.name, op.bit)}
+                    {const state = $derived(atomicOpState(op.name, op.bit))}
                     <button
                       type="button"
-                      class="atomic-chip"
-                      class:atomic-chip--included={state === 'included'}
-                      class:atomic-chip--subtracted={state === 'subtracted'}
+                      class={['atomic-chip', { 'atomic-chip--included': state === 'included', 'atomic-chip--subtracted': state === 'subtracted' }]}
                       disabled={disabled}
                       title={`${op.description} (${op.target})`}
                       aria-pressed={state === 'included'}
@@ -335,8 +330,7 @@
           <div class="segmented-group" role="group" aria-label={$t('files.cacl.subjectLabel')}>
             <button
               type="button"
-              class="segment-btn"
-              class:active={rule.match.kind === 'to'}
+              class={['segment-btn', { active: rule.match.kind === 'to' }]}
               disabled={disabled}
               onclick={() => setMatchMode('to')}
             >
@@ -344,8 +338,7 @@
             </button>
             <button
               type="button"
-              class="segment-btn"
-              class:active={rule.match.kind === 'any'}
+              class={['segment-btn', { active: rule.match.kind === 'any' }]}
               disabled={disabled}
               onclick={() => setMatchMode('any')}
             >
@@ -353,8 +346,7 @@
             </button>
             <button
               type="button"
-              class="segment-btn"
-              class:active={rule.match.kind === 'when'}
+              class={['segment-btn', { active: rule.match.kind === 'when' }]}
               disabled={disabled}
               onclick={() => setMatchMode('when')}
             >

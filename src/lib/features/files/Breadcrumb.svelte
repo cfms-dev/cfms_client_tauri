@@ -126,7 +126,7 @@
   </span>
 {/snippet}
 
-<div bind:this={container} class="cfms-breadcrumb-container" class:cfms-breadcrumb-container--collapse={collapseOverflow}>
+<div bind:this={container} class={['cfms-breadcrumb-container', { 'cfms-breadcrumb-container--collapse': collapseOverflow }]}>
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <nav
   bind:this={nav}

@@ -51,7 +51,7 @@
         <div class="permission-scroll permission-scroll--rules" role="region" tabindex="0" aria-label={$t('settings.account.directPermissions')}>
         <ul class="permission-rules" aria-label={$t('settings.account.directPermissions')}>
           {#each info.permissions as entry}
-            {@const state = permissionEntryState(entry, now)}
+            {const state = $derived(permissionEntryState(entry, now))}
             <li>
               <div class="rule-title"><code>{entry.permission}</code><span class="rule-effect">{$t(entry.granted ? 'manage.permissionGrant' : 'manage.permissionRevoke')}</span></div>
               <span class="rule-state">{$t(`manage.permissionState.${state}`)}</span>

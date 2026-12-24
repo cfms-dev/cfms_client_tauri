@@ -32,7 +32,7 @@
 <fluent-button
   {...attributes}
   bind:this={element}
-  use:disabledAttribute={disabled}
+  {@attach disabledAttribute(disabled)}
   role="button"
   {appearance}
   {shape}

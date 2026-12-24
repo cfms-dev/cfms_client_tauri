@@ -256,9 +256,7 @@
         aria-valuetext={progressLabel}
       >
         <div
-          class="progress-fill"
-          class:progress-fill--indeterminate={appUpdateState.progress.progress === null && appUpdateState.progress.phase === 'downloading'}
-          class:progress-fill--complete={appUpdateState.progress.phase === 'finished'}
+          class={['progress-fill', { 'progress-fill--indeterminate': appUpdateState.progress.progress === null && appUpdateState.progress.phase === 'downloading', 'progress-fill--complete': appUpdateState.progress.phase === 'finished' }]}
           style:transform={appUpdateState.progress.progress === null ? undefined : `scaleX(${appUpdateState.progress.progress})`}
         ></div>
       </div>

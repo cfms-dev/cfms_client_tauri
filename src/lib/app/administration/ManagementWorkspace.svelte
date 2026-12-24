@@ -27,7 +27,7 @@
   const auditFilterSides = ['include', 'exclude'] as const;
 </script>
 
-<div class="workspace-page space-y-4 p-[clamp(1rem,3.75vw,1.5rem)]" class:workspace-page--settings={workspace.isAdmin && workspace.activeTab === 'settings'}>
+<div class={['workspace-page space-y-4 p-[clamp(1rem,3.75vw,1.5rem)]', { 'workspace-page--settings': workspace.isAdmin && workspace.activeTab === 'settings' }]}>
   <div bind:this={workspace.identityMeasureHost} class="identity-measure-host" aria-hidden="true"></div>
 
   <div class="flex flex-wrap items-center justify-between gap-3">
@@ -69,11 +69,7 @@
           role="tab"
           aria-selected={workspace.activeTab === tab.key}
           tabindex={workspace.activeTab === tab.key ? 0 : -1}
-          class="px-4 py-1.5 text-xs rounded-lg font-medium transition-all flex items-center gap-1.5"
-          class:bg-md3-primary-container={workspace.activeTab === tab.key}
-          class:text-md3-on-primary-container={workspace.activeTab === tab.key}
-          class:text-md3-on-surface-variant={workspace.activeTab !== tab.key}
-          class:hover:bg-md3-surface-container-highest={workspace.activeTab !== tab.key}
+          class={['px-4 py-1.5 text-xs rounded-lg font-medium transition-all flex items-center gap-1.5', { 'bg-md3-primary-container': workspace.activeTab === tab.key, 'text-md3-on-primary-container': workspace.activeTab === tab.key, 'text-md3-on-surface-variant': workspace.activeTab !== tab.key, 'hover:bg-md3-surface-container-highest': workspace.activeTab !== tab.key }]}
           style="font-family: var(--font-md3-sans);"
           onclick={() => workspace.setActiveTab(tab.key)}
         >
@@ -84,10 +80,7 @@
     </div>
 
     <div
-      class="management-content"
-      class:management-content--settings={workspace.activeTab === 'settings'}
-      class:management-content--contained={workspace.activeTab !== 'security' && workspace.activeTab !== 'settings'}
-      class:management-content--audit={workspace.activeTab === 'logs'}
+      class={['management-content', { 'management-content--settings': workspace.activeTab === 'settings', 'management-content--contained': workspace.activeTab !== 'security' && workspace.activeTab !== 'settings', 'management-content--audit': workspace.activeTab === 'logs' }]}
     >
       {#if workspace.activeTab === 'accounts'}
         <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-md3-outline">
@@ -119,14 +112,13 @@
           </p>
         {:else}
           <div
-            class="manage-list manage-list--accounts"
-            class:manage-list--metadata-hidden={workspace.hideAccountMetadata}
+            class={['manage-list manage-list--accounts', { 'manage-list--metadata-hidden': workspace.hideAccountMetadata }]}
             bind:this={workspace.accountListElement}
             style={`--manage-identity-width: ${workspace.accountIdentityColumnWidth}px;`}
             role="list"
           >
             {#each workspace.users as user (user.user_id)}
-              {@const actionKey = `user:${user.user_id}`}
+              {const actionKey = $derived(`user:${user.user_id}`)}
               <div
                 class="manage-list-row"
                 role="listitem"
@@ -225,14 +217,13 @@
           </p>
         {:else}
           <div
-            class="manage-list manage-list--groups"
-            class:manage-list--metadata-hidden={workspace.hideGroupMetadata}
+            class={['manage-list manage-list--groups', { 'manage-list--metadata-hidden': workspace.hideGroupMetadata }]}
             bind:this={workspace.groupListElement}
             style={`--manage-identity-width: ${workspace.groupIdentityColumnWidth}px;`}
             role="list"
           >
             {#each workspace.groups as group (group.name)}
-              {@const actionKey = `group:${group.name}`}
+              {const actionKey = $derived(`group:${group.name}`)}
               <div
                 class="manage-list-row"
                 role="listitem"

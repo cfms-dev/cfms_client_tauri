@@ -102,9 +102,7 @@
       </div>
 
       <div
-        class="settings-callout"
-        class:settings-callout--success={mode === 'configured'}
-        class:settings-callout--warning={mode === 'needs_attention'}
+        class={['settings-callout', { 'settings-callout--success': mode === 'configured', 'settings-callout--warning': mode === 'needs_attention' }]}
         role="status"
         aria-live="polite"
         aria-busy={loading}

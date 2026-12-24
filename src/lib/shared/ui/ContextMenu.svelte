@@ -218,7 +218,7 @@
 {#if open && visibleItems.length > 0}
   <!-- svelte-ignore a11y_click_events_have_key_events -->
   <div
-    use:portal
+    {@attach portal}
     class="context-menu-backdrop fixed inset-0"
     role="presentation"
     transition:fade={{ duration: 90 }}
@@ -230,7 +230,7 @@
   ></div>
   <div
     bind:this={menuEl}
-    use:portal
+    {@attach portal}
     class="context-menu-surface cfms-acrylic-surface cfms-menu-surface fixed"
     style="left: {menuX}px; top: {menuY}px; transform-origin: {originX} {originY};"
     transition:menuScale={{ duration: 140 }}
@@ -239,16 +239,14 @@
     onkeydown={handleKeydown}
     oncontextmenu={(event) => event.preventDefault()}
   >
-    <div class="context-menu-scroll" class:has-shortcuts={hasShortcuts} role="presentation">
+    <div class={['context-menu-scroll', { 'has-shortcuts': hasShortcuts }]} role="presentation">
       {#each visibleItems as item, index (`${isContextMenuDivider(item) ? 'divider' : item.id}:${index}`)}
         {#if isContextMenuDivider(item)}
           <div class="context-menu-separator" role="separator"></div>
         {:else}
           <button
             data-menu-item
-            class="context-menu-item"
-            class:danger={item.danger}
-            class:requires-elevation={item.requiresElevation && !item.disabled}
+            class={['context-menu-item', { danger: item.danger, 'requires-elevation': item.requiresElevation && !item.disabled }]}
             role="menuitem"
             tabindex="-1"
             onclick={() => handleItemSelect(item)}
@@ -277,7 +275,7 @@
           </button>
           {#if itemReason(item)}
             <span
-              use:portal
+              {@attach portal}
               id={`${instanceId}-reason-${index}`}
               class="context-menu-reason cfms-acrylic-surface"
               role="tooltip"

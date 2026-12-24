@@ -21,9 +21,7 @@
 </script>
 
 <span
-  class="shortcut-keys {className}"
-  class:shortcut-keys--compact={compact}
-  class:shortcut-keys--menu={variant === 'menu'}
+  class={['shortcut-keys', className, { 'shortcut-keys--compact': compact, 'shortcut-keys--menu': variant === 'menu' }]}
   aria-hidden={compact ? 'true' : undefined}
   aria-label={compact ? undefined : formattedShortcuts.join(', ')}
 >

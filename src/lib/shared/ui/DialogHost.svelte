@@ -47,11 +47,11 @@
 </script>
 
 {#if dialogStore.current}
-  {@const title = dialogStore.current.title ?? (
+  {const title = $derived(dialogStore.current.title ?? (
     dialogStore.current.kind === 'confirm' ? $t('dialogs.confirmTitle')
       : dialogStore.current.kind === 'prompt' ? $t('dialogs.promptTitle')
       : $t('dialogs.choiceTitle')
-  )}
+  ))}
   <ModalFrame
     {title}
     maxWidth={dialogStore.current.multiline ? 'max-w-2xl' : dialogStore.current.kind === 'choice' ? 'max-w-xl' : 'max-w-md'}

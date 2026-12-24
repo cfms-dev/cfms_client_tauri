@@ -412,7 +412,7 @@
       </div>
     {/if}
 
-    <div class="permission-main" class:loading>
+    <div class={['permission-main', { loading }]}>
       <PermissionEntryList
         {rows}
         {selectedKey}

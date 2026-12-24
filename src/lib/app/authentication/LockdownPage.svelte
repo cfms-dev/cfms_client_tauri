@@ -164,8 +164,7 @@
   <section class="lockdown-stage">
     <div class="lockdown-topbar">
       <div
-        class="lockdown-connection-status"
-        class:lockdown-connection-status--lost={!serverStateStore.connected}
+        class={['lockdown-connection-status', { 'lockdown-connection-status--lost': !serverStateStore.connected }]}
       >
         <span class="cfms-icon-text__icon lockdown-connection-icon" aria-hidden="true">
           <Icon
@@ -228,8 +227,7 @@
         {/if}
 
         <div
-          class="lockdown-session-note"
-          class:lockdown-session-note--warning={!authStore.isLoggedIn}
+          class={['lockdown-session-note', { 'lockdown-session-note--warning': !authStore.isLoggedIn }]}
           role="status"
         >
           <span class="cfms-icon-text__icon lockdown-detail-icon" aria-hidden="true">
@@ -249,8 +247,7 @@
       <div class="lockdown-operations">
         <div class="lockdown-action-copy">
           <p
-            class="lockdown-wait-copy"
-            class:lockdown-wait-copy--lost={!serverStateStore.connected}
+            class={['lockdown-wait-copy', { 'lockdown-wait-copy--lost': !serverStateStore.connected }]}
           >
             {waitGuidance}
           </p>

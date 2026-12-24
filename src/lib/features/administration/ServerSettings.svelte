@@ -46,11 +46,11 @@
     if (node.parentElement) observer?.observe(node.parentElement);
     window.addEventListener('resize', updateInset);
     updateInset();
-    return { destroy() {
+    return () => {
       observer?.disconnect();
       window.removeEventListener('resize', updateInset);
       chromeStore.setSnackbarBottomInset(0);
-    } };
+    };
   }
 
   beforeNavigate((navigation) => {
@@ -135,20 +135,20 @@
       {:else if workspace.discovered}
         <div class="setting-list">
           {#each workspace.visibleDefinitions as item (JSON.stringify([item.namespace, item.option_key]))}
-            {@const key = item.option_key}
-            {@const entry = workspace.entries[item.namespace]}
-            {@const control = settingControl(item)}
-            {@const inputId = `setting-${encodeURIComponent(item.namespace)}:${encodeURIComponent(key)}`}
-            {@const disabled = !workspace.canWrite || workspace.saving || entry.needsReload}
-            {@const parsed = entry.status === 'ready' ? parseSetting(item, entry.draft[key] ?? '') : null}
+            {const key = $derived(item.option_key)}
+            {const entry = $derived(workspace.entries[item.namespace])}
+            {const control = $derived(settingControl(item))}
+            {const inputId = $derived(`setting-${encodeURIComponent(item.namespace)}:${encodeURIComponent(key)}`)}
+            {const disabled = $derived(!workspace.canWrite || workspace.saving || entry.needsReload)}
+            {const parsed = $derived(entry.status === 'ready' ? parseSetting(item, entry.draft[key] ?? '') : null)}
             <div class="setting-row">
               <div class="setting-copy"><h3>{item.title}</h3><p>{item.description}</p><code>{item.namespace}::{key}</code></div>
-              <div class="setting-editor" class:json-editor={control === 'json'} aria-busy={entry.status === 'loading' || entry.status === 'queued'}>
+              <div class={['setting-editor', { 'json-editor': control === 'json' }]} aria-busy={entry.status === 'loading' || entry.status === 'queued'}>
                 {#if entry.status === 'failed'}
                   <div class="editor-placeholder"><p>{$t('serverSettings.notLoaded')}</p></div>
                 {:else if entry.status !== 'ready'}
                   <div class="editor-placeholder" aria-label={$t('common.loading')}>
-                    <span class="skeleton" class:skeleton-switch={control === 'boolean'} aria-hidden="true"></span>
+                    <span class={['skeleton', { 'skeleton-switch': control === 'boolean' }]} aria-hidden="true"></span>
                     <span class="skeleton skeleton-reset" aria-hidden="true"></span>
                   </div>
                 {:else}
@@ -242,7 +242,7 @@
         </div>
       {/if}
     </div>
-    <footer use:registerSaveBar>
+    <footer {@attach registerSaveBar}>
       <div><p>{workspace.dirtyCount ? $t('serverSettings.pendingCount', { values: { count: workspace.dirtyCount } }) : $t('serverSettings.upToDate')}</p>
         <small>{$t('serverSettings.saveAllHint')}</small>
         {#if !workspace.discovering && (workspace.reading || workspace.failedNamespaces.length)}<small>{$t('serverSettings.incompleteLoading', { values: { count: workspace.namespaces.length - workspace.loadedCount } })}</small>{/if}

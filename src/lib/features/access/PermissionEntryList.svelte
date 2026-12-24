@@ -207,10 +207,7 @@
       <ul class="entry-list" aria-label={$t('manage.directPermissionRules')}>
         {#each visibleRows as row (row.key)}
           <li
-            class="entry-row"
-            class:selected={selectedKey === row.key}
-            class:deleted={row.change === 'deleted'}
-            class:invalid={!row.valid && row.change !== 'deleted'}
+            class={['entry-row', { selected: selectedKey === row.key, deleted: row.change === 'deleted', invalid: !row.valid && row.change !== 'deleted' }]}
           >
             <button data-fluent-owner="lib-components-permission-entry-list"
               id={`permission-entry-select-${row.key}`}
@@ -224,7 +221,7 @@
             >
               <span class="entry-title-line">
                 <strong>{row.entry.permission || $t('manage.unnamedPermissionEntry')}</strong>
-                <span class:grant={row.entry.granted} class:revoke={!row.entry.granted} class="effect-chip">
+                <span class={['effect-chip', { grant: row.entry.granted, revoke: !row.entry.granted }]}>
                   {row.entry.granted ? $t('manage.permissionGrant') : $t('manage.permissionRevoke')}
                 </span>
               </span>

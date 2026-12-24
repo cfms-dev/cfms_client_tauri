@@ -357,7 +357,7 @@
       </div>
 
       {#snippet identityBrowseAction(target: IdentityFieldTarget)}
-        {@const actionLabel = $t(IDENTITY_PICKER_META[target].titleKey)}
+        {const actionLabel = $derived($t(IDENTITY_PICKER_META[target].titleKey))}
         <FluentButton
           type="button"
           appearance="subtle"

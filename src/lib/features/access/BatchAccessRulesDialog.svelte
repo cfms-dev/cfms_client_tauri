@@ -707,7 +707,7 @@
                     <Icon name={activeTarget.objectType === 'directory' ? 'folder' : 'document'} size={14} />
                     <span class="batch-run-active-name">{activeTarget.name}</span>
                     {#if activeTarget.path || activeTarget.objectId}
-                      <span class="batch-run-active-path" class:batch-run-mono={!activeTarget.path}>{activeTarget.path ?? activeTarget.objectId}</span>
+                      <span class={['batch-run-active-path', { 'batch-run-mono': !activeTarget.path }]}>{activeTarget.path ?? activeTarget.objectId}</span>
                     {/if}
                   </p>
                 {/if}
@@ -724,8 +724,7 @@
 
           {#if snapshot.started || busy || preparing}
             <div
-              class="batch-run-progress batch-run-progress--{runTone}"
-              class:batch-run-progress--indeterminate={(busy || preparing) && !snapshot.started}
+              class={[`batch-run-progress batch-run-progress--${runTone}`, { 'batch-run-progress--indeterminate': (busy || preparing) && !snapshot.started }]}
               role="progressbar"
               aria-label={statusText}
               aria-valuemin={0}
@@ -790,8 +789,7 @@
               <button
                 type="button"
                 data-focus-ring="delegated"
-                class="batch-filter-pill batch-filter-pill--{option.key}"
-                class:is-active={filter === option.key}
+                class={[`batch-filter-pill batch-filter-pill--${option.key}`, { 'is-active': filter === option.key }]}
                 aria-pressed={filter === option.key}
                 onclick={() => { filter = option.key; }}
               >
@@ -817,18 +815,18 @@
           {:else}
             <VirtualList items={filteredResults} keyOf={(item) => batchRulesTargetKey(item.target)} estimateSize={76} resetKey={filter} viewportClass="batch-rules-results">
               {#snippet children(item)}
-                {@const tone = rowStatusTone(item)}
+                {const tone = $derived(rowStatusTone(item))}
                 <div class="batch-rules-result">
                   <div class="batch-result-icon" aria-hidden="true">
                     <Icon name={item.target.objectType === 'directory' ? 'folder' : 'document'} size={18} />
                   </div>
                   <div class="batch-rules-result-copy">
                     <strong class="batch-result-name" title={item.target.name}>{item.target.name}</strong>
-                    <p class="batch-result-path" class:batch-run-mono={!item.target.path} title={item.target.path ?? item.target.objectId}>
+                    <p class={['batch-result-path', { 'batch-run-mono': !item.target.path }]} title={item.target.path ?? item.target.objectId}>
                       {item.target.path ?? item.target.objectId}
                     </p>
                     {#if item.problem}
-                      <div class="batch-result-problem" class:batch-result-problem--warning={item.status === 'unconfirmed'}>
+                      <div class={['batch-result-problem', { 'batch-result-problem--warning': item.status === 'unconfirmed' }]}>
                         <span class="cfms-icon-text__icon">
                           <Icon name={item.status === 'unconfirmed' ? 'warning' : 'errorCircle'} size={14} />
                         </span>

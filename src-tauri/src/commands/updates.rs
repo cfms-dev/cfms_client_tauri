@@ -735,7 +735,7 @@ pub(super) fn update_http_client_builder() -> reqwest::ClientBuilder {
         // layer; this is also the behavior the updater had with reqwest 0.12.
         let mut root_store = rustls::RootCertStore::empty();
         root_store.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-        let tls = rustls::ClientConfig::builder()
+        let tls = cfms_transport::tls::client_config_builder()
             .with_root_certificates(root_store)
             .with_no_client_auth();
         return reqwest::Client::builder().tls_backend_preconfigured(tls);

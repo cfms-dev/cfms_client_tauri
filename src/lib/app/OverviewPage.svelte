@@ -654,8 +654,7 @@
   />
 {:else}
 <div
-  class="workspace-page home-overview"
-  class:home-overview--preview={previewActive}
+  class={['workspace-page home-overview', { 'home-overview--preview': previewActive }]}
   bind:this={overviewElement}
 >
   <div class="home-stage" bind:this={stageElement}>
@@ -664,8 +663,7 @@
 
       <div class="home-search-anchor">
         <div
-          class="home-search-card cfms-field-surface"
-          class:home-search-card--expanded={previewActive || !!jumpResult}
+          class={['home-search-card cfms-field-surface', { 'home-search-card--expanded': previewActive || !!jumpResult }]}
           data-search-box
           onfocusin={handleSearchBoxFocusIn}
           onfocusout={handleSearchBoxFocusOut}
@@ -750,9 +748,7 @@
     </section>
 
     <div
-      class="home-panels"
-      class:home-panels--hidden={previewActive}
-      class:home-panels--collapsed={panelsCollapsed}
+      class={['home-panels', { 'home-panels--hidden': previewActive, 'home-panels--collapsed': panelsCollapsed }]}
       style:--home-panels-exit-top={panelsExitTop !== null ? `${panelsExitTop}px` : undefined}
       bind:this={panelsElement}
       aria-hidden={previewActive ? 'true' : undefined}

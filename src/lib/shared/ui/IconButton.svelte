@@ -8,7 +8,7 @@
   }
   let { icon, label, active = false, disabled = false, tone = 'default', size = 20, class: className = '', onclick }: Props = $props();
 </script>
-<span class="cfms-icon-button" class:cfms-icon-button--danger={tone === 'danger'}>
+<span class={['cfms-icon-button', { 'cfms-icon-button--danger': tone === 'danger' }]}>
   <FluentButton appearance={active ? 'outline' : 'subtle'} iconOnly {disabled} {onclick}
     aria-label={label} title={label} aria-pressed={active ? 'true' : undefined} class={className}>
     <Icon name={icon} {size} filled={active} />

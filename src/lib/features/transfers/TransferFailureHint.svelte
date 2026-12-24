@@ -109,7 +109,7 @@
 
 {#if open}
   <div
-    use:portal
+    {@attach portal}
     bind:this={tooltip}
     id={tooltipId}
     role="tooltip"

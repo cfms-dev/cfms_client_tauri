@@ -163,7 +163,7 @@ async fn http_connect(
     if secure_proxy {
         let mut root_store = rustls::RootCertStore::empty();
         root_store.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-        let tls_config = rustls::ClientConfig::builder()
+        let tls_config = crate::tls::client_config_builder()
             .with_root_certificates(root_store)
             .with_no_client_auth();
         let connector = tokio_rustls::TlsConnector::from(Arc::new(tls_config));

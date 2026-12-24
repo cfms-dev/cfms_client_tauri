@@ -150,7 +150,7 @@
 </script>
 
 {#snippet batchStatusSnippet()}
-  <span class="batch-state" class:batch-errors={summary.failed > 0 && summary.running === 0 && summary.waiting === 0 && summary.paused === 0}>
+  <span class={['batch-state', { 'batch-errors': summary.failed > 0 && summary.running === 0 && summary.waiting === 0 && summary.paused === 0 }]}>
     {statusText}
   </span>
 {/snippet}

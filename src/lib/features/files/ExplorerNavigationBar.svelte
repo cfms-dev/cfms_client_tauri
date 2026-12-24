@@ -18,7 +18,7 @@
   let { address, search, canGoBack, canGoForward, canGoToParent, busy, onBack, onForward, onParent, onRefresh }: Props = $props();
 </script>
 
-<div class="explorer-navigation-bar" class:explorer-navigation-bar--without-search={!search}>
+<div class={['explorer-navigation-bar', { 'explorer-navigation-bar--without-search': !search }]}>
   <IconButton icon="arrowLeft" label={$t('files.goBack')} disabled={!canGoBack || busy} onclick={onBack} />
   <IconButton icon="arrowRight" label={$t('files.goForward')} disabled={!canGoForward || busy} onclick={onForward} />
   <IconButton icon="arrowUp" label={$t('files.parentDirectory')} disabled={!canGoToParent || busy} onclick={onParent} />

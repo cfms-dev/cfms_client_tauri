@@ -78,21 +78,19 @@
   {:else}
     <div class="blueprint-record-list grid gap-1.5 px-4 pb-3 pt-3">
       {#each records as item, index (recordKey(item))}
-        {@const unavailable = isUnavailable(item)}
-        {@const opening = openingId === recordKey(item)}
+        {const unavailable = $derived(isUnavailable(item))}
+        {const opening = $derived(openingId === recordKey(item))}
         <div
           class="blueprint-record-shell grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1"
           in:flyScale={staggeredList(index, { y: 8, duration: 260, step: 28 })}
         >
           <button
             type="button"
-            class="blueprint-record-row grid w-full items-center gap-3 px-3 py-2.5 text-left transition disabled:cursor-not-allowed"
-            class:blueprint-record-row--unavailable={unavailable}
-            class:blueprint-record-row--with-indicator={showOpenIndicator || opening}
+            class={['blueprint-record-row grid w-full items-center gap-3 px-3 py-2.5 text-left transition disabled:cursor-not-allowed', { 'blueprint-record-row--unavailable': unavailable, 'blueprint-record-row--with-indicator': showOpenIndicator || opening }]}
             disabled={opening || unavailable}
             onclick={() => onOpen(item)}
           >
-            <span class:home-record-accent={item.type === 'directory'} class:text-md3-on-surface-variant={item.type !== 'directory'}>
+            <span class={{ 'home-record-accent': item.type === 'directory', 'text-md3-on-surface-variant': item.type !== 'directory' }}>
               <Icon name={item.type === 'directory' ? 'folder' : 'document'} size="22px" />
             </span>
             <span class="min-w-0">

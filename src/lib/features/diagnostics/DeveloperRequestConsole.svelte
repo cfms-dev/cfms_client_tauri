@@ -273,8 +273,7 @@ import { createCopyFeedback } from '#lib/shared/ui/copy-feedback.svelte.ts';
               {#each history as entry (entry.id)}
                 <button data-fluent-owner="lib-components-developer-request-console"
                   type="button"
-                  class="history-entry"
-                  class:selected={entry.id === selectedId}
+                  class={['history-entry', { selected: entry.id === selectedId }]}
                   aria-current={entry.id === selectedId ? 'true' : undefined}
                   onclick={() => selectHistoryEntry(entry)}
                 >
@@ -406,8 +405,7 @@ import { createCopyFeedback } from '#lib/shared/ui/copy-feedback.svelte.ts';
                   <span>{selectedEntry.response ? selectedEntry.response.message : $t('developerConsole.transportFailure')}</span>
                 </div>
                 <textarea
-                  class="cfms-native-field response-output allow-native-context-menu"
-                  class:error-result={selectedEntry.status === 'error'}
+                  class={['cfms-native-field response-output allow-native-context-menu', { 'error-result': selectedEntry.status === 'error' }]}
                   readonly
                   wrap={selectedEntry.status === 'error' ? 'soft' : 'off'}
                   aria-label={$t('developerConsole.responseContent')}

@@ -134,13 +134,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <div
-  class="transfer-group"
-  class:deleting
-  class:deleted
-  class:muted={muted || deleted}
-  class:selected
-  class:selection-active={selectionActive}
-  class:expanded
+  class={['transfer-group', { deleting, deleted, muted: muted || deleted, selected, 'selection-active': selectionActive, expanded }]}
   aria-busy={disabled}
   onclick={handleRowClick}
   onpointerdown={handlePointerDown}
@@ -235,7 +229,7 @@
         aria-label={disclosureLabel}
         title={disclosureLabel}
       >
-        <span class="group-chevron" class:expanded><Icon name="chevronDown" size="16px" /></span>
+        <span class={['group-chevron', { expanded }]}><Icon name="chevronDown" size="16px" /></span>
       </button>
     </div>
   </div>

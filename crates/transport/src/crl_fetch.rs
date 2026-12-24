@@ -130,7 +130,7 @@ pub(super) async fn fetch(
     if url.scheme() == "https" {
         let mut download_roots = (*roots).clone();
         download_roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-        let config = rustls::ClientConfig::builder()
+        let config = crate::tls::client_config_builder()
             .with_root_certificates(download_roots)
             .with_no_client_auth();
         let name = ServerName::try_from(host.clone()).map_err(|_| "unsupported_url")?;

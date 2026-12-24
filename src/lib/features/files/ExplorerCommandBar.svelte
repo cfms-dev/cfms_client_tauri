@@ -89,9 +89,7 @@
 
 <div
   bind:this={commandBarElement}
-  class={`explorer-command-bar ${className}`}
-  class:explorer-command-bar--labels-collapsed={labelsCollapsed}
-  class:explorer-command-bar--scrollable={scrollableOverflow}
+  class={[`explorer-command-bar ${className}`, { 'explorer-command-bar--labels-collapsed': labelsCollapsed, 'explorer-command-bar--scrollable': scrollableOverflow }]}
   role="toolbar"
   tabindex="-1"
   aria-label={ariaLabel}
@@ -119,7 +117,7 @@
       onclick={() => action.run()}
     >
       <Icon name={action.icon} size="18px" />
-      <span class:sr-only={action.compact || labelsCollapsed}>{action.label}</span>
+      <span class={{ 'sr-only': action.compact || labelsCollapsed }}>{action.label}</span>
     </FluentButton>
   {/each}
 </div>
@@ -130,8 +128,7 @@
       <span class="explorer-command-divider" aria-hidden="true"></span>
     {/if}
     <span
-      class="explorer-command-button explorer-command-measure-button"
-      class:explorer-command-button--compact={action.compact}
+      class={['explorer-command-button explorer-command-measure-button', { 'explorer-command-button--compact': action.compact }]}
     >
       <Icon name={action.icon} size="18px" />
       {#if !action.compact}<span>{action.label}</span>{/if}

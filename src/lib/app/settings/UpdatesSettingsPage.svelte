@@ -167,9 +167,7 @@
       </div>
 
       <div
-        class="settings-callout"
-        class:settings-callout--success={!automaticChecksPaused}
-        class:settings-callout--warning={automaticChecksPaused}
+        class={['settings-callout', { 'settings-callout--success': !automaticChecksPaused, 'settings-callout--warning': automaticChecksPaused }]}
         aria-live="polite"
         aria-busy={loading || autoSave.saving}
       >

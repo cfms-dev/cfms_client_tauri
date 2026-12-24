@@ -25,7 +25,7 @@
 
   function releasePress() { pressed = false; }
 </script>
-<label class="cfms-choice-target" for={controlId}><fluent-switch bind:this={element} id={controlId} role="switch" use:disabledAttribute={disabled} aria-label={ariaLabel}
+<label class="cfms-choice-target" for={controlId}><fluent-switch bind:this={element} id={controlId} role="switch" {@attach disabledAttribute(disabled)} aria-label={ariaLabel}
   tabindex={disabled ? -1 : 0}
   aria-checked={checked} aria-disabled={disabled || undefined} data-focus-ring="fluent"
   class="cfms-switch {className}"

@@ -152,17 +152,10 @@
   }
 
   function measureVirtualRow(node: HTMLDivElement) {
-    if (virtualized) {
+    if (!virtualized) return;
+    untrack(() => {
       $rowVirtualizer.measureElement(node);
-    }
-
-    return {
-      update() {
-        if (virtualized) {
-          $rowVirtualizer.measureElement(node);
-        }
-      },
-    };
+    });
   }
 
   function syncKeyboardTabStops() {
@@ -230,7 +223,7 @@
         role="listitem"
         data-index={row.index}
         style={rowStyle(row.virtualItem)}
-        use:measureVirtualRow
+        {@attach measureVirtualRow}
       >
         {@render children(row.item, row.index, row.virtualItem)}
       </div>

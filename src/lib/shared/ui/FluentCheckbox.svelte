@@ -11,7 +11,7 @@
   let element: Checkbox | undefined = $state();
   $effect(() => { if (element) { element.checked = checked; element.indeterminate = indeterminate; } });
 </script>
-<label class="cfms-choice-target" for={controlId}><fluent-checkbox bind:this={element} id={controlId} role="checkbox" use:disabledAttribute={disabled} aria-label={ariaLabel}
+<label class="cfms-choice-target" for={controlId}><fluent-checkbox bind:this={element} id={controlId} role="checkbox" {@attach disabledAttribute(disabled)} aria-label={ariaLabel}
   aria-checked={indeterminate ? 'mixed' : checked} aria-disabled={disabled || undefined} data-focus-ring="fluent"
   size="large" class="cfms-checkbox {className}"
   onchange={() => { if (element && !disabled) { checked = element.checked; onChange?.(checked); } }}

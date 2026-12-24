@@ -1,5 +1,7 @@
+import type { Attachment } from 'svelte/attachments';
+
 /** Keep viewport overlays outside scrolling, material and animated ancestors. */
-export function portal(node: HTMLElement) {
+export const portal: Attachment<HTMLElement> = (node) => {
   document.body.appendChild(node);
-  return { destroy() { node.remove(); } };
-}
+  return () => { node.remove(); };
+};

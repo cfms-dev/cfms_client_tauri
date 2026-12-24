@@ -14,7 +14,7 @@
   const renderedContent = $derived(renderMarkdown(content));
 </script>
 
-<div class="markdown-view" class:compact class:serif={font === 'serif'}>
+<div class={['markdown-view', { compact, serif: font === 'serif' }]}>
   {@html renderedContent}
 </div>
 

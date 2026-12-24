@@ -391,7 +391,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
           </span>
           <span
             bind:this={helpTooltip}
-            use:portal
+            {@attach portal}
             id="schedule-create-unavailable"
             class="create-unavailable-tooltip cfms-acrylic-surface"
             role="tooltip"
@@ -415,7 +415,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
       <div><h2>{$t('schedules.unavailableTitle')}</h2><p>{$t('schedules.unavailableDescription')}</p></div>
     </section>
   {:else}
-    <div class="schedule-workspace" class:has-inspector={editorMode !== null || selected !== null}>
+    <div class={['schedule-workspace', { 'has-inspector': editorMode !== null || selected !== null }]}>
       <section class="ledger" aria-label={$t('schedules.listLabel')}>
         <div class="command-bar">
           <div class="search-field cfms-input-composite cfms-field-surface">
@@ -478,9 +478,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
           <div class="schedule-list">
             {#each filteredSchedules as schedule (schedule.id)}
               <div
-                class="schedule-row"
-                class:selected={selected?.id === schedule.id}
-                class:unavailable={!schedule.task_available}
+                class={['schedule-row', { selected: selected?.id === schedule.id, unavailable: !schedule.task_available }]}
               >
                 <button data-fluent-owner="routes-home-schedules-page" type="button" class="row-main" disabled={editorMode !== null} onclick={() => inspect(schedule)}>
                   <span class="task-cell">

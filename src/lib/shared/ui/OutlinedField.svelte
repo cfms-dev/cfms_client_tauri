@@ -13,12 +13,12 @@
   let { inputId, label, error = false, disabled = false, controlSize = 'medium', labelContent, end, children }: Props = $props();
 </script>
 
-<div class="cfms-field" data-control-size={controlSize} class:cfms-field--error={error} class:cfms-field--disabled={disabled}>
+<div class={['cfms-field', { 'cfms-field--error': error, 'cfms-field--disabled': disabled }]} data-control-size={controlSize}>
   <label class="cfms-field__label" for={inputId} title={label}>
     {#if labelContent}{@render labelContent()}{:else}{label}{/if}
   </label>
   <div class="cfms-field__content cfms-field-surface">
-    <div class="cfms-field__input" class:cfms-field__input--with-end={Boolean(end)}>{@render children()}</div>
+    <div class={['cfms-field__input', { 'cfms-field__input--with-end': Boolean(end) }]}>{@render children()}</div>
     {#if end}<span class="cfms-field__end">{@render end()}</span>{/if}
   </div>
   <!-- The decorative legend cuts a real notch without painting over translucent surfaces. -->

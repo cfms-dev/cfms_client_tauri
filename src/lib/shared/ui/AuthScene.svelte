@@ -9,10 +9,7 @@
 </script>
 
 <div
-  class="auth-scene workspace-palette"
-  class:auth-scene--login={view === 'login'}
-  class:auth-scene--animated={animate}
-  class:auth-scene--return={view === 'connect' && animate}
+  class={['auth-scene workspace-palette', { 'auth-scene--login': view === 'login', 'auth-scene--animated': animate, 'auth-scene--return': view === 'connect' && animate }]}
 >
   <!-- These siblings must stay outside the scrolling form. Only the opaque
        cover moves or fades; clipping/fading a backdrop ancestor changes its sampling. -->

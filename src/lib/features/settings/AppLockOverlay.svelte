@@ -247,7 +247,7 @@
         </div>
 
         {#if hasSecondaryUnlocks}
-          <div class:app-lock-auth-actions={true} class:app-lock-auth-actions--compact={compactSecondaryUnlocks}>
+          <div class={['app-lock-auth-actions', { 'app-lock-auth-actions--compact': compactSecondaryUnlocks }]}>
             {#if appLockStore.hasBiometric}
               <FluentButton data-fluent-owner="lib-components-app-lock-overlay"
                 type="button"

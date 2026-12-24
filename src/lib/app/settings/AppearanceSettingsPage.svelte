@@ -180,15 +180,14 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
         onkeydown={handlePreferenceKeydown}
       >
         {#each colorSchemeOptions as option}
-          {@const selected = colorScheme === option.value}
+          {const selected = $derived(colorScheme === option.value)}
           <button
             data-radio-item
             type="button"
             role="radio"
             aria-checked={selected}
             tabindex={selected ? 0 : -1}
-            class:scheme-card--selected={selected}
-            class="scheme-card"
+            class={['scheme-card', { 'scheme-card--selected': selected }]}
             disabled={loading}
             onclick={() => selectColorScheme(option.value)}
           >

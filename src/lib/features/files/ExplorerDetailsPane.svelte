@@ -129,8 +129,7 @@
 {#if open}
   <aside
     bind:this={paneElement}
-    class="explorer-details-pane cfms-content-surface"
-    class:is-resizing={resizeSession !== null}
+    class={['explorer-details-pane cfms-content-surface', { 'is-resizing': resizeSession !== null }]}
     aria-label={model?.title ?? emptyTitle}
     data-keyboard-region="details"
     tabindex="-1"

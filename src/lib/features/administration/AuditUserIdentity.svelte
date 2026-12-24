@@ -249,7 +249,7 @@
 
 {#if open}
   <div
-    use:portal
+    {@attach portal}
     bind:this={panel}
     id={panelId}
     role="dialog"

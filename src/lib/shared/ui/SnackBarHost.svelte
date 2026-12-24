@@ -168,11 +168,11 @@ import { notificationStore, type NotificationEntry } from "#lib/shared/notificat
   }
 </script>
 
-<div bind:this={hostEl} use:portal class="snackbar-host" style:--snackbar-bottom-inset={`${chromeStore.snackbarBottomInset}px`}>
+<div bind:this={hostEl} {@attach portal} class="snackbar-host" style:--snackbar-bottom-inset={`${chromeStore.snackbarBottomInset}px`}>
   {#each stackEntries as item (item.key)}
     <div class="snackbar-slot" animate:snackbarReflow>
       {#if item.kind === 'progress'}
-        {@const entry = item.entry}
+        {const entry = $derived(item.entry)}
         <div class="snackbar snackbar-progress" role="status" aria-atomic="true"
           in:snackbarMotion|global out:snackbarMotion|global>
           {#if !hasTotal(entry)}
@@ -189,7 +189,7 @@ import { notificationStore, type NotificationEntry } from "#lib/shared/notificat
           </div>
         </div>
       {:else}
-        {@const entry = item.entry}
+        {const entry = $derived(item.entry)}
         <div class="snackbar snackbar-{entry.type}" role={entry.type === 'error' ? 'alert' : 'status'} aria-atomic="true"
           onmouseenter={() => setPaused(entry.id, 'hovered', true)}
           onmouseleave={() => setPaused(entry.id, 'hovered', false)}

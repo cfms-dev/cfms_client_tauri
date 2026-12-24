@@ -192,12 +192,10 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
         <h2 id={`settings-group-${group.id}`} class="settings-group__title">{$t(group.labelKey)}</h2>
         <ul class="settings-group__entries">
           {#each group.entries as entry (entry.href)}
-            {@const status = entryStatuses[entry.href]}
+            {const status = $derived(entryStatuses[entry.href])}
             <li>
               <button
-                class="settings-entry"
-                class:settings-entry--has-status={!!status}
-                class:settings-entry--danger={entry.tone === 'danger'}
+                class={['settings-entry', { 'settings-entry--has-status': !!status, 'settings-entry--danger': entry.tone === 'danger' }]}
                 type="button"
                 onclick={() => goto(entry.href)}
               >

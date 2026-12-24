@@ -751,24 +751,18 @@
   }
 </script>
 
-<div class="cfms-modal-root" use:portal>
+<div class="cfms-modal-root" {@attach portal}>
 {#if open}
   <div
     bind:this={backdropElement}
-    class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
-    class:modal-drag-enabled={dragAvailable}
-    class:modal-dragging={dragSession?.active}
-    class:modal-resizing={resizeSession !== null}
-    class:modal-maximized={maximized}
+    class={['modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4', { 'modal-drag-enabled': dragAvailable, 'modal-dragging': dragSession?.active, 'modal-resizing': resizeSession !== null, 'modal-maximized': maximized }]}
     role="presentation"
     onclick={handleBackdropClick}
   >
     <div class="modal-scrim" aria-hidden="true" transition:fade|global={{ duration: isReducedMotionEnabled() ? 0 : 140 }}></div>
     <div
       bind:this={positionerElement}
-      class={`modal-positioner relative w-full ${maxWidth}`}
-      class:modal-positioner--maximized={maximized}
-      class:modal-positioner--sized={!maximized && explicitHeight !== null}
+      class={[`modal-positioner relative w-full ${maxWidth}`, { 'modal-positioner--maximized': maximized, 'modal-positioner--sized': !maximized && explicitHeight !== null }]}
       style:translate={maximized ? '0px 0px' : `${offsetX}px ${offsetY}px`}
       style:width={!maximized && explicitWidth !== null ? `${explicitWidth}px` : undefined}
       style:height={!maximized && explicitHeight !== null ? `${explicitHeight}px` : undefined}
@@ -776,9 +770,7 @@
     >
       <div
         bind:this={panelElement}
-        class="modal-panel cfms-acrylic-surface relative flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden"
-        class:modal-panel--maximized={maximized}
-        class:modal-panel--sized={!maximized && explicitHeight !== null}
+        class={['modal-panel cfms-acrylic-surface relative flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden', { 'modal-panel--maximized': maximized, 'modal-panel--sized': !maximized && explicitHeight !== null }]}
         role="dialog"
         aria-modal="true"
         aria-label={title}

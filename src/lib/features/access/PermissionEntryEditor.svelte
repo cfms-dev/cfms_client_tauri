@@ -119,7 +119,7 @@
         </header>
 
         <div class="editor-form" aria-live="polite">
-          <div class="field-group" class:field-error={validation?.permission !== null}>
+          <div class={['field-group', { 'field-error': validation?.permission !== null }]}>
             <span class="field-description">{$t('manage.permissionNameHelp')}</span>
             <OutlinedField inputId="permission-entry-name" label={$t('manage.permissionName')} {disabled}>
               <input class="cfms-native-field" data-focus-ring="delegated"
@@ -177,7 +177,7 @@
             </div>
           </fieldset>
 
-          <fieldset class="field-group" class:field-error={validation?.startTime !== null}>
+          <fieldset class={['field-group', { 'field-error': validation?.startTime !== null }]}>
             <legend class="field-label">{$t('manage.permissionStartsAt')}</legend>
             <span class="field-description">{$t('manage.permissionStartModeHelp')}</span>
             <div class="segmented-control">
@@ -229,7 +229,7 @@
             {/if}
           </fieldset>
 
-          <fieldset class="field-group" class:field-error={validation?.endTime !== null}>
+          <fieldset class={['field-group', { 'field-error': validation?.endTime !== null }]}>
             <legend class="field-label">{$t('manage.permissionValidity')}</legend>
             <span class="field-description">{$t('manage.permissionEndModeHelp')}</span>
             <div class="expiry-switch-row">

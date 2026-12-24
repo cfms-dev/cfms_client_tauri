@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { onDestroy } from 'svelte';
+  import { onDestroy, untrack } from 'svelte';
+  import type { Attachment } from 'svelte/attachments';
   import { _ as t } from 'svelte-i18n';
   import type { ParentDirectoryResolution } from '#lib/features/files/search-parent-directory-resolver.svelte.ts';
   import { isReducedMotionEnabled } from '#lib/shared/appearance.ts';
@@ -109,17 +110,8 @@
 
   onDestroy(clearRevealTimer);
 
-  function trackVisibility(node: HTMLElement, observedId: string) {
-    let cleanup = registerVisibility?.(node, observedId);
-    return {
-      update(nextId: string) {
-        cleanup?.();
-        cleanup = registerVisibility?.(node, nextId);
-      },
-      destroy() {
-        cleanup?.();
-      },
-    };
+  function trackVisibility(observedId: string): Attachment<HTMLElement> {
+    return (node) => untrack(() => registerVisibility?.(node, observedId));
   }
 
   function handleClick() {
@@ -133,14 +125,12 @@
 </script>
 
 <div
-  class="search-group-header-wrap"
-  class:search-group-header-wrap--spaced={!firstGroup}
-  use:trackVisibility={parentId}
+  class={['search-group-header-wrap', { 'search-group-header-wrap--spaced': !firstGroup }]}
+  {@attach trackVisibility(parentId)}
 >
   <button
     type="button"
-    class="search-group-header"
-    class:search-group-header--inaccessible={isInaccessible}
+    class={['search-group-header', { 'search-group-header--inaccessible': isInaccessible }]}
     data-search-group-header={parentId}
     data-search-group-state={stateAttr}
     aria-disabled={isInaccessible ? 'true' : undefined}
@@ -171,8 +161,7 @@
       </span>
     {:else}
       <span
-        class="search-group-text"
-        class:search-group-text--inaccessible={isInaccessible}
+        class={['search-group-text', { 'search-group-text--inaccessible': isInaccessible }]}
         data-search-group-label
       >
         {inaccessibleName ?? parentId}

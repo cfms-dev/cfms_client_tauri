@@ -150,7 +150,7 @@
   </div>
 
   {#if document.rules.length === 0}
-    <div class="empty-policy" class:empty-policy--warn={!document.inherit} transition:inlineNotice>
+    <div class={['empty-policy', { 'empty-policy--warn': !document.inherit }]} transition:inlineNotice>
       <Icon name={document.inherit ? 'info' : 'warning'} size="24px" />
       <div class="empty-copy">
         <h4>

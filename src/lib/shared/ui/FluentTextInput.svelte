@@ -75,15 +75,15 @@
       if (event.defaultPrevented) event.stopImmediatePropagation();
     };
     node.addEventListener('keydown', handle, true);
-    return { destroy() { node.removeEventListener('keydown', handle, true); message.remove(); } };
+    return () => { node.removeEventListener('keydown', handle, true); message.remove(); };
   }
 </script>
 
 <OutlinedField inputId={id} {label} error={invalid} {disabled} {controlSize} end={fieldEnd}>
   <fluent-text-input
     bind:this={element}
-    use:forwardKeydown
-    use:disabledAttribute={disabled}
+    {@attach forwardKeydown}
+    {@attach disabledAttribute(disabled)}
     {id} {name} {type} {disabled} {autocomplete} {placeholder}
     spellcheck="false"
     aria-label={label}

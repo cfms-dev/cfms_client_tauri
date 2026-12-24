@@ -113,13 +113,11 @@
 </script>
 
 {#snippet keyOption(key: ManagedAuthKeySummary, isRescue: boolean)}
-  {@const isSelected = selection?.source === 'managed' && selection?.keyId === key.keyId}
-  {@const trustLabel = $t(key.hardwareBacked ? 'publicKey.hardwareBackedBadge' : 'publicKey.deviceStoredBadge')}
+  {const isSelected = $derived(selection?.source === 'managed' && selection?.keyId === key.keyId)}
+  {const trustLabel = $derived($t(key.hardwareBacked ? 'publicKey.hardwareBackedBadge' : 'publicKey.deviceStoredBadge'))}
   <button
     type="button"
-    class="key-picker"
-    class:selected={isSelected}
-    class:invalid={invalid && !selection}
+    class={['key-picker', { selected: isSelected, invalid: invalid && !selection }]}
     aria-pressed={isSelected}
     disabled={disabled || choosing || Boolean(choosingManagedId)}
     onclick={() => chooseManaged(key.keyId)}
@@ -131,8 +129,7 @@
       <span class="key-picker-title-row">
         <strong>{key.label || key.algorithm}</strong>
         <span
-          class="key-trust-badge"
-          class:key-trust-badge--hardware={key.hardwareBacked}
+          class={['key-trust-badge', { 'key-trust-badge--hardware': key.hardwareBacked }]}
           title={trustLabel}
           data-trust-tier={key.hardwareBacked ? 'hardware' : 'device'}
         >
@@ -178,10 +175,7 @@
   {/if}
   <button
     type="button"
-    class="key-picker"
-    class:key-picker--secondary={visibleBoundKeys.length > 0 && !externalSelected}
-    class:selected={externalSelected}
-    class:invalid={invalid && !selection}
+    class={['key-picker', { 'key-picker--secondary': visibleBoundKeys.length > 0 && !externalSelected, selected: externalSelected, invalid: invalid && !selection }]}
     onclick={choose}
     disabled={disabled || choosing || Boolean(choosingManagedId)}
     aria-describedby={`${id}-help${describedBy ? ` ${describedBy}` : ''}`}

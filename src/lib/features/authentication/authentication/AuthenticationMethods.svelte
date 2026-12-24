@@ -101,14 +101,14 @@
     <div class="auth-method-heading"><Icon name="key" size="22px" /><div class="auth-grow"><h2 id="auth-keys-heading">{$t('authentication.publickey')}</h2><p>{$t('authManagement.publickeyHelp')}</p></div><DialogActionButton disabled={!writable} onclick={() => { adding = !adding; }} aria-expanded={adding}>{$t(adding ? 'authManagement.cancelAddKey' : 'authManagement.addKey')}</DialogActionButton></div>
     <ul class="auth-key-list">
       {#each inventory.credentials.filter((c) => c.method === 'publickey') as credential (credential.credential_id)}
-        {@const localKey = findManagedKey(credential)}
+        {const localKey = $derived(findManagedKey(credential))}
         <li>
           <div class="auth-row">
             <div class="auth-grow">
               <div class="auth-key-title-row">
                 <strong>{credentialName(credential, $t('authentication.publickey'))}</strong>
                 {#if localKey}
-                  <span class="auth-managed-badge" class:auth-managed-badge--hardware={localKey.hardwareBacked}>
+                  <span class={['auth-managed-badge', { 'auth-managed-badge--hardware': localKey.hardwareBacked }]}>
                     <Icon name={localKey.hardwareBacked ? 'vault' : 'lockClosedKey'} size="14px" />
                     <span>{$t(localKey.hardwareBacked ? 'authManagement.managedHardwareKeyBadge' : 'authManagement.managedDeviceKeyBadge')}</span>
                   </span>

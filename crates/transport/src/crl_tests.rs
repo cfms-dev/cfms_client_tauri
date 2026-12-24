@@ -274,7 +274,9 @@ async fn tls_revocation_gate_precedes_websocket_upgrade() {
     let ca = Authority::new("CA");
     let http = HttpFixture::new(ca.crl(true, 1, -60, 3600).der().as_ref().to_vec()).await;
     let (cert, key) = ca.leaf(vec![http.url.clone()]);
-    let server = rustls::ServerConfig::builder()
+    let server = rustls::ServerConfig::builder_with_provider(crate::tls::crypto_provider())
+        .with_safe_default_protocol_versions()
+        .unwrap()
         .with_no_client_auth()
         .with_single_cert(
             vec![cert],
@@ -413,10 +415,13 @@ async fn long_lived_connections_close_on_refresh_with_and_without_mtls() {
         let ca = Authority::new("CA");
         let http = HttpFixture::new(ca.crl(false, 1, -60, 3600).der().as_ref().to_vec()).await;
         let (cert, key) = ca.leaf(vec![http.url.clone()]);
-        let builder = rustls::ServerConfig::builder();
+        let provider = crate::tls::crypto_provider();
+        let builder = rustls::ServerConfig::builder_with_provider(Arc::clone(&provider))
+            .with_safe_default_protocol_versions()
+            .unwrap();
         let builder = if mutual {
             builder.with_client_cert_verifier(
-                rustls::server::WebPkiClientVerifier::builder(ca.roots())
+                rustls::server::WebPkiClientVerifier::builder_with_provider(ca.roots(), provider)
                     .build()
                     .unwrap(),
             )

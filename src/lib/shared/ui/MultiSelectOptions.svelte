@@ -94,8 +94,7 @@
         {#each filteredOptions as action (action)}
           <button data-fluent-owner="shared-multi-select-filter"
             type="button"
-            class="filter-option"
-            class:filter-option--selected={selectedOptions.includes(action)}
+            class={['filter-option', { 'filter-option--selected': selectedOptions.includes(action) }]}
             role="option"
             aria-selected={selectedOptions.includes(action)}
             onclick={() => onToggle(action)}

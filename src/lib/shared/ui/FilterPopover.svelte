@@ -103,15 +103,15 @@
 
 <div class="multi-select-filter" bind:this={rootElement}>
   <button data-fluent-owner="shared-multi-select-filter" bind:this={triggerElement}
-    type="button" class="filter-trigger" class:filter-trigger--active={count > 0}
+    type="button" class={['filter-trigger', { 'filter-trigger--active': count > 0 }]}
     aria-label={labels.button} aria-haspopup="dialog" aria-expanded={open}
     aria-controls={`${instanceId}-panel`} {disabled} onclick={() => open ? closePanel() : openPanel()}>
     <Icon name="filter" size="18px" /><span>{labels.label}</span>
     {#if count > 0}<span class="filter-count" aria-hidden="true">{count}</span>{/if}
   </button>
   {#if open}
-    <div use:portal bind:this={panelElement} id={`${instanceId}-panel`}
-      class="filter-panel cfms-acrylic-surface" class:filter-panel--above={panelPlacement === 'above'}
+    <div {@attach portal} bind:this={panelElement} id={`${instanceId}-panel`}
+      class={['filter-panel cfms-acrylic-surface', { 'filter-panel--above': panelPlacement === 'above' }]}
       role="dialog" aria-modal="false" aria-labelledby={`${instanceId}-title`} tabindex="-1"
       style={`left: ${panelOffsetX}px; top: ${panelTop}px; width: ${panelWidth}px; max-height: ${panelMaxHeight}px;`}
       transition:menuScale={{ duration: 150, y: -4 }} onkeydown={handlePanelKeydown}>

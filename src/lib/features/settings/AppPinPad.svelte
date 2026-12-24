@@ -45,9 +45,9 @@
 </script>
 
 <div class={`app-pin-pad app-pin-pad--${density} ${className}`} data-tone={tone}>
-  <div class="app-pin-pad__dots" class:app-pin-pad__dots--shake={shake}>
+  <div class={['app-pin-pad__dots', { 'app-pin-pad__dots--shake': shake }]}>
     {#each dots as filled}
-      <span class="app-pin-pad__dot" class:app-pin-pad__dot--filled={filled}></span>
+      <span class={['app-pin-pad__dot', { 'app-pin-pad__dot--filled': filled }]}></span>
     {/each}
   </div>
 

@@ -49,9 +49,7 @@
 
 <div
   {id}
-  class="search-preview-list"
-  class:search-preview-list--border-top={borderTop}
-  class:search-preview-list--animated={animateExpand}
+  class={['search-preview-list', { 'search-preview-list--border-top': borderTop, 'search-preview-list--animated': animateExpand }]}
   style:--search-preview-max-height={maxHeight}
   role="listbox"
   tabindex="-1"
@@ -71,9 +69,7 @@
       <button
         id={`${optionIdPrefix}-${index}`}
         type="button"
-        class="search-preview-row"
-        class:search-preview-row--active={activeIndex === index}
-        class:search-preview-row--last={index === rows.length - 1 && !loadingMore}
+        class={['search-preview-row', { 'search-preview-row--active': activeIndex === index, 'search-preview-row--last': index === rows.length - 1 && !loadingMore }]}
         role="option"
         aria-selected={activeIndex === index}
         tabindex="-1"
@@ -84,15 +80,13 @@
             : onSelectDocument(row.document)}
       >
         <span
-          class="search-preview-icon"
-          class:search-preview-icon--directory={row.kind === 'directory'}
+          class={['search-preview-icon', { 'search-preview-icon--directory': row.kind === 'directory' }]}
         >
           <Icon name={row.kind === 'directory' ? 'folder' : 'document'} size="20px" />
         </span>
         <span class="search-preview-main">
           <span
-            class="search-preview-title"
-            class:search-preview-title--directory={row.kind === 'directory'}
+            class={['search-preview-title', { 'search-preview-title--directory': row.kind === 'directory' }]}
           >
             {row.kind === 'directory'
               ? row.directory.name

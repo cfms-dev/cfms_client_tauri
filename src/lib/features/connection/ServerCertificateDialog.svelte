@@ -224,8 +224,7 @@
         </div>
       {:else}
         <section
-          class="cert-status-banner"
-          class:cert-status-banner--warning={snapshot.verification_disabled || snapshot.trust_store === 'disabled'}
+          class={['cert-status-banner', { 'cert-status-banner--warning': snapshot.verification_disabled || snapshot.trust_store === 'disabled' }]}
           aria-label={$t('settings.connection.serverCertificate.title')}
         >
           <div class="cert-status-banner__head">
@@ -288,8 +287,7 @@
                 <button
                   type="button"
                   role="tab"
-                  class="cert-chain-item"
-                  class:cert-chain-item--active={index === selectedIndex}
+                  class={['cert-chain-item', { 'cert-chain-item--active': index === selectedIndex }]}
                   aria-selected={index === selectedIndex}
                   onclick={() => (selectedIndex = index)}
                 >
@@ -350,9 +348,7 @@
                 </div>
                 {#if validityState}
                   <span
-                    class="cert-validity-badge"
-                    class:cert-validity-badge--valid={validityState === 'valid'}
-                    class:cert-validity-badge--invalid={validityState !== 'valid'}
+                    class={['cert-validity-badge', { 'cert-validity-badge--valid': validityState === 'valid', 'cert-validity-badge--invalid': validityState !== 'valid' }]}
                   >
                     <Icon
                       name={validityState === 'valid' ? 'checkmarkCircle' : 'warning'}

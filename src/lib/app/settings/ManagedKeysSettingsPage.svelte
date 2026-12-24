@@ -341,9 +341,7 @@
     <section class="settings-section" aria-labelledby="managed-keys-storage-title">
       <div class="managed-keys-status-row">
         <div
-          class="managed-keys-status"
-          class:managed-keys-status--ready={storageStatusMeta.tone === 'ready'}
-          class:managed-keys-status--warning={storageStatusMeta.tone === 'warning'}
+          class={['managed-keys-status', { 'managed-keys-status--ready': storageStatusMeta.tone === 'ready', 'managed-keys-status--warning': storageStatusMeta.tone === 'warning' }]}
           role="status"
           aria-live="polite"
           aria-busy={loading}
@@ -503,9 +501,9 @@
         {:else}
           <ul class="managed-keys-list">
             {#each visibleItems as item (item.keyId)}
-              {@const checked = selectedIds.has(item.keyId)}
-              {@const tone = statusTone(item.status)}
-              <li class="managed-key-row" class:managed-key-row--selected={checked}>
+              {const checked = $derived(selectedIds.has(item.keyId))}
+              {const tone = $derived(statusTone(item.status))}
+              <li class={['managed-key-row', { 'managed-key-row--selected': checked }]}>
                 <div class="managed-key-row__top">
                   <div class="managed-key-row__select">
                     <FluentCheckbox
@@ -520,8 +518,7 @@
                     <div class="managed-key-row__title-group">
                       <strong>{itemTitle(item)}</strong>
                       <span
-                        class="managed-key-badge"
-                        class:managed-key-badge--hardware={item.hardwareBacked}
+                        class={['managed-key-badge', { 'managed-key-badge--hardware': item.hardwareBacked }]}
                       >
                         <Icon name={item.hardwareBacked ? 'vault' : 'lockClosedKey'} size="14px" />
                         <span>

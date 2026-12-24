@@ -292,8 +292,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
               />
               <span
                 id="nickname-count"
-                class="field-count"
-                class:field-count--error={nicknameTooLong}
+                class={['field-count', { 'field-count--error': nicknameTooLong }]}
               >
                 {nicknameCharacterCount}/{NICKNAME_MAX_LENGTH}
               </span>
@@ -301,8 +300,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
           </OutlinedField>
           <span
             id="nickname-help"
-            class="field-help"
-            class:field-help--error={nicknameTooLong}
+            class={['field-help', { 'field-help--error': nicknameTooLong }]}
           >
             {$t(nicknameTooLong
               ? 'settings.account.nicknameTooLong'

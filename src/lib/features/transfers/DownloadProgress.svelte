@@ -93,8 +93,7 @@
   </div>
 
   <div
-    class="transfer-progress"
-    class:indeterminate
+    class={['transfer-progress', { indeterminate }]}
     role="progressbar"
     aria-label={ariaLabel ?? $t('tasks.progress')}
     aria-valuemin="0"

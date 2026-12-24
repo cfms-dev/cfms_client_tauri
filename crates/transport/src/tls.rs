@@ -17,11 +17,33 @@ use rustls::pki_types::{
 };
 use rustls::{ClientConfig, DigitallySignedStruct, RootCertStore, SignatureScheme};
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 use std::{fs, io};
 
+/// Return the process-default rustls [`CryptoProvider`], or a shared `aws-lc-rs`
+/// provider when no process default has been installed.
+pub fn crypto_provider() -> Arc<CryptoProvider> {
+    if let Some(provider) = CryptoProvider::get_default() {
+        return Arc::clone(provider);
+    }
+    static FALLBACK_PROVIDER: OnceLock<Arc<CryptoProvider>> = OnceLock::new();
+    Arc::clone(
+        FALLBACK_PROVIDER.get_or_init(|| Arc::new(rustls::crypto::aws_lc_rs::default_provider())),
+    )
+}
+
+/// Create a [`rustls::ClientConfig`] builder with [`crypto_provider`] and safe
+/// default TLS protocol versions.
+pub fn client_config_builder() -> rustls::ConfigBuilder<ClientConfig, rustls::WantsVerifier> {
+    ClientConfig::builder_with_provider(crypto_provider())
+        .with_safe_default_protocol_versions()
+        .expect("default crypto provider supports safe default TLS protocol versions")
+}
+
 #[derive(Debug)]
-struct NoOpVerifier;
+struct NoOpVerifier {
+    provider: Arc<CryptoProvider>,
+}
 
 impl ServerCertVerifier for NoOpVerifier {
     fn verify_server_cert(
@@ -54,8 +76,7 @@ impl ServerCertVerifier for NoOpVerifier {
     }
 
     fn supported_verify_schemes(&self) -> Vec<SignatureScheme> {
-        CryptoProvider::get_default()
-            .expect("no crypto provider installed")
+        self.provider
             .signature_verification_algorithms
             .supported_schemes()
             .to_vec()
@@ -78,7 +99,7 @@ impl TlsConfig {
     pub fn plaintext() -> Self {
         Self {
             client: Arc::new(
-                ClientConfig::builder()
+                client_config_builder()
                     .with_root_certificates(RootCertStore::empty())
                     .with_no_client_auth(),
             ),
@@ -105,9 +126,11 @@ pub fn build_config_with_identity(
     };
 
     if disable_enforcement {
-        let builder = ClientConfig::builder()
+        let builder = client_config_builder();
+        let provider = Arc::clone(builder.crypto_provider());
+        let builder = builder
             .dangerous()
-            .with_custom_certificate_verifier(Arc::new(NoOpVerifier));
+            .with_custom_certificate_verifier(Arc::new(NoOpVerifier { provider }));
         let config = match identity {
             Some((certs, key)) => builder
                 .with_client_auth_cert(certs, key)
@@ -133,7 +156,7 @@ pub fn build_config_with_identity(
     };
 
     let roots = Arc::new(root_store);
-    let builder = ClientConfig::builder().with_root_certificates(Arc::clone(&roots));
+    let builder = client_config_builder().with_root_certificates(Arc::clone(&roots));
 
     let config = match identity {
         Some((certs, key)) => builder

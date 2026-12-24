@@ -53,7 +53,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
 
 {#if escalationFlow.methods && authStore.isLoggedIn}
   {#key escalationFlow.methods}
-    {@const onClosed = escalationFlow.dialogCloseHandler()}
+    {const onClosed = $derived(escalationFlow.dialogCloseHandler())}
     <AuthenticationDialog methods={escalationFlow.methods} title={$t('authentication.escalationTitle')}
       {onClosed} onVerify={(method, data) => escalationFlow.verify(method, data)} onCancel={() => escalationFlow.cancel()} />
   {/key}

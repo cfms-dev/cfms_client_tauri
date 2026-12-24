@@ -99,7 +99,7 @@
 </script>
 
 <div class="lottie-scene" data-state={status} aria-hidden="true">
-  <div bind:this={host} class:hidden={status !== 'ready'} class="lottie-host"></div>
+  <div bind:this={host} class={['lottie-host', { hidden: status !== 'ready' }]}></div>
   {#if status === 'loading'}
     <div class="scene-placeholder scene-placeholder--loading">
       <span class="placeholder-bar placeholder-bar--title"></span>

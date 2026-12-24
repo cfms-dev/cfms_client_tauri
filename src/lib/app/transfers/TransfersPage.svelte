@@ -977,7 +977,7 @@
         disabled={bulkBusy}
         aria-selected={activeTab === 'downloads'}
         tabindex={activeTab === 'downloads' ? 0 : -1}
-        class:active={activeTab === 'downloads'}
+        class={{ active: activeTab === 'downloads' }}
         onclick={() => (activeTab = 'downloads')}
         onkeydown={handleTabKeydown}
       >
@@ -997,7 +997,7 @@
         disabled={bulkBusy}
         aria-selected={activeTab === 'uploads'}
         tabindex={activeTab === 'uploads' ? 0 : -1}
-        class:active={activeTab === 'uploads'}
+        class={{ active: activeTab === 'uploads' }}
         onclick={() => (activeTab = 'uploads')}
         onkeydown={handleTabKeydown}
       >
@@ -1041,8 +1041,7 @@
   </div>
 
   <div
-    class="command-bar"
-    class:is-selecting={selectionMode}
+    class={['command-bar', { 'is-selecting': selectionMode }]}
     role="toolbar"
     aria-label={$t('tasks.bulkActions')}
     aria-busy={bulkBusy}
@@ -1073,13 +1072,10 @@
       {:else}
         <div class="filter-pills" role="group" aria-label={$t('tasks.filterByStatus')}>
           {#each filterChips as chip}
-            {@const count = sectionCounts[chip.id]}
+            {const count = $derived(sectionCounts[chip.id])}
             <button
               type="button"
-              class="filter-pill"
-              class:active={sectionFilter === chip.id}
-              class:tone-danger={chip.id === 'attention' && count > 0}
-              class:tone-brand={chip.id === 'active' && count > 0}
+              class={['filter-pill', { active: sectionFilter === chip.id, 'tone-danger': chip.id === 'attention' && count > 0, 'tone-brand': chip.id === 'active' && count > 0 }]}
               aria-pressed={sectionFilter === chip.id}
               disabled={bulkBusy}
               onclick={() => (sectionFilter = chip.id)}
@@ -1186,8 +1182,7 @@
   <!-- svelte-ignore a11y_click_events_have_key_events -->
   <section
     bind:this={listShell}
-    class="task-list-shell"
-    class:is-marquee-selecting={marquee?.active}
+    class={['task-list-shell', { 'is-marquee-selecting': marquee?.active }]}
     aria-busy={loading}
     onclick={handleListBlankClick}
     onpointerdown={handleListPointerDown}
@@ -1253,7 +1248,7 @@
               indented={Boolean(row.groupId)}
             />
           {:else if row.row.kind === 'group'}
-            {@const group = row.row.group}
+            {const group = $derived(row.row.group)}
             <DownloadTaskGroupHeader
               group={group}
               expanded={expandedGroups.has(group.id) || Boolean(searchQuery.trim())}
@@ -1277,7 +1272,7 @@
               pendingAction={bulkBusy ? 'cancel' : pendingGroupActions.get(group.id) ?? null}
             />
           {:else}
-            {@const task = row.row.task}
+            {const task = $derived(row.row.task)}
             <DownloadTaskCard
               task={task}
               onPause={handlePause}

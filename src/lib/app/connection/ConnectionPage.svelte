@@ -295,9 +295,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
 
   <section class="connect-auth-panel auth-scene-panel">
   <div
-    class="connect-form-stage"
-    class:animate-fade-scale-in={!playLoginReturnTransition}
-    class:connect-form-stage--login-return={playLoginReturnTransition}
+    class={['connect-form-stage', { 'animate-fade-scale-in': !playLoginReturnTransition, 'connect-form-stage--login-return': playLoginReturnTransition }]}
   >
       <!-- Fluent form; the circular primary action is the brand exception. -->
       <form
@@ -328,12 +326,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
                 aria-describedby={serverAddressError ? "server-address-error" : undefined}
                 type="text"
                 data-focus-ring="delegated"
-                class="server-address-input min-w-0 flex-1
-                     text-md3-on-surface text-sm
-                     placeholder:text-md3-on-surface-variant
-                     transition-colors"
-                class:pr-3.5={!canShowRecentAddresses}
-                class:pr-2={canShowRecentAddresses}
+                class={["server-address-input min-w-0 flex-1\r\n                     text-md3-on-surface text-sm\r\n                     placeholder:text-md3-on-surface-variant\r\n                     transition-colors", { 'pr-3.5': !canShowRecentAddresses, 'pr-2': canShowRecentAddresses }]}
                 placeholder="localhost:5104"
                 bind:value={hostPort}
                 bind:this={serverAddressInput}
@@ -351,8 +344,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
               {#if canShowRecentAddresses}
                 <button
                   type="button"
-                  class="recent-address-trigger"
-                  class:recent-address-trigger--open={recentAddressesOpen}
+                  class={['recent-address-trigger', { 'recent-address-trigger--open': recentAddressesOpen }]}
                   aria-label={$t('connect.recentAddresses')}
                   aria-expanded={recentAddressesOpen}
                   aria-controls="recentServerAddressList"
@@ -376,9 +368,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
                   <button
                     id={`recent-server-address-${index}`}
                     type="button"
-                    class="recent-address-option"
-                    class:recent-address-option--active={recentAddressActiveIndex === index}
-                    class:recent-address-option--selected={hostPort === address}
+                    class={['recent-address-option', { 'recent-address-option--active': recentAddressActiveIndex === index, 'recent-address-option--selected': hostPort === address }]}
                     role="option"
                     aria-selected={hostPort === address}
                     tabindex="-1"
@@ -467,10 +457,7 @@ import { serverStateStore } from "#lib/features/connection/connection-state.svel
         <div class="connect-submit-row">
           <button
             type={busy ? 'button' : 'submit'}
-            class="connect-submit-button"
-            class:connect-submit-button--active={hasValidServerAddress}
-            class:connect-submit-button--busy={busy}
-            class:connect-submit-button--cancelling={cancelRequested}
+            class={['connect-submit-button', { 'connect-submit-button--active': hasValidServerAddress, 'connect-submit-button--busy': busy, 'connect-submit-button--cancelling': cancelRequested }]}
             disabled={cancelRequested || !busy && !hasValidServerAddress}
             aria-label={busy ? $t('common.cancel') : $t('connect.connect')}
             aria-busy={busy}
